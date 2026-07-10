@@ -1,0 +1,161 @@
+# CLAUDE.md — Şehir Masası
+
+## Mission prompt (read first, every session)
+
+Build **Şehir Masası** from zero: an AI-powered municipal complaint platform (production-quality MVP for a municipality). Citizens register and submit complaints in free text with optional photos; a local LLM served by **Ollama** classifies each complaint (category, priority, responsible department, reasoning, confidence), analyzes photos, masks PII, flags abusive content, and groups duplicate reports; municipal staff triage, override, and resolve complaints in a command-center console with a live map and reports. The entire UI is in Turkish and reproduces `ClaudeDesignOutput.html` **1:1**.
+
+Work milestone by milestone (plan below). Within a milestone, work task by task: finish a task → verify it (typecheck / tests / run it) → **commit it immediately** → move on. Keep the milestone status and decision log in this file up to date; include those edits in the task's commit.
+
+## Non-negotiable rules
+
+1. **Design fidelity + ask-first.** `ClaudeDesignOutput.html` (repo root) is the design contract: every screen, layout, color, font, spacing, copy tone, and animation is reproduced 1:1. If anything in the prototype seems wrong, inconsistent, unnecessary, or unused/fake (fake data, dead UI, features that can't be made real), **ask the user before changing, dropping, or replacing it** — present the problem plus a recommendation and wait for the decision. No silent deviations; the known candidates are listed under "Decision points to raise", and anything newly discovered gets the same treatment.
+2. **Regular commit flow.** One focused commit per completed unit of work, immediately after verification — never batch a milestone into a single commit, never end a working turn with finished-but-uncommitted work, never mix unrelated changes. This applies to **every** change, not only the planned milestone tasks: a bug fix discovered along the way, a prompt tweak, a refactor, a doc update each get their own commit (e.g. `fix(ai): handle empty LLM response in preview endpoint`). The milestone plan is a roadmap, not a whitelist of what may be committed. The user has **pre-authorized committing** (do not ask permission per commit). Never push unless the user explicitly asks.
+3. **LLM-only AI.** Every classification/analysis goes through the Ollama LLM. Do **not** build keyword, heuristic, or rule-based classifiers, and no non-LLM fallback of any kind.
+4. **Ollama auto-starts with the project.** Backend startup (FastAPI lifespan) checks the Ollama server, spawns `ollama serve` if it isn't running, waits for health, and verifies the configured model is installed. Failures surface as clear Turkish error messages and are reflected in `/health`.
+5. **Model selection by testing.** Model choices are made by a two-step process, not assumed — covering all three model roles: text analysis, vision (photo analysis), embeddings (duplicate detection):
+   1. *Candidate research:* survey the Ollama library for models suited to each role (Turkish understanding, instruction following, structured output, vision support, embedding quality, size that fits local hardware) — being already installed is **not** a requirement. Present a shortlist with reasoning; the user approves which ones to pull (downloads are multi-GB).
+   2. *Bench:* benchmark every model installed at bench time (including freshly pulled ones) — discovered dynamically via `ollama list` / `GET /api/tags`, never from a hardcoded list — on realistic Turkish complaints, measuring category/priority accuracy, latency, structured-output validity, and photo-analysis quality where the model supports vision. Show the comparison; the user picks the defaults. The choices live only in the `OLLAMA_MODEL` / `OLLAMA_VISION_MODEL` / `OLLAMA_EMBED_MODEL` env vars — never hardcoded.
+
+## Language rules (strict)
+
+- Conversation with the user: **Turkish**
+- Source code (identifiers, file names, comments), commit messages, this file: **English**
+- Application UI (all texts, validation, notifications, API `detail` errors): **Turkish**
+- README: English, short Turkish summary at the end
+- Domain values: ASCII slugs + Turkish labels (`slug: "su_ve_kanalizasyon"`, `label: "Su ve Kanalizasyon"`)
+- Never call `.lower()`/`.upper()` on Turkish strings (dotless-İ problem); slugs are ASCII by design
+
+## Commit convention
+
+```
+type(scope): imperative summary        # English, ≤ 72 chars
+```
+
+- Types: `feat` `fix` `refactor` `test` `docs` `chore` `style`
+- Scopes: `backend` `web` `shared` `ai` `repo`
+- Body only when the "why" isn't obvious from the summary.
+- Granularity example (M2): `feat(backend): add SQLAlchemy models and initial Alembic migration` → `feat(backend): argon2 password hashing and JWT cookie auth` → `feat(backend): complaints API with reference numbers and daily cap` → `test(backend): auth and complaints API tests` — four commits, not one.
+- Unplanned work follows the same rule: fixing a bug found mid-milestone is its own `fix(...)` commit (separate from the feature commit you were working on), not silently folded into the next feature commit and not left uncommitted because it "wasn't in the plan".
+
+## Stack
+
+- Frontend: React 19 + Vite 6 + TypeScript, react-router 7, TanStack Query 5, CSS Modules + design tokens (**no Tailwind** — bespoke design system), CSS/inline-SVG charts (prototype uses plain bars), react-leaflet + OSM (map)
+- Backend: FastAPI (Python 3.13), SQLAlchemy 2 async + aiosqlite, Alembic, pydantic-settings, pyjwt + argon2-cffi (**not** passlib/python-jose — unmaintained)
+- AI: **Ollama only**, three model roles: text analysis (`OLLAMA_MODEL`), photo analysis (`OLLAMA_VISION_MODEL` — may equal the text model when it supports vision, e.g. gemma3), embeddings for duplicate detection (`OLLAMA_EMBED_MODEL`). Thin `AIProvider` protocol so the provider stays swappable; structured output via Pydantic JSON schema passed as Ollama `format` (constrained decoding). Note: `qwen3` is a thinking model — the provider/bench must disable or strip thinking.
+- DB: SQLite (dev), swappable to PostgreSQL by changing `DATABASE_URL`
+
+## Architecture decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Shared domain config | `shared/domain.json` = single source of truth; frontend imports at build time (`@shared` alias), backend validates at startup, served at `GET /api/v1/meta/taxonomy` | Zero duplication |
+| AI flow | Submit → save with `analysis_status=pending` (queue shows "AI analizi bekliyor") → BackgroundTasks LLM analysis → update + notification; periodic sweep retries failed/stuck analyses | LLM takes 5–30 s; citizen never blocked |
+| Live form preview | Debounced `POST /ai/preview` → same LLM path; panel shows an "analiz ediliyor" state until the result lands; in-flight request cancelled on new input; preview never blocks submission. Debounce/min-length in `appConfig.ts` | User decision 2026-07-10 (no classifier, live feel kept) |
+| Ollama lifecycle | `app/core/ollama_lifecycle.py` used in FastAPI lifespan: health-check → spawn `ollama serve` if down → wait ready → verify model. Env: `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_AUTOSTART` (default true), `OLLAMA_STARTUP_TIMEOUT` | User requirement |
+| Auth | JWT in httpOnly `SameSite=Lax` cookie, 24 h; single `users` table with role enum (citizen/staff/admin) | XSS-safe, no token plumbing |
+| Citizen access & visibility | Registration required to submit; complaints are private (owner + staff only); public track-by-reference shows masked text and no PII; citizen sees an aggregate "Bu sorunu N vatandaş bildirdi" counter on own complaints | User decision (KVKK, no new screens) |
+| Status lifecycle | Alındı → İşlemde → Çözüldü → citizen objection window (one objection with required note, `OBJECTION_WINDOW_DAYS` default 7: back to İşlemde + staff notification + timeline event) → auto-close to Kapatıldı via sweep; Reddedildi = terminal reject with reason, no window | Real resolved-vs-closed distinction; user decision |
+| Photos | Optional uploads on submit (count/size env-capped), stored under `backend/media/` (gitignored), served only to owner + staff through an auth-guarded endpoint; vision-model findings merged into classification | User decision; prototype form has the upload UI |
+| PII masking | LLM analysis extracts PII spans and produces a masked copy; public surfaces (track-by-reference, public stats) show only the masked text; owner and staff see the original | KVKK; staff needs details to act |
+| Moderation | Analysis flags profanity/abuse → complaint tagged "moderasyon" in triage; a human decides (Reddedildi with reason); AI never auto-rejects | False positives must not hurt citizens |
+| Duplicate grouping | Embeddings + same category + geo radius + time window → auto-suggested group; staff confirms or splits; queue shows one row with a "+N bildirim" badge; status changes and notifications fan out to every member; same-user near-duplicate at submit → "Bu şikayeti zaten ilettiniz (ŞKT-…)" warning; thresholds/radius/window in env | Mass-duplicate reality; user decision |
+| Notifications | DB table + 30 s polling | SSE is needless complexity for MVP |
+| AI results | Append-only `ai_analyses` + denormalized effective category/priority/department on `complaints`; `is_category_overridden` guards staff decisions from LLM overwrite | History + fast lists |
+| Audit/timeline | Single `complaint_events` table (status changes, overrides, KVKK contact reveals, reanalyses) | One lean audit stream |
+| Dev servers | Vite proxy `/api` → `127.0.0.1:8000` | Same-origin cookies, no CORS |
+| Reference numbers | `ŞKT-YYYY-NNNN` | Product brief |
+
+## Domain (fixed by product brief — do not change)
+
+- 8 categories: Güvenlik ve İstismar (→ Sosyal Hizmetler, default kritik), Yapı ve Altyapı (→ Fen İşleri), Su ve Kanalizasyon (→ Su ve Kanalizasyon Md.), Çevre ve Temizlik (→ Temizlik İşleri), Ulaşım ve Trafik (→ Ulaşım Hizmetleri), Zabıta ve Kamu Düzeni (→ Zabıta), Veterinerlik (→ Veteriner İşleri), Genel / Diğer (→ Beyaz Masa)
+- 4 priorities: Kritik ▲ / Yüksek ◆ / Orta ● / Düşük ▽ (always icon + color, never color-only)
+- 5 statuses: Alındı, İşlemde, Çözüldü (opens the citizen objection window), Kapatıldı (terminal — auto after the window expires, or administrative), Reddedildi (terminal — rejection with reason, no objection window)
+
+## Design source (ClaudeDesignOutput.html)
+
+The prototype's uncompiled source is embedded in the file as a JSON-escaped string inside a `<script type="__bundler/template">` tag — decode it (json.loads of the quoted string) to get ~2525 readable lines with every screen and inline style. Screen map in the decoded source: landing ~530, complaint form ~669, tracking ~931, citizen login ~1225, staff login ~1347, staff console shell ~1465 (Genel Bakış ~1610, Triyaj ~1799, Harita ~1928, Raporlar ~2021), data/colors ~2150–2450.
+
+Key visual facts: brand palette `#D0EFB1 → #B3D89C → #9DC3C2 → #77A6B6 → #4D7298` (green-to-blue scale used across icon gradients like `linear-gradient(150deg,#D0EFB1,#B3D89C)`, accents, charts, the İşlemde dot); app canvas `#EEF2ED`, light sidebar `#F5F8F2` with skyline SVG, immersive teal hero `linear-gradient(180deg,#40707E,#376472,#2E5462)` with Istanbul silhouette, teardrop map pins. Status badge colors come from the prototype's `STATUS()` table, urgency badge/pin/row colors from its `URG()` table — extract both verbatim into `domain/visuals.ts`. Fonts: Bricolage Grotesque (display), Hanken Grotesk (body), IBM Plex Mono (eyebrow labels/mono numbers). All tokens live in `frontend/src/styles/tokens.css`, keyframes in `base.css`; never hardcode colors in components (sole exception: values mirrored in `domain/visuals.ts` for dynamic/inline contexts like Leaflet pins).
+
+### Decision points to raise (ask the user when the screen is reached)
+
+Prototype elements that may be fake or unbuildable — **do not silently drop or replace any of them**: weather chip in the topbar, e-Devlet/OTP login, star rating after resolution, "Vatandaş memnuniyeti" report card, single free-text field vs. separate title. Anything else discovered → same rule: ask first.
+
+The reverse also holds: UI elements we need that do **not** exist in the prototype (objection "Sorun çözülmedi" button, "Bu sorunu N vatandaş bildirdi" counter, "+N bildirim" queue badge, moderation tag, Kapatıldı and Reddedildi status badge colors — the prototype's `STATUS()` table only styles Alındı/İşlemde/Çözüldü) must be derived from the design system and shown to the user for approval when their screen is built.
+
+## Folder structure (target)
+
+```
+shared/                  domain.json (single source of truth)
+backend/
+  app/core/              settings.py (ALL env config), taxonomy.py, database.py, security.py,
+                         ollama_lifecycle.py
+  app/models|schemas/    SQLAlchemy models, Pydantic schemas
+  app/api/routes/        auth, complaints, tracking, staff, ai, media, notifications, stats, meta, health
+  app/services/          complaint, analysis, media, moderation, dedup, notification, stats, reference_number
+  app/ai/                provider.py (protocol), ollama_provider.py, prompts.py
+  app/config/prompts.yaml
+  scripts/seed.py        idempotent demo data
+  scripts/model_bench.py Ollama model comparison on labeled Turkish complaints
+  tests/
+  media/                 uploaded photos (gitignored)
+frontend/src/
+  styles/tokens.css      ALL design tokens (exact prototype values) + base.css (keyframes)
+  config/appConfig.ts    frontend tunables (incl. preview debounce/min length)
+  domain/taxonomy.ts     typed wrapper over @shared/domain.json (runtime drift check)
+  domain/visuals.ts      URG/STATUS color tables (prototype-exact)
+  api/                   client.ts, types.ts, query hooks per feature
+  components/ui|layout/  badges, icons, states, silhouettes, AppShell, RequireAuth, NotificationsBell
+  pages/                 landing, auth/, complaint-form/, tracking/, my-complaints/, staff/
+```
+
+## Milestones (each task inside = one commit)
+
+- [ ] M0 — Clean slate: `git init` (default branch `main`); monorepo scaffold (.gitignore, README stub, backend venv + FastAPI `/health`, Vite+React+TS shell); this CLAUDE.md in the root commit
+- [ ] M1 — Foundations: `shared/domain.json` + backend taxonomy validation + `GET /meta/taxonomy`; frontend `@shared` alias + typed taxonomy; design tokens/fonts/keyframes/silhouettes extracted from the prototype
+- [ ] M2 — Backend core: models + Alembic (incl. duplicate groups, media, moderation/PII fields, objection tracking); argon2/JWT-cookie auth; complaints API (reference numbers, daily cap, citizen objection endpoint); photo upload + auth-guarded media serving; public tracking (masked); `complaint_events`; notifications; seed; pytest
+- [ ] M3 — AI layer: Ollama lifecycle (auto-start + model check); `AIProvider` + `OllamaProvider` (structured output + vision + embeddings); prompts.yaml; background analysis (classification, photo findings, PII masking, moderation flags) + pending sweep + `/reanalyze`; duplicate grouping + same-user duplicate warning; objection-window auto-close sweep; `POST /ai/preview`; **model selection: research Ollama library candidates (text/vision/embedding) → user approves pulls → bench all installed → user picks defaults**
+- [ ] M4 — Citizen frontend: AppShell, landing, auth pages, complaint form (live LLM preview + photo upload + Leaflet location picker), Şikayetlerim (objection button inside the window), tracking (masked, "N vatandaş bildirdi" counter), notifications bell
+- [ ] M5 — Staff console: Komuta Merkezi KPIs + histogram; triage (filters, detail pane, AI reasoning, photos, override, status update, KVKK reveal, moderation tag, duplicate-group "+N" badge with merge/split); `/stats` endpoints
+- [ ] M6 — Map (teardrop pins, legend, popup card) + reports (CSS/SVG bars) + public stats
+- [ ] M7 — Polish & QA: a11y, empty/error/loading states, Turkish copy pass, README final, full pytest + typecheck + build, screen-by-screen visual verification against the prototype in Chrome
+
+## Commands
+
+```powershell
+# Ollama: auto-started by the backend; manual fallback: ollama serve
+# Backend (from backend/)
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+.venv\Scripts\python.exe -m pytest
+# Frontend (from frontend/)
+npm run dev          # http://localhost:5173, proxies /api to :8000
+npm run typecheck
+# Model bench (from backend/, available after M3)
+.venv\Scripts\python.exe scripts\model_bench.py
+```
+
+## Gotchas (hard-won, do not relearn)
+
+- Repo must stay out of OneDrive (already at `C:\dev`).
+- pyjwt + argon2-cffi, not passlib/python-jose (both unmaintained, break on modern Python).
+- Turkish dotless-İ: never case-fold Turkish domain strings; compare ASCII slugs.
+- Vite proxy keeps cookies same-origin — no CORS configuration needed in dev.
+- Windows PowerShell 5.1: no `&&`; use `.venv\Scripts\python.exe` explicitly.
+
+## Decision log
+
+- 2026-07-10 — Full rebuild from zero with fresh git history (user).
+- 2026-07-10 — No keyword/heuristic classifier anywhere; Ollama LLM is the only analysis path (user).
+- 2026-07-10 — Ollama must auto-start when the project starts (user).
+- 2026-07-10 — Live form preview = debounced LLM call with visible loading state (user).
+- 2026-07-10 — Default models (text/vision/embedding) to be chosen by the user after the M3 model bench (pending).
+- 2026-07-10 — Statuses stay 5: Çözüldü opens a one-shot citizen objection window (`OBJECTION_WINDOW_DAYS`, default 7); objection reverts to İşlemde; expiry auto-closes to Kapatıldı (user).
+- 2026-07-10 — Photo upload is real: LLM vision analysis, owner+staff-only access (user).
+- 2026-07-10 — PII masked on public surfaces only; owner and staff see the original (user).
+- 2026-07-10 — Moderation: AI flags, human decides — no auto-reject (user).
+- 2026-07-10 — Duplicates grouped via embeddings with staff confirmation; complaints stay private, citizen sees an aggregate counter (user).
+- 2026-07-10 — All of the above integrated from the M2 schema onward, not retrofitted (user).
+
+## Known issues
+
+- (none yet)
