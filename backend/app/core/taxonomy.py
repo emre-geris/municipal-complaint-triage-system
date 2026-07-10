@@ -1,0 +1,88 @@
+"""Loads and validates shared/domain.json — the single source of truth
+for categories, departments, priorities and statuses."""
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import BaseModel, field_validator, model_validator
+
+SHARED_DOMAIN_PATH = Path(__file__).resolve().parents[3] / "shared" / "domain.json"
+
+_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+class _SluggedModel(BaseModel):
+    slug: str
+    label: str
+
+    @field_validator("slug")
+    @classmethod
+    def slug_must_be_ascii(cls, v: str) -> str:
+        # ASCII slugs by design: Turkish strings must never be case-folded
+        if not _SLUG_RE.match(v):
+            raise ValueError(f"slug must match {_SLUG_RE.pattern}, got {v!r}")
+        return v
+
+
+class Department(_SluggedModel):
+    pass
+
+
+class Category(_SluggedModel):
+    department: str
+    default_priority: str | None = None
+
+
+class Priority(_SluggedModel):
+    label_upper: str
+    icon: str
+    order: int
+
+
+class Status(_SluggedModel):
+    order: int
+    terminal: bool
+
+
+class Taxonomy(BaseModel):
+    version: int
+    categories: list[Category]
+    departments: list[Department]
+    priorities: list[Priority]
+    statuses: list[Status]
+
+    @model_validator(mode="after")
+    def check_integrity(self) -> "Taxonomy":
+        for group_name in ("categories", "departments", "priorities", "statuses"):
+            slugs = [item.slug for item in getattr(self, group_name)]
+            if len(slugs) != len(set(slugs)):
+                raise ValueError(f"duplicate slugs in {group_name}: {slugs}")
+
+        department_slugs = {d.slug for d in self.departments}
+        priority_slugs = {p.slug for p in self.priorities}
+        for category in self.categories:
+            if category.department not in department_slugs:
+                raise ValueError(
+                    f"category {category.slug!r} references unknown department "
+                    f"{category.department!r}"
+                )
+            if (
+                category.default_priority is not None
+                and category.default_priority not in priority_slugs
+            ):
+                raise ValueError(
+                    f"category {category.slug!r} references unknown priority "
+                    f"{category.default_priority!r}"
+                )
+        return self
+
+
+@lru_cache(maxsize=1)
+def load_taxonomy(path: Path = SHARED_DOMAIN_PATH) -> Taxonomy:
+    """Load and validate the shared domain config; raises on any drift."""
+    if not path.is_file():
+        raise FileNotFoundError(f"shared domain config not found: {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return Taxonomy.model_validate(data)

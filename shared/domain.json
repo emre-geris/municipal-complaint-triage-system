@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "slug": "guvenlik_ve_istismar",
+      "label": "Güvenlik ve İstismar",
+      "department": "sosyal_hizmetler",
+      "default_priority": "kritik"
+    },
+    {
+      "slug": "yapi_ve_altyapi",
+      "label": "Yapı ve Altyapı",
+      "department": "fen_isleri",
+      "default_priority": null
+    },
+    {
+      "slug": "su_ve_kanalizasyon",
+      "label": "Su ve Kanalizasyon",
+      "department": "su_ve_kanalizasyon_md",
+      "default_priority": null
+    },
+    {
+      "slug": "cevre_ve_temizlik",
+      "label": "Çevre ve Temizlik",
+      "department": "temizlik_isleri",
+      "default_priority": null
+    },
+    {
+      "slug": "ulasim_ve_trafik",
+      "label": "Ulaşım ve Trafik",
+      "department": "ulasim_hizmetleri",
+      "default_priority": null
+    },
+    {
+      "slug": "zabita_ve_kamu_duzeni",
+      "label": "Zabıta ve Kamu Düzeni",
+      "department": "zabita",
+      "default_priority": null
+    },
+    {
+      "slug": "veterinerlik",
+      "label": "Veterinerlik",
+      "department": "veteriner_isleri",
+      "default_priority": null
+    },
+    {
+      "slug": "genel_diger",
+      "label": "Genel / Diğer",
+      "department": "beyaz_masa",
+      "default_priority": null
+    }
+  ],
+  "departments": [
+    { "slug": "sosyal_hizmetler", "label": "Sosyal Hizmetler" },
+    { "slug": "fen_isleri", "label": "Fen İşleri" },
+    { "slug": "su_ve_kanalizasyon_md", "label": "Su ve Kanalizasyon Md." },
+    { "slug": "temizlik_isleri", "label": "Temizlik İşleri" },
+    { "slug": "ulasim_hizmetleri", "label": "Ulaşım Hizmetleri" },
+    { "slug": "zabita", "label": "Zabıta" },
+    { "slug": "veteriner_isleri", "label": "Veteriner İşleri" },
+    { "slug": "beyaz_masa", "label": "Beyaz Masa" }
+  ],
+  "priorities": [
+    { "slug": "kritik", "label": "Kritik", "label_upper": "KRİTİK", "icon": "▲", "order": 0 },
+    { "slug": "yuksek", "label": "Yüksek", "label_upper": "YÜKSEK", "icon": "◆", "order": 1 },
+    { "slug": "orta", "label": "Orta", "label_upper": "ORTA", "icon": "●", "order": 2 },
+    { "slug": "dusuk", "label": "Düşük", "label_upper": "DÜŞÜK", "icon": "▽", "order": 3 }
+  ],
+  "statuses": [
+    { "slug": "alindi", "label": "Alındı", "order": 0, "terminal": false },
+    { "slug": "islemde", "label": "İşlemde", "order": 1, "terminal": false },
+    { "slug": "cozuldu", "label": "Çözüldü", "order": 2, "terminal": false },
+    { "slug": "kapatildi", "label": "Kapatıldı", "order": 3, "terminal": true },
+    { "slug": "reddedildi", "label": "Reddedildi", "order": 4, "terminal": true }
+  ]
+}

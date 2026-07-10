@@ -1,8 +1,19 @@
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
 from fastapi import FastAPI
 
-app = FastAPI(title="Şehir Masası API")
+from app.api.routes import health, meta
+from app.core.taxonomy import load_taxonomy
 
 
-@app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Fail fast if shared/domain.json is missing or drifted
+    load_taxonomy()
+    yield
+
+
+app = FastAPI(title="Şehir Masası API", lifespan=lifespan)
+app.include_router(health.router)
+app.include_router(meta.router, prefix="/api/v1")
