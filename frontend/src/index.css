@@ -1,0 +1,10 @@
+/* Design tokens and base styles land in M1 (styles/tokens.css + base.css) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
