@@ -1,0 +1,143 @@
+/*
+ * Global base styles and animation system — ported verbatim from the
+ * ClaudeDesignOutput.html prototype (class names and values unchanged).
+ */
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+* {
+  box-sizing: border-box;
+}
+button {
+  font-family: inherit;
+}
+input,
+textarea {
+  font-family: inherit;
+}
+::placeholder {
+  color: var(--ink-faint);
+}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes lreveal{from{transform:translateY(112%)}to{transform:translateY(0)}}
+@keyframes silRise{from{opacity:0;transform:translateY(44px)}to{opacity:1;transform:none}}
+@keyframes glowBreathe{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes rotIn{0%{opacity:0;transform:translateY(.7em)}100%{opacity:1;transform:translateY(0)}}
+@keyframes caretBlink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes twinkleWin{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes shimmer{0%{background-position:-320px 0}100%{background-position:320px 0}}
+@keyframes floatGlow{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14px,10px) scale(1.05)}}
+@keyframes gull{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-6px)}}
+@keyframes gullB{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,-4px)}}
+@keyframes gullFly{0%{transform:translate(0,0)}50%{transform:translate(28px,-16px)}100%{transform:translate(0,0)}}
+@keyframes gullFlyB{0%{transform:translate(0,0)}50%{transform:translate(-32px,-11px)}100%{transform:translate(0,0)}}
+.reveal{opacity:0}
+.reveal.in{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+/* ==== motion system (1a-1d) — fast, once, reduced-motion safe ==== */
+@keyframes slideFade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.94) translateY(6px)}60%{opacity:1;transform:scale(1.012)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fillBar{from{width:0}to{width:var(--w,100%)}}
+@keyframes drawCheck{from{stroke-dashoffset:var(--l,30)}to{stroke-dashoffset:0}}
+@keyframes pinIn{0%{opacity:0;transform:translate(-50%,-150%) scale(.6)}62%{opacity:1;transform:translate(-50%,-92%) scale(1.08)}100%{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(111,176,106,.5)}70%,100%{box-shadow:0 0 0 10px rgba(111,176,106,0)}}
+/* 1c — tab / screen transition */
+.tabpane{animation:slideFade .5s cubic-bezier(.4,0,.2,1) both}
+/* 1a/1d — dynamically appearing panels */
+.pop{animation:popIn .42s cubic-bezier(.34,1.4,.64,1) both}
+/* 1b — charts on first reveal (scan() adds .in to .anim) */
+.gbar{transform:scaleY(0);transform-origin:bottom}
+.anim.in .gbar{animation:barGrow .85s cubic-bezier(.2,.85,.25,1) both}
+.barsrow>div:nth-child(1) .gbar{animation-delay:.05s}
+.barsrow>div:nth-child(2) .gbar{animation-delay:.13s}
+.barsrow>div:nth-child(3) .gbar{animation-delay:.21s}
+.barsrow>div:nth-child(4) .gbar{animation-delay:.29s}
+.barsrow>div:nth-child(5) .gbar{animation-delay:.37s}
+.gfill{width:0}
+.anim.in .gfill{animation:fillBar .9s cubic-bezier(.2,.85,.25,1) both}
+.perfrow:nth-child(1) .gfill{animation-delay:.06s}
+.perfrow:nth-child(2) .gfill{animation-delay:.14s}
+.perfrow:nth-child(3) .gfill{animation-delay:.22s}
+.perfrow:nth-child(4) .gfill{animation-delay:.30s}
+.perfrow:nth-child(5) .gfill{animation-delay:.38s}
+.live-pulse{animation:livePulse 2.6s ease-out infinite}
+/* 1d — tactile button */
+.spring{transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,filter .2s ease}
+.spring:hover{transform:translateY(-2px)}
+.spring:active{transform:scale(.96)}
+/* 1d — input focus glow + accessible focus ring (site-wide) */
+input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--focus-border)!important;box-shadow:0 0 0 4px var(--focus-glow)}
+a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus-outline);outline-offset:2px}
+/* accessibility — reduced motion */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1!important}
+  .gbar{transform:none!important}
+  .gfill{width:var(--w,100%)!important}
+}
+a{color:var(--link);text-decoration:none}
+a:hover{color:var(--link-hover);text-decoration:underline}
+/* ---- responsive ---- */
+.rg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1180px){.rg4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:1024px){
+  .rg2{grid-template-columns:1fr!important}
+  .triage-body{flex-direction:column!important}
+  .triage-aside{width:100%!important;flex:none!important;border-left:none!important;border-top:1px solid var(--border)!important;max-height:none!important}
+}
+@media (max-width:860px){.rg3{grid-template-columns:1fr!important}.rg2s{grid-template-columns:1fr!important}}
+@media (max-width:760px){
+  .topbar-meta{display:none!important}
+  .topbar-search{min-width:0!important;flex:1 1 auto!important}
+  .sconsole-topbar{padding:0 16px!important;height:64px!important}
+  .tb-crumb{display:none!important}
+  .tb-back{padding:0 10px!important}
+}
+@media (max-width:640px){.rg4{grid-template-columns:1fr!important}}
+.trk-steps{display:flex;align-items:stretch;gap:0}
+.trk-arrow{flex:none;display:flex;align-items:center;justify-content:center;width:34px;color:#C4D0C8}
+@media (max-width:900px){
+  .trk-steps{flex-direction:column}
+  .trk-arrow{width:auto;height:26px;transform:rotate(90deg)}
+}
+@media (max-width:600px){
+  .split-immersive{max-width:none!important;min-width:0!important;flex-basis:auto!important}
+  .split-pad{padding-left:22px!important;padding-right:22px!important}
+}
+/* ---- landing nav (narrow screens) ---- */
+@media (max-width:560px){
+  .lp-nav{padding-left:20px!important;padding-right:20px!important;row-gap:12px}
+  .lp-navbtns{gap:8px!important}
+  .lp-navbtns button{padding:10px 15px!important;font-size:12.5px!important}
+  .lp-hero{padding-left:20px!important;padding-right:20px!important}
+  .lp-foot{padding-left:20px!important;padding-right:20px!important}
+}
+@media (max-width:390px){
+  .lp-navbtns{width:100%}
+  .lp-navbtns button{flex:1 1 0}
+}
+/* ---- mobile sidebar drawer ---- */
+.app-sidebar{scrollbar-width:none;-ms-overflow-style:none}
+.app-sidebar::-webkit-scrollbar{width:0;height:0;display:none}
+.app-hamburger{display:none}
+.sidebar-backdrop{display:none}
+@media (max-width:1024px){
+  .app-hamburger{display:inline-flex!important}
+  .app-collapse{display:none!important}
+  .app-sidebar{position:fixed!important;top:0!important;left:0!important;height:100dvh!important;width:min(84vw,290px)!important;z-index:70;transform:translateX(-100%);transition:transform .32s cubic-bezier(.4,0,.2,1);box-shadow:0 20px 60px rgba(20,36,30,.28)}
+  .app-sidebar.is-open{transform:translateX(0)}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(18,34,28,.44);backdrop-filter:blur(2px);z-index:65;opacity:0;pointer-events:none;transition:opacity .32s ease}
+  .sidebar-backdrop.is-open{opacity:1;pointer-events:auto}
+}

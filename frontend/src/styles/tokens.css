@@ -1,0 +1,59 @@
+/*
+ * Design tokens — exact values extracted from ClaudeDesignOutput.html.
+ * Components never hardcode colors; new tokens are added here as screens
+ * are built (sole exception: values mirrored in domain/visuals.ts for
+ * dynamic/inline contexts like Leaflet pins).
+ */
+:root {
+  /* Brand palette (green-to-blue scale) */
+  --brand-100: #d0efb1;
+  --brand-200: #b3d89c;
+  --brand-300: #9dc3c2;
+  --brand-400: #77a6b6;
+  --brand-500: #4d7298;
+
+  /* Icon gradient used across feature/category icons */
+  --gradient-icon: linear-gradient(150deg, var(--brand-100), var(--brand-200));
+
+  /* Immersive teal hero (landing / auth split panels) */
+  --hero-1: #40707e;
+  --hero-2: #376472;
+  --hero-3: #2e5462;
+  --gradient-hero: linear-gradient(180deg, var(--hero-1) 0%, var(--hero-2) 55%, var(--hero-3) 100%);
+  --hero-fg: #f4f7f5;
+  --hero-accent: #cdebb6;
+
+  /* Surfaces */
+  --canvas: #eef2ed;
+  --surface: #ffffff;
+  --sidebar-bg: #f5f8f2;
+
+  /* Ink (text) scale */
+  --ink: #26313b;
+  --ink-soft: #4b5862;
+  --ink-mid: #6e7b84;
+  --ink-muted: #8a97a0;
+  --ink-faint: #9ba7af;
+
+  /* Links */
+  --link: #4d7298;
+  --link-hover: #3c5c7d;
+
+  /* Borders */
+  --border: #e4e9e4;
+  --border-soft: #eaefea;
+  --border-strong: #d8dfda;
+
+  /* Focus */
+  --focus-border: #77a6b6;
+  --focus-glow: rgba(119, 166, 182, 0.22);
+  --focus-outline: #4d7298;
+
+  /* Deep green (success text, done steps, deltas) */
+  --green-deep: #4a6b2e;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', 'Hanken Grotesk', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
