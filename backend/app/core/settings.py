@@ -33,5 +33,13 @@ class Settings(BaseSettings):
     media_max_files: int = 3
     media_max_size_mb: int = 5
 
+    # Ollama — model names live ONLY in env (never hardcoded); set via .env
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = ""  # text analysis
+    ollama_vision_model: str = ""  # photo analysis (may equal the text model)
+    ollama_embed_model: str = ""  # embeddings for duplicate detection
+    ollama_autostart: bool = True
+    ollama_startup_timeout: int = 60  # seconds to wait for `ollama serve`
+
 
 settings = Settings()

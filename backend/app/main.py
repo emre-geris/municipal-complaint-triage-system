@@ -13,6 +13,7 @@ from app.api.routes import (
     staff,
     tracking,
 )
+from app.core.ollama_lifecycle import ensure_ollama_ready
 from app.core.taxonomy import load_taxonomy
 
 
@@ -20,6 +21,8 @@ from app.core.taxonomy import load_taxonomy
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Fail fast if shared/domain.json is missing or drifted
     load_taxonomy()
+    # Non-fatal: state lands in /health; analyses queue until Ollama is ready
+    await ensure_ollama_ready()
     yield
 
 
