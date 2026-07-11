@@ -1,0 +1,79 @@
+from fastapi import APIRouter, HTTPException, status
+from sqlalchemy import select
+
+from app.api.deps import CurrentUser, DbSession
+from app.models import Complaint, UserRole
+from app.schemas.complaint import (
+    ComplaintCreate,
+    ComplaintListOut,
+    ComplaintOut,
+    ObjectionRequest,
+)
+from app.services import complaint as complaint_service
+
+router = APIRouter(prefix="/complaints", tags=["complaints"])
+
+
+async def _get_owned_complaint(
+    db: DbSession, user: CurrentUser, complaint_id: int
+) -> Complaint:
+    complaint = await db.get(Complaint, complaint_id)
+    if complaint is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Şikayet bulunamadı."
+        )
+    is_staff = user.role in (UserRole.STAFF.value, UserRole.ADMIN.value)
+    if complaint.user_id != user.id and not is_staff:
+        # Complaints are private: don't reveal existence to other citizens
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Şikayet bulunamadı."
+        )
+    return complaint
+
+
+async def _to_out(db: DbSession, complaint: Complaint) -> ComplaintOut:
+    out = ComplaintOut.model_validate(complaint)
+    out.report_count = await complaint_service.report_count(db, complaint)
+    return out
+
+
+@router.post("", response_model=ComplaintOut, status_code=status.HTTP_201_CREATED)
+async def create_complaint(
+    body: ComplaintCreate, user: CurrentUser, db: DbSession
+) -> ComplaintOut:
+    complaint = await complaint_service.create_complaint(db, user, body)
+    return ComplaintOut.model_validate(complaint)
+
+
+@router.get("/my", response_model=ComplaintListOut)
+async def my_complaints(user: CurrentUser, db: DbSession) -> ComplaintListOut:
+    complaints = (
+        await db.scalars(
+            select(Complaint)
+            .where(Complaint.user_id == user.id)
+            .order_by(Complaint.created_at.desc())
+        )
+    ).all()
+    return ComplaintListOut(items=[await _to_out(db, c) for c in complaints])
+
+
+@router.get("/{complaint_id}", response_model=ComplaintOut)
+async def get_complaint(
+    complaint_id: int, user: CurrentUser, db: DbSession
+) -> ComplaintOut:
+    complaint = await _get_owned_complaint(db, user, complaint_id)
+    return await _to_out(db, complaint)
+
+
+@router.post("/{complaint_id}/objection", response_model=ComplaintOut)
+async def submit_objection(
+    complaint_id: int, body: ObjectionRequest, user: CurrentUser, db: DbSession
+) -> ComplaintOut:
+    complaint = await _get_owned_complaint(db, user, complaint_id)
+    if complaint.user_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="İtiraz yalnızca şikayet sahibi tarafından yapılabilir.",
+        )
+    complaint = await complaint_service.submit_objection(db, user, complaint, body.note)
+    return await _to_out(db, complaint)

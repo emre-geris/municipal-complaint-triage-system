@@ -1,0 +1,58 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, field_validator
+
+
+class ComplaintCreate(BaseModel):
+    text: str
+    lat: float | None = None
+    lon: float | None = None
+    address: str | None = None
+
+    @field_validator("text")
+    @classmethod
+    def text_min_length(cls, v: str) -> str:
+        if len(v.strip()) < 10:
+            raise ValueError("Şikayet metni en az 10 karakter olmalıdır.")
+        return v.strip()
+
+
+class ObjectionRequest(BaseModel):
+    note: str
+
+    @field_validator("note")
+    @classmethod
+    def note_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("İtiraz gerekçesi boş olamaz.")
+        return v.strip()
+
+
+class ComplaintOut(BaseModel):
+    """Owner-facing complaint view."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    reference: str
+    text: str
+    status: str
+    category_slug: str | None
+    priority_slug: str | None
+    department_slug: str | None
+    ai_confidence: int | None
+    analysis_status: str
+    lat: float | None
+    lon: float | None
+    address: str | None
+    created_at: datetime
+    resolved_at: datetime | None
+    closed_at: datetime | None
+    rejection_reason: str | None
+    objection_used: bool
+    # "Bu sorunu N vatandaş bildirdi" — confirmed duplicate-group size
+    report_count: int = 1
+
+
+class ComplaintListOut(BaseModel):
+    items: list[ComplaintOut]

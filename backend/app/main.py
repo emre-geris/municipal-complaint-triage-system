@@ -3,7 +3,7 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, health, meta
+from app.api.routes import auth, complaints, health, meta
 from app.core.taxonomy import load_taxonomy
 
 
@@ -18,3 +18,4 @@ app = FastAPI(title="Şehir Masası API", lifespan=lifespan)
 app.include_router(health.router)
 app.include_router(meta.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(complaints.router, prefix="/api/v1")
