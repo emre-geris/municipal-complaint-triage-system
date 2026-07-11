@@ -114,7 +114,7 @@ frontend/src/
 - [x] M0 — Clean slate: `git init` (default branch `main`); monorepo scaffold (.gitignore, README stub, backend venv + FastAPI `/health`, Vite+React+TS shell); this CLAUDE.md in the root commit
 - [x] M1 — Foundations: `shared/domain.json` + backend taxonomy validation + `GET /meta/taxonomy`; frontend `@shared` alias + typed taxonomy; design tokens/fonts/keyframes/silhouettes extracted from the prototype
 - [x] M2 — Backend core: models + Alembic (incl. duplicate groups, media, moderation/PII fields, objection tracking); argon2/JWT-cookie auth; complaints API (reference numbers, daily cap, citizen objection endpoint); photo upload + auth-guarded media serving; public tracking (masked); `complaint_events`; notifications; seed; pytest
-- [ ] M3 — AI layer: Ollama lifecycle (auto-start + model check); `AIProvider` + `OllamaProvider` (structured output + vision + embeddings); prompts.yaml; background analysis (classification, photo findings, PII masking, moderation flags) + pending sweep + `/reanalyze`; duplicate grouping + same-user duplicate warning; objection-window auto-close sweep; `POST /ai/preview`; **model selection: research Ollama library candidates (text/vision/embedding) → user approves pulls → bench all installed → user picks defaults**
+- [x] M3 — AI layer: Ollama lifecycle (auto-start + model check); `AIProvider` + `OllamaProvider` (structured output + vision + embeddings); prompts.yaml; background analysis (classification, photo findings, PII masking, moderation flags) + pending sweep + `/reanalyze`; duplicate grouping + same-user duplicate warning; objection-window auto-close sweep; `POST /ai/preview`; **model selection: research Ollama library candidates (text/vision/embedding) → user approves pulls → bench all installed → user picks defaults**
 - [ ] M4 — Citizen frontend: AppShell, landing, auth pages, complaint form (live LLM preview + photo upload + Leaflet location picker), Şikayetlerim (objection button inside the window), tracking (masked, "N vatandaş bildirdi" counter), notifications bell
 - [ ] M5 — Staff console: Komuta Merkezi KPIs + histogram; triage (filters, detail pane, AI reasoning, photos, override, status update, KVKK reveal, moderation tag, duplicate-group "+N" badge with merge/split); `/stats` endpoints
 - [ ] M6 — Map (teardrop pins, legend, popup card) + reports (CSS/SVG bars) + public stats
@@ -149,6 +149,7 @@ npm run typecheck
 - 2026-07-10 — Ollama must auto-start when the project starts (user).
 - 2026-07-10 — Live form preview = debounced LLM call with visible loading state (user).
 - 2026-07-10 — Default models (text/vision/embedding) to be chosen by the user after the M3 model bench (pending).
+- 2026-07-11 — M3 bench over 9 installed models (14 labeled Turkish complaints, synthetic vision case, embedding separation): user picked `gemma3:12b` for text+vision (13/14 category, 13/14 priority, PII+moderation full) and `bge-m3` for embeddings; values live in `backend/.env` only (user).
 - 2026-07-10 — Statuses stay 5: Çözüldü opens a one-shot citizen objection window (`OBJECTION_WINDOW_DAYS`, default 7); objection reverts to İşlemde; expiry auto-closes to Kapatıldı (user).
 - 2026-07-10 — Photo upload is real: LLM vision analysis, owner+staff-only access (user).
 - 2026-07-10 — PII masked on public surfaces only; owner and staff see the original (user).
