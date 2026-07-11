@@ -1,0 +1,72 @@
+/**
+ * Urgency and status color tables extracted verbatim from the prototype's
+ * URG() / STATUS() definitions. Labels, icons and ordering live in
+ * domain.json (see taxonomy.ts) — this module carries only the visual
+ * values, mirrored here for dynamic/inline contexts (badges, rows,
+ * Leaflet pins) that tokens.css cannot reach.
+ */
+import type { PrioritySlug, StatusSlug } from './taxonomy'
+
+export interface UrgencyVisual {
+  badgeBg: string
+  badgeFg: string
+  pin: string
+  edge: string
+  rowBg: string
+  rowBorder: string
+}
+
+export const URGENCY_VISUALS: Record<PrioritySlug, UrgencyVisual> = {
+  kritik: {
+    badgeBg: '#B23A2E',
+    badgeFg: '#fff',
+    pin: '#B23A2E',
+    edge: '#B23A2E',
+    rowBg: '#FEF6F5',
+    rowBorder: '#F1D3CE',
+  },
+  yuksek: {
+    badgeBg: '#B26B18',
+    badgeFg: '#fff',
+    pin: '#C58A2A',
+    edge: '#E3C39B',
+    rowBg: '#fff',
+    rowBorder: '#EAEFEA',
+  },
+  orta: {
+    badgeBg: '#F3E7C6',
+    badgeFg: '#7A5E12',
+    pin: '#C7A63E',
+    edge: '#EAEFEA',
+    rowBg: '#fff',
+    rowBorder: '#EAEFEA',
+  },
+  dusuk: {
+    badgeBg: '#E7ECEA',
+    badgeFg: '#566169',
+    pin: '#7E8C93',
+    edge: '#EAEFEA',
+    rowBg: '#fff',
+    rowBorder: '#EAEFEA',
+  },
+}
+
+/**
+ * The prototype's STATUS() table only styles these three statuses.
+ * Badge colors for "kapatildi" and "reddedildi" do not exist in the
+ * prototype; they will be derived from the design system and submitted
+ * for user approval when the screens that show them are built (M5).
+ */
+export type PrototypeStatusSlug = Extract<StatusSlug, 'alindi' | 'islemde' | 'cozuldu'>
+
+export interface StatusVisual {
+  bg: string
+  fg: string
+  dot: string
+}
+
+export const STATUS_VISUALS: Record<PrototypeStatusSlug, StatusVisual> = {
+  alindi: { bg: '#EEF1F0', fg: '#566169', dot: '#8A97A0' },
+  islemde: { bg: '#E7EFF4', fg: '#3C5C7D', dot: '#4D7298' },
+  cozuldu: { bg: '#E7F3DA', fg: '#4A6B2E', dot: '#6E9E45' },
+}
