@@ -1,9 +1,12 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from pydantic import BaseModel
 
 from app.api.deps import DbSession, StaffUser
-from app.models import Complaint
+from app.models import Complaint, ComplaintEvent
+from app.models.complaint import TERMINAL_STATUSES
+from app.models.event import EVENT_REANALYSIS
 from app.schemas.complaint import ComplaintOut
+from app.services import analysis as analysis_service
 from app.services import status as status_service
 
 router = APIRouter(prefix="/staff", tags=["staff"])
@@ -32,4 +35,31 @@ async def update_complaint_status(
     complaint = await status_service.update_status(
         db, staff, complaint, body.status, body.note, body.rejection_reason
     )
+    return ComplaintOut.model_validate(complaint)
+
+
+@router.post(
+    "/complaints/{complaint_id}/reanalyze",
+    response_model=ComplaintOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def reanalyze_complaint(
+    complaint_id: int, staff: StaffUser, db: DbSession, background_tasks: BackgroundTasks
+) -> ComplaintOut:
+    complaint = await _get_complaint(db, complaint_id)
+    if complaint.status in TERMINAL_STATUSES:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Kapatılmış veya reddedilmiş şikayet yeniden analiz edilemez.",
+        )
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_user_id=staff.id,
+            event_type=EVENT_REANALYSIS,
+        )
+    )
+    analysis_service.queue_analysis(background_tasks, complaint)
+    await db.commit()
+    await db.refresh(complaint)
     return ComplaintOut.model_validate(complaint)

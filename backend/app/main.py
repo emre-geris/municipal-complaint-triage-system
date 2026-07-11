@@ -5,6 +5,7 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 
 from app.api.routes import (
+    ai,
     auth,
     complaints,
     health,
@@ -43,3 +44,4 @@ app.include_router(staff.router, prefix="/api/v1")
 app.include_router(media.router, prefix="/api/v1")
 app.include_router(tracking.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
+app.include_router(ai.router, prefix="/api/v1")
