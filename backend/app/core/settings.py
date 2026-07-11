@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     ollama_embed_model: str = ""  # embeddings for duplicate detection
     ollama_autostart: bool = True
     ollama_startup_timeout: int = 60  # seconds to wait for `ollama serve`
+    ollama_request_timeout: int = 180  # seconds per LLM call (local models are slow)
 
 
 settings = Settings()
