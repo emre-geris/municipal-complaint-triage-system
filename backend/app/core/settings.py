@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     dedup_time_window_hours: int = 72
 
     # Periodic sweep (analysis retries + objection-window auto-close)
+    sweep_enabled: bool = True  # tests disable the background loop
     sweep_interval_seconds: int = 60
     analysis_retry_after_seconds: int = 120
     analysis_stuck_after_seconds: int = 600

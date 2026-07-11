@@ -9,15 +9,82 @@ os.environ["DAILY_COMPLAINT_CAP"] = "3"
 os.environ["MEDIA_MAX_FILES"] = "2"
 os.environ["MEDIA_MAX_SIZE_MB"] = "1"
 os.environ["OBJECTION_WINDOW_DAYS"] = "7"
+# No real Ollama in tests: models unset, autostart off, fake provider below
+os.environ["OLLAMA_MODEL"] = ""
+os.environ["OLLAMA_VISION_MODEL"] = ""
+os.environ["OLLAMA_EMBED_MODEL"] = ""
+os.environ["OLLAMA_AUTOSTART"] = "false"
+os.environ["SWEEP_ENABLED"] = "false"  # sweeps are driven explicitly in tests
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
 import app.models  # noqa: F401, E402
+from app.ai.provider import ComplaintAnalysis, PhotoFinding  # noqa: E402
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
+from app.core import ollama_lifecycle  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
+
+
+class FakeProvider:
+    """Deterministic stand-in for OllamaProvider (tests never call the LLM)."""
+
+    def __init__(self) -> None:
+        self.fail = False
+
+    async def analyze_complaint(self, text, photo_notes=None):
+        if self.fail:
+            from app.ai.ollama_provider import AIProviderError
+
+            raise AIProviderError("fake failure")
+        return ComplaintAnalysis(
+            category_slug="su_ve_kanalizasyon",
+            priority_slug="kritik",
+            confidence=90,
+            reasoning="Test gerekçesi: boru patlağı sinyali.",
+            signals=["boru patladı"],
+            masked_text=text.replace("0532 111 22 33", "05•• ••• •• ••"),
+            pii_spans=[],
+            moderation_flagged="küfür" in text,
+            moderation_reason="Hakaret içeriyor." if "küfür" in text else None,
+        )
+
+    async def analyze_photo(self, image_bytes, complaint_text):
+        return PhotoFinding(
+            description="Test fotoğraf bulgusu.",
+            observations=["gözlem"],
+            matches_text=True,
+        )
+
+    async def embed(self, texts):
+        # "patladi" texts land on one axis, everything else on the other
+        return [
+            [1.0, 0.0] if "patladi" in t.lower() else [0.0, 1.0] for t in texts
+        ]
+
+
+@pytest.fixture(autouse=True)
+def fake_provider(monkeypatch):
+    provider = FakeProvider()
+    for target in (
+        "app.services.analysis.get_provider",
+        "app.services.dedup.get_provider",
+        "app.api.routes.ai.get_provider",
+    ):
+        monkeypatch.setattr(target, lambda: provider)
+    return provider
+
+
+@pytest.fixture()
+def ai_ready(monkeypatch):
+    """Flip the Ollama status gate to 'ready' for AI-path tests."""
+    status = ollama_lifecycle.OllamaStatus(
+        ok=True, server_running=True, message="test"
+    )
+    monkeypatch.setattr(ollama_lifecycle, "current_status", status)
+    return status
 
 
 async def _reset_schema() -> None:

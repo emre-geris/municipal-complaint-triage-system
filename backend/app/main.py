@@ -16,6 +16,7 @@ from app.api.routes import (
     tracking,
 )
 from app.core.ollama_lifecycle import ensure_ollama_ready
+from app.core.settings import settings
 from app.core.taxonomy import load_taxonomy
 from app.services.sweep import sweep_loop
 
@@ -26,13 +27,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     load_taxonomy()
     # Non-fatal: state lands in /health; analyses queue until Ollama is ready
     await ensure_ollama_ready()
-    sweep_task = asyncio.create_task(sweep_loop())
+    sweep_task = (
+        asyncio.create_task(sweep_loop()) if settings.sweep_enabled else None
+    )
     try:
         yield
     finally:
-        sweep_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await sweep_task
+        if sweep_task is not None:
+            sweep_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await sweep_task
 
 
 app = FastAPI(title="Şehir Masası API", lifespan=lifespan)

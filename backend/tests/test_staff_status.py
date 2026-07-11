@@ -104,5 +104,6 @@ def test_timeline_events_and_citizen_notifications(client):
             return [n.body for n in rows]
 
     bodies = run_async(citizen_notifications())
-    assert len(bodies) == 2
+    # analysis_done + two status changes
+    assert len(bodies) == 3
     assert any("çözüldü" in b for b in bodies)
