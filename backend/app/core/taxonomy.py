@@ -86,3 +86,14 @@ def load_taxonomy(path: Path = SHARED_DOMAIN_PATH) -> Taxonomy:
         raise FileNotFoundError(f"shared domain config not found: {path}")
     data = json.loads(path.read_text(encoding="utf-8"))
     return Taxonomy.model_validate(data)
+
+
+def status_slugs() -> set[str]:
+    return {s.slug for s in load_taxonomy().statuses}
+
+
+def status_label(slug: str) -> str:
+    for s in load_taxonomy().statuses:
+        if s.slug == slug:
+            return s.label
+    return slug

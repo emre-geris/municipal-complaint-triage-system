@@ -2,13 +2,14 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
-from app.models import Complaint, UserRole
+from app.models import Complaint, ComplaintEvent, UserRole
 from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintListOut,
     ComplaintOut,
     ObjectionRequest,
 )
+from app.schemas.event import ComplaintEventListOut, ComplaintEventOut
 from app.services import complaint as complaint_service
 
 router = APIRouter(prefix="/complaints", tags=["complaints"])
@@ -63,6 +64,23 @@ async def get_complaint(
 ) -> ComplaintOut:
     complaint = await _get_owned_complaint(db, user, complaint_id)
     return await _to_out(db, complaint)
+
+
+@router.get("/{complaint_id}/events", response_model=ComplaintEventListOut)
+async def complaint_events(
+    complaint_id: int, user: CurrentUser, db: DbSession
+) -> ComplaintEventListOut:
+    complaint = await _get_owned_complaint(db, user, complaint_id)
+    events = (
+        await db.scalars(
+            select(ComplaintEvent)
+            .where(ComplaintEvent.complaint_id == complaint.id)
+            .order_by(ComplaintEvent.created_at)
+        )
+    ).all()
+    return ComplaintEventListOut(
+        items=[ComplaintEventOut.model_validate(e) for e in events]
+    )
 
 
 @router.post("/{complaint_id}/objection", response_model=ComplaintOut)
