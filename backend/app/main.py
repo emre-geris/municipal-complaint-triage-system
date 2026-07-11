@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from typing import AsyncIterator
 
 from fastapi import FastAPI
@@ -15,6 +16,7 @@ from app.api.routes import (
 )
 from app.core.ollama_lifecycle import ensure_ollama_ready
 from app.core.taxonomy import load_taxonomy
+from app.services.sweep import sweep_loop
 
 
 @asynccontextmanager
@@ -23,7 +25,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     load_taxonomy()
     # Non-fatal: state lands in /health; analyses queue until Ollama is ready
     await ensure_ollama_ready()
-    yield
+    sweep_task = asyncio.create_task(sweep_loop())
+    try:
+        yield
+    finally:
+        sweep_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await sweep_task
 
 
 app = FastAPI(title="Şehir Masası API", lifespan=lifespan)
