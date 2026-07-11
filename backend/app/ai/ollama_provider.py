@@ -85,7 +85,9 @@ class OllamaProvider:
                 ],
                 "stream": False,
                 "format": schema,
-                "options": {"temperature": 0},
+                # num_predict caps degenerate generation loops (they surface
+                # as a clean validation failure instead of a huge response)
+                "options": {"temperature": 0, "num_predict": 1500},
             }
             if await self._supports_thinking(client, model):
                 # qwen3 and friends: disable thinking for fast structured output

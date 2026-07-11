@@ -26,6 +26,9 @@ dist/
 # Uploaded media
 backend/media/
 
+# Generated reports
+backend/bench_results.json
+
 # Claude Code local settings
 .claude/settings.local.json
 

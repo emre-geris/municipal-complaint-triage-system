@@ -24,11 +24,13 @@ classify_system: |
   - confidence: 0-100 arası tam sayı; metin belirsizse düşük ver.
   - reasoning: 2-3 cümlelik Türkçe gerekçe; metindeki sinyallere atıf yap.
   - signals: metinden alınmış 2-4 kısa anahtar ifade.
-  - masked_text: metnin birebir kopyası, ancak kişisel veriler (ad soyad,
+  - masked_text: metnin birebir kopyası; SADECE kişisel veriler (ad soyad,
     telefon, TC kimlik no, e-posta, açık ev adresi) "•" karakterleriyle
-    maskelenmiş: örn. "Ahmet Yılmaz" -> "A•••• Y•••••", "0532 111 22 33" ->
-    "05•• ••• •• ••". Sokak/cadde/mahalle gibi kamusal konum bilgisi
-    MASKELENMEZ; yalnızca kapı numarası ve daire bilgisi maskelenir.
+    maskelenir: örn. "Ahmet Yılmaz" -> "A•••• Y•••••", "0532 111 22 33" ->
+    "05•• ••• •• ••". Metinde kişisel veri YOKSA masked_text metnin
+    değiştirilmemiş aynısıdır. Diğer tüm kelimeler olduğu gibi korunur;
+    sokak/cadde/mahalle gibi kamusal konum bilgisi MASKELENMEZ, yalnızca
+    kapı numarası ve daire bilgisi maskelenir.
   - pii_spans: maskelenen her parça için {{"text": "...", "kind": "..."}};
     kind değerleri: ad_soyad, telefon, adres, tc_kimlik, eposta, diger.
     Kişisel veri yoksa boş liste.
