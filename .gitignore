@@ -28,6 +28,8 @@ backend/media/
 
 # Generated reports
 backend/bench_results.json
+backend/bench_run.log
+backend/bench_run.err
 
 # Claude Code local settings
 .claude/settings.local.json
