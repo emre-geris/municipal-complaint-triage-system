@@ -1,0 +1,36 @@
+"""Application settings — every environment variable lives here."""
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Database (SQLite in dev; PostgreSQL by swapping DATABASE_URL)
+    database_url: str = f"sqlite+aiosqlite:///{BACKEND_DIR / 'app.db'}"
+
+    # Auth
+    secret_key: str = "dev-secret-change-me"
+    jwt_expires_hours: int = 24
+    auth_cookie_name: str = "sehir_masasi_oturum"
+    cookie_secure: bool = False  # set true behind HTTPS in production
+
+    # Complaints
+    daily_complaint_cap: int = 10
+    objection_window_days: int = 7
+
+    # Media uploads
+    media_root: Path = BACKEND_DIR / "media"
+    media_max_files: int = 3
+    media_max_size_mb: int = 5
+
+
+settings = Settings()
