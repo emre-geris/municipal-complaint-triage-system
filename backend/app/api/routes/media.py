@@ -1,11 +1,13 @@
-from fastapi import APIRouter, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.settings import settings
 from app.models import Complaint, MediaFile, UserRole
+from app.models.complaint import TERMINAL_STATUSES
 from app.schemas.media import MediaFileListOut, MediaFileOut
+from app.services import analysis as analysis_service
 from app.services import media as media_service
 
 router = APIRouter(tags=["media"])
@@ -32,7 +34,11 @@ async def _get_visible_complaint(
     status_code=status.HTTP_201_CREATED,
 )
 async def upload_photos(
-    complaint_id: int, files: list[UploadFile], user: CurrentUser, db: DbSession
+    complaint_id: int,
+    files: list[UploadFile],
+    user: CurrentUser,
+    db: DbSession,
+    background_tasks: BackgroundTasks,
 ) -> MediaFileListOut:
     complaint = await _get_visible_complaint(db, user, complaint_id)
     if complaint.user_id != user.id:
@@ -41,6 +47,10 @@ async def upload_photos(
             detail="Fotoğraf yalnızca şikayet sahibi tarafından eklenebilir.",
         )
     saved = await media_service.save_photos(db, complaint, files)
+    # New photos change the evidence — rerun the analysis with vision findings
+    if complaint.status not in TERMINAL_STATUSES:
+        analysis_service.queue_analysis(background_tasks, complaint)
+        await db.commit()
     return MediaFileListOut(items=[MediaFileOut.model_validate(m) for m in saved])
 
 

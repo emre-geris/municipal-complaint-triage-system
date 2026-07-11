@@ -8,6 +8,8 @@ class ComplaintCreate(BaseModel):
     lat: float | None = None
     lon: float | None = None
     address: str | None = None
+    # Resubmit despite the same-user near-duplicate warning
+    force: bool = False
 
     @field_validator("text")
     @classmethod

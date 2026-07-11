@@ -42,9 +42,11 @@ class Settings(BaseSettings):
     ollama_startup_timeout: int = 60  # seconds to wait for `ollama serve`
     ollama_request_timeout: int = 180  # seconds per LLM call (local models are slow)
 
-    # Duplicate grouping (embeddings + same category + geo radius + time window)
-    dedup_similarity_threshold: float = 0.83
-    dedup_same_user_threshold: float = 0.85
+    # Duplicate grouping (embeddings + same category + geo radius + time window).
+    # Calibrated on bge-m3: true duplicates score ~0.80-0.87 (PII prefixes drag
+    # them down), unrelated texts stay below ~0.50.
+    dedup_similarity_threshold: float = 0.80
+    dedup_same_user_threshold: float = 0.78
     dedup_radius_m: int = 300
     dedup_time_window_hours: int = 72
 

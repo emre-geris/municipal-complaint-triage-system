@@ -1,7 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
+import logging
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
+from app.core import ollama_lifecycle
 from app.models import Complaint, ComplaintEvent, UserRole
 from app.schemas.complaint import (
     ComplaintCreate,
@@ -10,7 +13,11 @@ from app.schemas.complaint import (
     ObjectionRequest,
 )
 from app.schemas.event import ComplaintEventListOut, ComplaintEventOut
+from app.services import analysis as analysis_service
 from app.services import complaint as complaint_service
+from app.services import dedup
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/complaints", tags=["complaints"])
 
@@ -40,9 +47,28 @@ async def _to_out(db: DbSession, complaint: Complaint) -> ComplaintOut:
 
 @router.post("", response_model=ComplaintOut, status_code=status.HTTP_201_CREATED)
 async def create_complaint(
-    body: ComplaintCreate, user: CurrentUser, db: DbSession
+    body: ComplaintCreate,
+    user: CurrentUser,
+    db: DbSession,
+    background_tasks: BackgroundTasks,
 ) -> ComplaintOut:
+    if not body.force and ollama_lifecycle.current_status.ok:
+        try:
+            duplicate = await dedup.find_same_user_duplicate(db, user.id, body.text)
+        except Exception:  # duplicate warning must never block submission
+            logger.exception("same-user duplicate check failed")
+            duplicate = None
+        if duplicate is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Bu şikayeti zaten ilettiniz ({duplicate.reference}). "
+                    "Yine de göndermek istiyorsanız onaylayın."
+                ),
+            )
     complaint = await complaint_service.create_complaint(db, user, body)
+    analysis_service.queue_analysis(background_tasks, complaint)
+    await db.commit()
     return ComplaintOut.model_validate(complaint)
 
 
