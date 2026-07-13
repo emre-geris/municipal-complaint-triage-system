@@ -1,3 +1,9 @@
+import { AppShell } from '../../components/layout/AppShell'
+
 export function MyComplaintsPage() {
-  return <main>Şikayetlerim</main>
+  return (
+    <AppShell title="Şikayetlerim">
+      <div />
+    </AppShell>
+  )
 }

@@ -56,4 +56,43 @@
   --font-display: 'Bricolage Grotesque', 'Hanken Grotesk', system-ui, sans-serif;
   --font-body: 'Hanken Grotesk', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Sidebar (light app chrome) */
+  --sidebar-border: #e5eae1;
+  --sidebar-ink: #22302a;
+  --sidebar-ink-soft: #5c6a61;
+  --sidebar-ink-muted: #8a9a8e;
+  --sidebar-menu-label: #a6b3a8;
+  --sidebar-nav-icon: #98a69b;
+  --sidebar-nav-hover-bg: rgba(120, 166, 60, 0.09);
+  --sidebar-nav-active-bg: #e4f1d5;
+  --sidebar-nav-active-border: #cfe7b4;
+  --sidebar-nav-active-fg: #1f3a2b;
+  --sidebar-nav-active-icon: #5e9c4a;
+  --sidebar-nav-active-shadow: 0 6px 16px rgba(120, 166, 60, 0.14);
+  --sidebar-collapse-border: #e2e8de;
+  --sidebar-collapse-fg: #7c8a82;
+  --sidebar-hover-green-bg: #e9f2dc;
+  --sidebar-hover-green-fg: #3f5a2c;
+  --sidebar-hover-green-border: #cfe3b7;
+  --sidebar-card-border: #eaefe6;
+  --sidebar-logout-bg: #f7faf4;
+  --brand-icon-ink: #22402c;
+  --avatar-gradient: linear-gradient(150deg, var(--brand-300), var(--brand-400));
+  --avatar-ink: #1e3138;
+
+  /* Topbar */
+  --topbar-bg: rgba(238, 242, 237, 0.72);
+  --topbar-border: #e1e7e1;
+  --topbar-icon: #33475b;
+  --topbar-hamburger-fg: #3c5460;
+  --topbar-back-fg: #3c5c7d;
+  --badge-red: #b23a2e;
+  --weather-sun: #e0a83e;
+
+  /* Shadows */
+  --shadow-tiny: 0 2px 8px rgba(38, 49, 59, 0.04);
+  --shadow-tiny-2: 0 2px 8px rgba(38, 49, 59, 0.05);
+  --shadow-brand-icon: 0 6px 16px rgba(179, 216, 156, 0.3);
+  --shadow-user-card: 0 4px 14px rgba(38, 49, 59, 0.05);
 }

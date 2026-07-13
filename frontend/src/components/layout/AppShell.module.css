@@ -1,0 +1,442 @@
+/* Citizen app chrome — sidebar + topbar, prototype values via tokens.
+   Mobile drawer behavior comes from the global .app-sidebar /
+   .sidebar-backdrop / .app-hamburger rules in base.css. */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--canvas);
+}
+
+/* ---- sidebar ---- */
+
+.sidebar {
+  width: 240px;
+  flex: none;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  color: #42504a;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 16px;
+  transition:
+    width 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.collapsed {
+  width: 80px;
+}
+
+.sidebarGlow {
+  position: absolute;
+  top: -90px;
+  left: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(179, 216, 156, 0.2), rgba(179, 216, 156, 0) 68%);
+  pointer-events: none;
+}
+
+.brandRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 4px 0;
+  height: 38px;
+}
+
+.brandTile {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--gradient-icon);
+  color: var(--brand-icon-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-brand-icon);
+}
+
+.brandText {
+  line-height: 1.06;
+}
+
+.brandName {
+  font: 800 15px var(--font-display);
+  color: var(--sidebar-ink);
+  letter-spacing: -0.2px;
+}
+
+.brandSub {
+  font: 600 9.5px var(--font-mono);
+  color: var(--sidebar-ink-muted);
+  letter-spacing: 0.7px;
+}
+
+/* Collapsible label — opacity + max-width fade (prototype lblOpa/lblMax) */
+.label {
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  max-width: 150px;
+  transition:
+    opacity 0.22s ease,
+    max-width 0.34s ease;
+}
+
+.collapsed .label {
+  opacity: 0;
+  max-width: 0;
+}
+
+.collapseBtn {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--sidebar-collapse-border);
+  background: var(--surface);
+  color: var(--sidebar-collapse-fg);
+  font: 700 15px var(--font-body);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.collapseBtn:hover {
+  background: var(--sidebar-hover-green-bg);
+  color: var(--sidebar-hover-green-fg);
+  border-color: var(--sidebar-hover-green-border);
+}
+
+.menuLabel {
+  position: relative;
+  font: 600 9.5px var(--font-mono);
+  letter-spacing: 1.6px;
+  color: var(--sidebar-menu-label);
+  margin: 26px 9px 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  max-width: 150px;
+  transition: opacity 0.22s ease;
+}
+
+.collapsed .menuLabel {
+  opacity: 0;
+  max-width: 0;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.navItem {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 13px;
+  justify-content: flex-start;
+  border: none;
+  border-radius: 13px;
+  font: 600 13.5px var(--font-body);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+  background: none;
+  color: var(--sidebar-ink-soft);
+}
+
+.navItem svg {
+  flex: none;
+  color: var(--sidebar-nav-icon);
+}
+
+.navItem:hover {
+  color: var(--sidebar-ink);
+  background: var(--sidebar-nav-hover-bg);
+  text-decoration: none;
+}
+
+.navItemActive,
+.navItemActive:hover {
+  background: var(--sidebar-nav-active-bg);
+  border: 1px solid var(--sidebar-nav-active-border);
+  color: var(--sidebar-nav-active-fg);
+  box-shadow: var(--sidebar-nav-active-shadow);
+}
+
+.navItemActive svg {
+  color: var(--sidebar-nav-active-icon);
+}
+
+.collapsed .navItem {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+
+/* ---- user card ---- */
+
+.sidebarFooter {
+  position: relative;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.footerRule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0));
+  margin-bottom: 12px;
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 8px 8px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--sidebar-card-border);
+  box-shadow: var(--shadow-user-card);
+}
+
+.collapsed .userCard {
+  justify-content: center;
+  gap: 0;
+}
+
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--avatar-gradient);
+  color: var(--avatar-ink);
+  display: grid;
+  place-items: center;
+  font: 700 13px var(--font-body);
+}
+
+.userMeta {
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.userName {
+  font: 700 13px var(--font-body);
+  color: var(--sidebar-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userRole {
+  font: 500 10.5px var(--font-body);
+  color: var(--sidebar-ink-muted);
+}
+
+.logoutBtn {
+  margin-left: auto;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--sidebar-border);
+  background: var(--sidebar-logout-bg);
+  color: var(--sidebar-collapse-fg);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition:
+    opacity 0.22s ease,
+    background 0.2s,
+    color 0.2s;
+}
+
+.logoutBtn:hover {
+  background: var(--sidebar-hover-green-bg);
+  color: var(--sidebar-hover-green-fg);
+}
+
+.collapsed .logoutBtn {
+  opacity: 0;
+  max-width: 0;
+  border-width: 0;
+  padding: 0;
+  margin-left: 0;
+}
+
+/* ---- main column + topbar ---- */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 30px;
+  height: 78px;
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.hamburger {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid var(--topbar-border);
+  background: var(--surface);
+  color: var(--topbar-hamburger-fg);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-tiny-2);
+}
+
+.crumbGroup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px 0 10px;
+  border-radius: 11px;
+  border: 1px solid var(--topbar-border);
+  background: var(--surface);
+  color: var(--topbar-back-fg);
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow-tiny);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+  flex: none;
+}
+
+.backBtn:hover {
+  border-color: var(--brand-300);
+  background: #f3f7f4;
+}
+
+.crumb {
+  font: 700 16px var(--font-display);
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.topbarRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.divider {
+  height: 44px;
+  border-left: 1px solid var(--topbar-border);
+  margin: 0 2px;
+}
+
+.clock {
+  line-height: 1.2;
+  text-align: right;
+}
+
+.clockDate {
+  font: 600 12px var(--font-mono);
+  color: var(--ink-muted);
+  letter-spacing: 0.2px;
+}
+
+.clockTime {
+  font: 800 17px var(--font-display);
+  color: var(--ink);
+  letter-spacing: -0.3px;
+}
+
+.weatherChip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--topbar-border);
+  box-shadow: var(--shadow-tiny);
+}
+
+.weatherTemp {
+  font: 800 15px var(--font-display);
+  color: var(--ink);
+}
+
+.weatherLabel {
+  font: 500 11px var(--font-body);
+  color: var(--ink-muted);
+}
+
+.weatherSun {
+  color: var(--weather-sun);
+}
+
+.weatherCool {
+  color: var(--brand-400);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background: var(--canvas);
+  padding: 30px 32px 44px;
+}
+
+.kvkkFootnote {
+  text-align: center;
+  margin-top: 24px;
+  font: 400 12px var(--font-body);
+  color: var(--ink-muted);
+}

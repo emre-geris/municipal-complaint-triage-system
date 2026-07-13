@@ -1,3 +1,9 @@
+import { AppShell } from '../../components/layout/AppShell'
+
 export function TrackingPage() {
-  return <main>Şikayet Sorgula</main>
+  return (
+    <AppShell title="Şikayet Takibi">
+      <div />
+    </AppShell>
+  )
 }
