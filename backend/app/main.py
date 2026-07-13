@@ -13,6 +13,7 @@ from app.api.routes import (
     meta,
     notifications,
     staff,
+    stats,
     tracking,
 )
 from app.core.ollama_lifecycle import ensure_ollama_ready
@@ -49,3 +50,4 @@ app.include_router(media.router, prefix="/api/v1")
 app.include_router(tracking.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(ai.router, prefix="/api/v1")
+app.include_router(stats.router, prefix="/api/v1")
