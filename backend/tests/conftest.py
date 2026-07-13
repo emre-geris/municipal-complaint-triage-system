@@ -24,8 +24,18 @@ import app.models  # noqa: F401, E402
 from app.ai.provider import ComplaintAnalysis, PhotoFinding  # noqa: E402
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.core import ollama_lifecycle  # noqa: E402
+from app.core.tckn import complete_tckn  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
+
+_tckn_counter = 0
+
+
+def next_tckn() -> str:
+    """Deterministic, unique, checksum-valid TCKN for test registrations."""
+    global _tckn_counter
+    _tckn_counter += 1
+    return complete_tckn(str(100000000 + _tckn_counter))
 
 
 class FakeProvider:
@@ -104,18 +114,25 @@ def run_async(coro):
     return asyncio.run(coro)
 
 
-def register_citizen(client, email="vatandas@test.tr", name="Test Vatandaş"):
+def register_citizen(
+    client, email="vatandas@test.tr", name="Test Vatandaş", tckn=None
+):
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": email, "password": "cokgizli123", "full_name": name},
+        json={
+            "email": email,
+            "tc_kimlik_no": tckn or next_tckn(),
+            "password": "cokgizli123",
+            "full_name": name,
+        },
     )
     assert response.status_code == 201, response.text
     return response.json()
 
 
-def login(client, email, password="cokgizli123"):
+def login(client, identifier, password="cokgizli123"):
     response = client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
+        "/api/v1/auth/login", json={"identifier": identifier, "password": password}
     )
     assert response.status_code == 200, response.text
     return response.json()
@@ -125,7 +142,12 @@ def make_staff(client, email="memur@test.tr", name="Test Memur"):
     """Ensure a staff user exists (promoted directly in the database) and log in."""
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": email, "password": "cokgizli123", "full_name": name},
+        json={
+            "email": email,
+            "tc_kimlik_no": next_tckn(),
+            "password": "cokgizli123",
+            "full_name": name,
+        },
     )
     assert response.status_code in (201, 409), response.text
 

@@ -24,6 +24,7 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from app.core.database import SessionLocal  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
+from app.core.tckn import complete_tckn  # noqa: E402
 from app.core.timeutil import utc_now  # noqa: E402
 from app.models import (  # noqa: E402
     AIAnalysis,
@@ -167,6 +168,14 @@ def _slugify_email(name: str) -> str:
     return name.translate(mapping).lower().rstrip(".") + "@demo.tr"
 
 
+def _demo_tckn(email: str) -> str:
+    """Deterministic checksum-valid synthetic TCKN derived from the email."""
+    import zlib
+
+    prefix = 100_000_000 + zlib.crc32(email.encode("utf-8")) % 899_999_999
+    return complete_tckn(str(prefix))
+
+
 def _run_migrations() -> None:
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
@@ -178,6 +187,7 @@ async def _ensure_user(session, email, full_name, role, phone) -> User:
     if user is None:
         user = User(
             email=email,
+            tc_kimlik_no=_demo_tckn(email),
             full_name=full_name,
             phone=phone,
             role=role.value if isinstance(role, UserRole) else role,
@@ -186,6 +196,8 @@ async def _ensure_user(session, email, full_name, role, phone) -> User:
         session.add(user)
         await session.flush()
         print(f"  + user {email} ({user.role})")
+    elif user.tc_kimlik_no is None:
+        user.tc_kimlik_no = _demo_tckn(email)  # backfill pre-TCKN rows
     return user
 
 

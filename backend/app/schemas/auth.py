@@ -1,13 +1,24 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, field_serializer, field_validator
+
+from app.core.tckn import is_valid_tckn, mask_tckn
 
 
 class RegisterRequest(BaseModel):
     email: EmailStr
+    tc_kimlik_no: str
     password: str
     full_name: str
     phone: str | None = None
+
+    @field_validator("tc_kimlik_no")
+    @classmethod
+    def tckn_valid(cls, v: str) -> str:
+        v = v.strip()
+        if not is_valid_tckn(v):
+            raise ValueError("Geçerli bir TC kimlik numarası giriniz.")
+        return v
 
     @field_validator("password")
     @classmethod
@@ -25,8 +36,13 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    # E-posta or TCKN, decided by shape (contains "@" vs 11 digits)
+    identifier: str
     password: str
+
+
+class ProfileUpdateRequest(BaseModel):
+    phone: str | None = None
 
 
 class UserOut(BaseModel):
@@ -34,7 +50,13 @@ class UserOut(BaseModel):
 
     id: int
     email: str
+    tc_kimlik_no: str | None
     full_name: str
     phone: str | None
     role: str
     created_at: datetime
+
+    @field_serializer("tc_kimlik_no")
+    def serialize_tckn(self, value: str | None) -> str | None:
+        # The raw TCKN never leaves the API (KVKK); display form only
+        return mask_tckn(value) if value else None

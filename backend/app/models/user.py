@@ -18,6 +18,10 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    # Nullable for pre-existing rows; registration requires a checksum-valid value
+    tc_kimlik_no: Mapped[str | None] = mapped_column(
+        String(11), unique=True, index=True
+    )
     phone: Mapped[str | None] = mapped_column(String(32))
     full_name: Mapped[str] = mapped_column(String(255))
     password_hash: Mapped[str] = mapped_column(String(255))

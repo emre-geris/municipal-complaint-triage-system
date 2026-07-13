@@ -5,7 +5,12 @@ from app.api.deps import CurrentUser, DbSession
 from app.core.security import create_access_token, hash_password, verify_password
 from app.core.settings import settings
 from app.models import User
-from app.schemas.auth import LoginRequest, RegisterRequest, UserOut
+from app.schemas.auth import (
+    LoginRequest,
+    ProfileUpdateRequest,
+    RegisterRequest,
+    UserOut,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -31,8 +36,17 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
             status_code=status.HTTP_409_CONFLICT,
             detail="Bu e-posta adresi zaten kayıtlı.",
         )
+    existing_tckn = await db.scalar(
+        select(User).where(User.tc_kimlik_no == body.tc_kimlik_no)
+    )
+    if existing_tckn is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Bu TC kimlik numarası zaten kayıtlı.",
+        )
     user = User(
         email=body.email,
+        tc_kimlik_no=body.tc_kimlik_no,
         full_name=body.full_name,
         phone=body.phone,
         password_hash=hash_password(body.password),
@@ -46,11 +60,16 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
 
 @router.post("/login", response_model=UserOut)
 async def login(body: LoginRequest, response: Response, db: DbSession) -> User:
-    user = await db.scalar(select(User).where(User.email == body.email))
+    identifier = body.identifier.strip()
+    if "@" in identifier:
+        lookup = User.email == identifier
+    else:
+        lookup = User.tc_kimlik_no == identifier
+    user = await db.scalar(select(User).where(lookup))
     if user is None or not verify_password(user.password_hash, body.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="E-posta veya şifre hatalı.",
+            detail="E-posta/TC kimlik no veya şifre hatalı.",
         )
     _set_session_cookie(response, user)
     return user
@@ -63,4 +82,14 @@ async def logout(response: Response) -> None:
 
 @router.get("/me", response_model=UserOut)
 async def me(user: CurrentUser) -> User:
+    return user
+
+
+@router.patch("/me", response_model=UserOut)
+async def update_me(
+    body: ProfileUpdateRequest, user: CurrentUser, db: DbSession
+) -> User:
+    user.phone = body.phone
+    await db.commit()
+    await db.refresh(user)
     return user

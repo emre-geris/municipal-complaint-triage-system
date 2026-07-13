@@ -1,5 +1,5 @@
 from app.core.settings import settings
-from tests.conftest import login, register_citizen
+from tests.conftest import login, next_tckn, register_citizen
 
 
 def test_register_sets_cookie_and_me_works(client):
@@ -19,6 +19,7 @@ def test_duplicate_email_conflict(client):
         "/api/v1/auth/register",
         json={
             "email": "vatandas@test.tr",
+            "tc_kimlik_no": next_tckn(),
             "password": "cokgizli123",
             "full_name": "Baska Biri",
         },
@@ -27,20 +28,82 @@ def test_duplicate_email_conflict(client):
     assert "zaten kayıtlı" in response.json()["detail"]
 
 
+def test_duplicate_tckn_conflict(client):
+    tckn = next_tckn()
+    register_citizen(client, tckn=tckn)
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "baska@test.tr",
+            "tc_kimlik_no": tckn,
+            "password": "cokgizli123",
+            "full_name": "Baska Biri",
+        },
+    )
+    assert response.status_code == 409
+    assert "TC kimlik numarası zaten kayıtlı" in response.json()["detail"]
+
+
+def test_invalid_tckn_rejected(client):
+    for bad in ("12345678901", "1234567890", "abcdefghijk", "01234567890"):
+        response = client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "x@test.tr",
+                "tc_kimlik_no": bad,
+                "password": "cokgizli123",
+                "full_name": "X Y",
+            },
+        )
+        assert response.status_code == 422, bad
+
+
+def test_login_with_tckn(client):
+    tckn = next_tckn()
+    register_citizen(client, tckn=tckn)
+    client.post("/api/v1/auth/logout")
+    login(client, tckn)
+    assert client.get("/api/v1/auth/me").status_code == 200
+
+
+def test_tckn_masked_in_responses(client):
+    tckn = next_tckn()
+    body = register_citizen(client, tckn=tckn)
+    assert body["tc_kimlik_no"] == tckn[:2] + "•" * 7 + tckn[9:]
+    assert tckn not in str(body)
+
+    me = client.get("/api/v1/auth/me").json()
+    assert me["tc_kimlik_no"] == tckn[:2] + "•" * 7 + tckn[9:]
+
+
+def test_profile_phone_update(client):
+    register_citizen(client)
+    response = client.patch(
+        "/api/v1/auth/me", json={"phone": "0530 111 22 33"}
+    )
+    assert response.status_code == 200
+    assert response.json()["phone"] == "0530 111 22 33"
+
+
 def test_wrong_password_rejected(client):
     register_citizen(client)
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": "vatandas@test.tr", "password": "yanlis-sifre"},
+        json={"identifier": "vatandas@test.tr", "password": "yanlis-sifre"},
     )
     assert response.status_code == 401
-    assert response.json()["detail"] == "E-posta veya şifre hatalı."
+    assert response.json()["detail"] == "E-posta/TC kimlik no veya şifre hatalı."
 
 
 def test_short_password_rejected(client):
     response = client.post(
         "/api/v1/auth/register",
-        json={"email": "x@test.tr", "password": "kisa", "full_name": "X"},
+        json={
+            "email": "x@test.tr",
+            "tc_kimlik_no": next_tckn(),
+            "password": "kisa",
+            "full_name": "X",
+        },
     )
     assert response.status_code == 422
 
