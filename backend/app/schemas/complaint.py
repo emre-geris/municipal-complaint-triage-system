@@ -19,6 +19,17 @@ class ComplaintCreate(BaseModel):
         return v.strip()
 
 
+class RatingRequest(BaseModel):
+    rating: int
+
+    @field_validator("rating")
+    @classmethod
+    def rating_in_range(cls, v: int) -> int:
+        if not 1 <= v <= 5:
+            raise ValueError("Puan 1 ile 5 arasında olmalıdır.")
+        return v
+
+
 class ObjectionRequest(BaseModel):
     note: str
 
@@ -52,6 +63,7 @@ class ComplaintOut(BaseModel):
     closed_at: datetime | None
     rejection_reason: str | None
     objection_used: bool
+    rating: int | None
     # "Bu sorunu N vatandaş bildirdi" — confirmed duplicate-group size
     report_count: int = 1
 

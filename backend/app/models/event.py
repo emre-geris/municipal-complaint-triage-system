@@ -14,6 +14,7 @@ EVENT_REANALYSIS = "reanalysis"
 EVENT_OBJECTION = "objection"
 EVENT_MODERATION_DECISION = "moderation_decision"
 EVENT_DUPLICATE_GROUPED = "duplicate_grouped"
+EVENT_RATED = "rated"
 
 
 class ComplaintEvent(Base):

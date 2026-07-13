@@ -120,3 +120,47 @@ def test_objection_window_expired(client):
     )
     assert response.status_code == 409
     assert "İtiraz süresi doldu" in response.json()["detail"]
+
+
+def test_rating_requires_resolution(client):
+    register_citizen(client)
+    complaint = create_complaint(client)
+    response = client.post(
+        f"/api/v1/complaints/{complaint['id']}/rating", json={"rating": 5}
+    )
+    assert response.status_code == 409
+    assert "çözülen şikayetler" in response.json()["detail"]
+
+
+def test_rating_flow_and_one_shot(client):
+    register_citizen(client)
+    complaint = create_complaint(client)
+    cid = complaint["id"]
+    _resolve(client, cid)
+
+    response = client.post(f"/api/v1/complaints/{cid}/rating", json={"rating": 4})
+    assert response.status_code == 200
+    assert response.json()["rating"] == 4
+
+    # one-shot
+    response = client.post(f"/api/v1/complaints/{cid}/rating", json={"rating": 1})
+    assert response.status_code == 409
+    assert "zaten puanladınız" in response.json()["detail"]
+
+    # out-of-range value is a validation error
+    other = create_complaint(client, text="Başka bir sorun, yeterince uzun metin.")
+    response = client.post(
+        f"/api/v1/complaints/{other['id']}/rating", json={"rating": 6}
+    )
+    assert response.status_code == 422
+
+
+def test_rating_not_allowed_for_other_users(client):
+    register_citizen(client)
+    complaint = create_complaint(client)
+    cid = complaint["id"]
+    _resolve(client, cid)
+
+    register_citizen(client, email="digeri@test.tr", name="Diğer Vatandaş")
+    response = client.post(f"/api/v1/complaints/{cid}/rating", json={"rating": 3})
+    assert response.status_code == 404  # private: existence not revealed

@@ -6,11 +6,14 @@ from sqlalchemy import select
 from app.api.deps import CurrentUser, DbSession
 from app.core import ollama_lifecycle
 from app.models import Complaint, ComplaintEvent, UserRole
+from app.models.complaint import STATUS_COZULDU, STATUS_KAPATILDI
+from app.models.event import EVENT_RATED
 from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintListOut,
     ComplaintOut,
     ObjectionRequest,
+    RatingRequest,
 )
 from app.schemas.event import ComplaintEventListOut, ComplaintEventOut
 from app.services import analysis as analysis_service
@@ -107,6 +110,40 @@ async def complaint_events(
     return ComplaintEventListOut(
         items=[ComplaintEventOut.model_validate(e) for e in events]
     )
+
+
+@router.post("/{complaint_id}/rating", response_model=ComplaintOut)
+async def rate_complaint(
+    complaint_id: int, body: RatingRequest, user: CurrentUser, db: DbSession
+) -> ComplaintOut:
+    complaint = await _get_owned_complaint(db, user, complaint_id)
+    if complaint.user_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Puanlama yalnızca şikayet sahibi tarafından yapılabilir.",
+        )
+    if complaint.status not in (STATUS_COZULDU, STATUS_KAPATILDI):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Yalnızca çözülen şikayetler puanlanabilir.",
+        )
+    if complaint.rating is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Bu şikayeti zaten puanladınız.",
+        )
+    complaint.rating = body.rating
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_user_id=user.id,
+            event_type=EVENT_RATED,
+            payload={"rating": body.rating},
+        )
+    )
+    await db.commit()
+    await db.refresh(complaint)
+    return await _to_out(db, complaint)
 
 
 @router.post("/{complaint_id}/objection", response_model=ComplaintOut)

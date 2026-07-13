@@ -52,6 +52,9 @@ class Complaint(Base):
     # Moderation (AI flags, a human decides)
     moderation_flagged: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    # Citizen satisfaction (1-5 stars, one-shot, after resolution)
+    rating: Mapped[int | None] = mapped_column(Integer)
+
     # Resolution / objection window / terminal states
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
