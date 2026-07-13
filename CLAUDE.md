@@ -79,7 +79,7 @@ Key visual facts: brand palette `#D0EFB1 → #B3D89C → #9DC3C2 → #77A6B6 →
 
 ### Decision points to raise (ask the user when the screen is reached)
 
-Prototype elements that may be fake or unbuildable — **do not silently drop or replace any of them**: weather chip in the topbar, e-Devlet/OTP login, star rating after resolution, "Vatandaş memnuniyeti" report card, single free-text field vs. separate title. Anything else discovered → same rule: ask first.
+All five original candidates were resolved 2026-07-13 (see decision log): weather chip → live Open-Meteo data; e-Devlet/OTP login → TCKN+email/password model, e-Devlet button informational; star rating → real 1–5 rating on resolved complaints; "Vatandaş memnuniyeti" card → fed by real ratings; single free-text field → kept, no separate title. Anything newly discovered that seems fake or unbuildable → same rule: ask first.
 
 The reverse also holds: UI elements we need that do **not** exist in the prototype (objection "Sorun çözülmedi" button, "Bu sorunu N vatandaş bildirdi" counter, "+N bildirim" queue badge, moderation tag, Kapatıldı and Reddedildi status badge colors — the prototype's `STATUS()` table only styles Alındı/İşlemde/Çözüldü) must be derived from the design system and shown to the user for approval when their screen is built.
 
@@ -156,6 +156,10 @@ npm run typecheck
 - 2026-07-10 — Moderation: AI flags, human decides — no auto-reject (user).
 - 2026-07-10 — Duplicates grouped via embeddings with staff confirmation; complaints stay private, citizen sees an aggregate counter (user).
 - 2026-07-10 — All of the above integrated from the M2 schema onward, not retrofitted (user).
+- 2026-07-13 — Citizen identity: registration = Ad Soyad + TCKN (real checksum validation) + email + optional phone + password; login accepts TCKN **or** email; e-Devlet button stays as a non-functional informational element ("demo sürümünde entegrasyon yok"); SMS OTP removed (user).
+- 2026-07-13 — Citizen screens get a citizen sidebar (Şikayet Bildir / Şikayetlerim / Şikayet Sorgula) + real session user card; prototype's staff nav/user leakage fixed; topbar search removed on citizen screens; weather chip wired to live Open-Meteo Istanbul data; date/time real (user).
+- 2026-07-13 — Landing/tracking stats come from a real public stats endpoint (resolved count, avg resolution, recently resolved, weekly series); citizens rate resolved complaints 1–5 stars, making satisfaction metrics and the M5 "Vatandaş memnuniyeti" card real (user).
+- 2026-07-13 — Complaint form keeps the single free-text field (no title column); "SMS ile..." copy reworded to in-app notifications; tracking demo caption replaced by real behavior; contact section prefilled from profile, optional phone saved to profile (user).
 
 ## Known issues
 
