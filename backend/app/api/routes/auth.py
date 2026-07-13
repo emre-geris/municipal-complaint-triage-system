@@ -15,12 +15,17 @@ from app.schemas.auth import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-def _set_session_cookie(response: Response, user: User) -> None:
-    token = create_access_token(user.id, user.role)
+def _set_session_cookie(
+    response: Response, user: User, remember: bool = False
+) -> None:
+    expires_hours = (
+        settings.remember_expires_days * 24 if remember else settings.jwt_expires_hours
+    )
+    token = create_access_token(user.id, user.role, expires_hours)
     response.set_cookie(
         key=settings.auth_cookie_name,
         value=token,
-        max_age=settings.jwt_expires_hours * 3600,
+        max_age=expires_hours * 3600,
         httponly=True,
         samesite="lax",
         secure=settings.cookie_secure,
@@ -71,7 +76,7 @@ async def login(body: LoginRequest, response: Response, db: DbSession) -> User:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-posta/TC kimlik no veya şifre hatalı.",
         )
-    _set_session_cookie(response, user)
+    _set_session_cookie(response, user, remember=body.remember)
     return user
 
 

@@ -39,6 +39,8 @@ class LoginRequest(BaseModel):
     # E-posta or TCKN, decided by shape (contains "@" vs 11 digits)
     identifier: str
     password: str
+    # "Beni hatırla" — extends the session cookie/JWT lifetime
+    remember: bool = False
 
 
 class ProfileUpdateRequest(BaseModel):

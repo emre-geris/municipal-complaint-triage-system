@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # >= 32 bytes (RFC 7518 HS256 minimum); override in production
     secret_key: str = "dev-only-secret-change-me-0123456789abcdef"
     jwt_expires_hours: int = 24
+    remember_expires_days: int = 30  # "Beni hatırla" session length
     auth_cookie_name: str = "sehir_masasi_oturum"
     cookie_secure: bool = False  # set true behind HTTPS in production
 

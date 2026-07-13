@@ -25,13 +25,15 @@ def verify_password(password_hash: str, plain: str) -> bool:
         return False
 
 
-def create_access_token(user_id: int, role: str) -> str:
+def create_access_token(
+    user_id: int, role: str, expires_hours: int | None = None
+) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
         "role": role,
         "iat": now,
-        "exp": now + timedelta(hours=settings.jwt_expires_hours),
+        "exp": now + timedelta(hours=expires_hours or settings.jwt_expires_hours),
     }
     return jwt.encode(payload, settings.secret_key, algorithm=JWT_ALGORITHM)
 

@@ -85,6 +85,23 @@ def test_profile_phone_update(client):
     assert response.json()["phone"] == "0530 111 22 33"
 
 
+def test_remember_me_extends_cookie(client):
+    register_citizen(client)
+    client.post("/api/v1/auth/logout")
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "identifier": "vatandas@test.tr",
+            "password": "cokgizli123",
+            "remember": True,
+        },
+    )
+    assert response.status_code == 200
+    set_cookie = response.headers["set-cookie"]
+    assert f"Max-Age={settings.remember_expires_days * 24 * 3600}" in set_cookie
+
+
 def test_wrong_password_rejected(client):
     register_citizen(client)
     response = client.post(
