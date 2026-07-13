@@ -1,0 +1,140 @@
+/** Mirrors backend Pydantic response schemas (backend/app/schemas/*). */
+import type {
+  CategorySlug,
+  DepartmentSlug,
+  PrioritySlug,
+  StatusSlug,
+} from '../domain/taxonomy'
+
+export interface User {
+  id: number
+  email: string
+  /** Masked display form, e.g. "12•••••••45" — the raw TCKN never leaves the API */
+  tc_kimlik_no: string | null
+  full_name: string
+  phone: string | null
+  role: 'citizen' | 'staff' | 'admin'
+  created_at: string
+}
+
+export type AnalysisStatus = 'pending' | 'processing' | 'completed' | 'failed'
+
+export interface Complaint {
+  id: number
+  reference: string
+  text: string
+  status: StatusSlug
+  category_slug: CategorySlug | null
+  priority_slug: PrioritySlug | null
+  department_slug: DepartmentSlug | null
+  ai_confidence: number | null
+  analysis_status: AnalysisStatus
+  lat: number | null
+  lon: number | null
+  address: string | null
+  created_at: string
+  resolved_at: string | null
+  closed_at: string | null
+  rejection_reason: string | null
+  objection_used: boolean
+  rating: number | null
+  /** "Bu sorunu N vatandaş bildirdi" — confirmed duplicate-group size */
+  report_count: number
+}
+
+export interface ComplaintList {
+  items: Complaint[]
+}
+
+export interface ComplaintEvent {
+  id: number
+  event_type:
+    | 'created'
+    | 'status_change'
+    | 'category_override'
+    | 'kvkk_reveal'
+    | 'reanalysis'
+    | 'objection'
+    | 'moderation_decision'
+    | 'duplicate_grouped'
+    | 'rated'
+  payload: Record<string, unknown> | null
+  created_at: string
+}
+
+export interface ComplaintEventList {
+  items: ComplaintEvent[]
+}
+
+export interface MediaFile {
+  id: number
+  original_name: string
+  content_type: string
+  size_bytes: number
+  created_at: string
+}
+
+export interface MediaFileList {
+  items: MediaFile[]
+}
+
+export interface Notification {
+  id: number
+  complaint_id: number | null
+  type: string
+  body: string
+  is_read: boolean
+  created_at: string
+}
+
+export interface NotificationList {
+  items: Notification[]
+  unread_count: number
+}
+
+export interface TrackingStep {
+  status: StatusSlug
+  at: string
+}
+
+export interface Tracking {
+  reference: string
+  status: StatusSlug
+  created_at: string
+  masked_text: string | null
+  category_slug: CategorySlug | null
+  department_slug: DepartmentSlug | null
+  steps: TrackingStep[]
+}
+
+export interface AIPreview {
+  category_slug: CategorySlug
+  priority_slug: PrioritySlug
+  department_slug: DepartmentSlug | null
+  confidence: number
+  reasoning: string
+  signals: string[]
+}
+
+export interface RecentlyResolved {
+  masked_text: string
+  address: string | null
+  department_slug: DepartmentSlug | null
+  duration_days: number
+  resolved_at: string
+}
+
+export interface PublicStats {
+  period: '30d' | '90d' | 'all'
+  resolved_count: number
+  resolved_delta_pct: number | null
+  avg_resolution_days: number | null
+  avg_resolution_delta_days: number | null
+  satisfaction_avg: number | null
+  satisfaction_delta: number | null
+  satisfaction_count: number
+  rated_share_pct: number | null
+  recently_resolved: RecentlyResolved[]
+  weekly_resolved: number[]
+  weekly_avg_days: (number | null)[]
+}
