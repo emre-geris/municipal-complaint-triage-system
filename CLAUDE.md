@@ -165,6 +165,10 @@ npm run typecheck
 - 2026-07-13 — Staff login: "Şifremi unuttum" stays as an informational element (Turkish demo note, same approach as the e-Devlet button); "Beni hatırla" is real (30-day session via `REMEMBER_EXPIRES_DAYS`); "Demo hesabıyla incele" logs into the seeded demo staff account (user).
 - 2026-07-13 — Tracking's "Tüm çözülenleri gör" expands the recently-resolved list in place (no separate page) (user).
 - 2026-07-15 — Landing and auth screens must fit 100vh with no scrollbar even on short viewports (user's is ~1280×575 CSS px): landing vertical spacings/typography gained vh floors; auth screens compress via a `max-height: 749px` media tier, where the register form's four short fields pair into a 2-column grid. At ≥900px viewport height every value sits at its prototype-exact maximum. Content pages (form, tracking, my-complaints, staff console) keep natural vertical scrolling (user).
+- 2026-07-15 — M4 derived designs approved as built: tracking status timeline (+ red Reddedildi variant), the whole Şikayetlerim screen, Kapatıldı/Reddedildi badge colors in `domain/visuals.ts`, notifications dropdown panel, satisfaction shown as "X,X/5" (user).
+- 2026-07-15 — Triage "Birime Yönlendir → <birim>" becomes real: routes the complaint to its department — status Alındı→İşlemde, timeline event, citizen notification (user).
+- 2026-07-15 — Staff status box offers all 5 statuses (derived from the prototype's 3): Reddedildi requires a rejection reason (moderation flow), Kapatıldı is administrative closing (user).
+- 2026-07-15 — Overview "Şikayet Yoğunluğu" card ships in M5 as a real Leaflet mini-map (teardrop pins + legend, real complaint coordinates); the M6 Harita tab reuses the same component full-screen (user).
 
 ## Known issues
 
