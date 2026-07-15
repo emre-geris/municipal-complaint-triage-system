@@ -4,7 +4,6 @@ import { NavLink, useNavigate } from 'react-router'
 import { useLogout, useMe } from '../../api/auth'
 import { useWeather, type WeatherKind } from '../../api/weather'
 import {
-  IconBell,
   IconChat,
   IconChevronLeft,
   IconCloud,
@@ -21,6 +20,7 @@ import {
   IconSun,
 } from '../ui/icons'
 import { SidebarSkyline } from '../ui/SidebarSkyline'
+import { NotificationsBell } from './NotificationsBell'
 import styles from './AppShell.module.css'
 
 const NAV_ITEMS = [
@@ -222,24 +222,7 @@ export function AppShell({ title, bell, children }: AppShellProps) {
             <span className={`tb-crumb ${styles.crumb}`}>{title}</span>
           </div>
           <div className={styles.topbarRight}>
-            {bell ?? (
-              <button
-                aria-label="Bildirimler"
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 14,
-                  border: '1px solid var(--topbar-border)',
-                  background: 'var(--surface)',
-                  color: 'var(--topbar-icon)',
-                  cursor: 'pointer',
-                  position: 'relative',
-                  boxShadow: 'var(--shadow-tiny)',
-                }}
-              >
-                <IconBell size={19} style={{ verticalAlign: '-4px' }} />
-              </button>
-            )}
+            {bell ?? <NotificationsBell />}
             <div className={`topbar-meta ${styles.divider}`} />
             <Clock />
             <WeatherChip />

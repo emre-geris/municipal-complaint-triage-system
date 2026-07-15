@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { mediaUrl } from '../../api/client'
 import {
@@ -339,8 +339,13 @@ function ComplaintCard({
 
 export function MyComplaintsPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { data, isLoading, isError, error } = useMyComplaints()
-  const [openId, setOpenId] = useState<number | null>(null)
+  // "?ac=<id>" — a notification click lands with its complaint pre-opened
+  const [openId, setOpenId] = useState<number | null>(() => {
+    const fromParam = Number(searchParams.get('ac'))
+    return Number.isInteger(fromParam) && fromParam > 0 ? fromParam : null
+  })
 
   const items = data?.items ?? []
 

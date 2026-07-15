@@ -1,0 +1,158 @@
+/* Notifications bell — button is prototype-exact (topbar bell + red badge);
+   the dropdown panel does not exist in the prototype and is derived from
+   the design system's card language. */
+
+.wrap {
+  position: relative;
+}
+
+.bellBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--topbar-border);
+  background: var(--surface);
+  color: var(--topbar-icon);
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--shadow-tiny);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.bellBtn:hover {
+  border-color: #cfe0c6;
+  transform: translateY(-1px);
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--badge-red);
+  color: #fff;
+  font: 700 10px var(--font-body);
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid #e7ece8;
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(38, 49, 59, 0.16);
+  z-index: 40;
+  overflow: hidden;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid #f0f3ef;
+}
+
+.panelTitle {
+  font: 700 14px var(--font-display);
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.markAllBtn {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  font: 600 12px var(--font-body);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.markAllBtn:hover {
+  color: var(--link-hover);
+}
+
+.list {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-top: 1px solid #f0f3ef;
+  transition: background 0.15s;
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.row:hover {
+  background: #f7faf4;
+}
+
+.rowUnread {
+  background: #f3f8ee;
+}
+
+.rowUnread:hover {
+  background: #eef6e5;
+}
+
+.unreadDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--badge-red);
+  margin-top: 5px;
+}
+
+.readDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  margin-top: 5px;
+}
+
+.rowMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.rowBody {
+  font: 500 13px/1.45 var(--font-body);
+  color: var(--ink);
+}
+
+.rowDate {
+  font: 500 11px var(--font-mono);
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.empty {
+  padding: 26px 16px;
+  text-align: center;
+  font: 400 13px var(--font-body);
+  color: var(--ink-muted);
+}
