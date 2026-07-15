@@ -83,6 +83,8 @@ All five original candidates were resolved 2026-07-13 (see decision log): weathe
 
 The reverse also holds: UI elements we need that do **not** exist in the prototype (objection "Sorun çözülmedi" button, "Bu sorunu N vatandaş bildirdi" counter, "+N bildirim" queue badge, moderation tag, Kapatıldı and Reddedildi status badge colors — the prototype's `STATUS()` table only styles Alındı/İşlemde/Çözüldü) must be derived from the design system and shown to the user for approval when their screen is built.
 
+M4 derived elements built and **pending user approval** (presented 2026-07-15): tracking status-history timeline (from the prototype's dead-code `trackSteps` color table, + red Reddedildi variant), the whole Şikayetlerim screen (triage-row card language, event timeline, rating box, objection flow), Kapatıldı/Reddedildi badge colors in `domain/visuals.ts` (dusuk-neutral / kritik-red families), the notifications dropdown panel, and the tracking satisfaction stat shown as "X,X/5" instead of the prototype's "%94". Adjust on feedback; log decisions when approved.
+
 ## Folder structure (target)
 
 ```
@@ -115,7 +117,7 @@ frontend/src/
 - [x] M1 — Foundations: `shared/domain.json` + backend taxonomy validation + `GET /meta/taxonomy`; frontend `@shared` alias + typed taxonomy; design tokens/fonts/keyframes/silhouettes extracted from the prototype
 - [x] M2 — Backend core: models + Alembic (incl. duplicate groups, media, moderation/PII fields, objection tracking); argon2/JWT-cookie auth; complaints API (reference numbers, daily cap, citizen objection endpoint); photo upload + auth-guarded media serving; public tracking (masked); `complaint_events`; notifications; seed; pytest
 - [x] M3 — AI layer: Ollama lifecycle (auto-start + model check); `AIProvider` + `OllamaProvider` (structured output + vision + embeddings); prompts.yaml; background analysis (classification, photo findings, PII masking, moderation flags) + pending sweep + `/reanalyze`; duplicate grouping + same-user duplicate warning; objection-window auto-close sweep; `POST /ai/preview`; **model selection: research Ollama library candidates (text/vision/embedding) → user approves pulls → bench all installed → user picks defaults**
-- [ ] M4 — Citizen frontend: AppShell, landing, auth pages, complaint form (live LLM preview + photo upload + Leaflet location picker), Şikayetlerim (objection button inside the window), tracking (masked, "N vatandaş bildirdi" counter), notifications bell
+- [x] M4 — Citizen frontend: AppShell, landing, auth pages, complaint form (live LLM preview + photo upload + Leaflet location picker), Şikayetlerim (objection button inside the window), tracking (masked, "N vatandaş bildirdi" counter), notifications bell
 - [ ] M5 — Staff console: Komuta Merkezi KPIs + histogram; triage (filters, detail pane, AI reasoning, photos, override, status update, KVKK reveal, moderation tag, duplicate-group "+N" badge with merge/split); `/stats` endpoints
 - [ ] M6 — Map (teardrop pins, legend, popup card) + reports (CSS/SVG bars) + public stats
 - [ ] M7 — Polish & QA: a11y, empty/error/loading states, Turkish copy pass, README final, full pytest + typecheck + build, screen-by-screen visual verification against the prototype in Chrome
