@@ -11,13 +11,27 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.timeutil import ensure_utc, utc_now
 from app.models import Complaint
-from app.models.complaint import STATUS_COZULDU, STATUS_KAPATILDI
+from app.models.complaint import (
+    STATUS_ALINDI,
+    STATUS_COZULDU,
+    STATUS_ISLEMDE,
+    STATUS_KAPATILDI,
+)
 
 RESOLVED_STATUSES = (STATUS_COZULDU, STATUS_KAPATILDI)
+OPEN_STATUSES = (STATUS_ALINDI, STATUS_ISLEMDE)
 PERIOD_DAYS = {"30d": 30, "90d": 90}
 WEEKLY_BUCKETS = 8
 # Tracking shows 3 collapsed and expands in place to the full list
 RECENT_LIMIT = 10
+# Prototype durBars buckets (upper bound exclusive, None = open-ended)
+DURATION_BUCKETS: list[tuple[str, float, float | None]] = [
+    ("0-1 gün", 0, 1),
+    ("1-2 gün", 1, 2),
+    ("2-3 gün", 2, 3),
+    ("3-5 gün", 3, 5),
+    ("5+ gün", 5, None),
+]
 
 
 def _resolution_days(complaint: Complaint) -> float:
@@ -129,4 +143,116 @@ async def public_stats(db: AsyncSession, period: str) -> dict:
         "recently_resolved": recently,
         "weekly_resolved": weekly_resolved,
         "weekly_avg_days": weekly_avg_days,
+    }
+
+
+def _is_open_at(complaint: Complaint, at: datetime) -> bool:
+    """Approximate historical openness from creation/resolution timestamps."""
+    if ensure_utc(complaint.created_at) > at:
+        return False
+    resolved = ensure_utc(complaint.resolved_at) if complaint.resolved_at else None
+    closed = ensure_utc(complaint.closed_at) if complaint.closed_at else None
+    if resolved is not None and resolved <= at:
+        return False
+    if closed is not None and closed <= at:
+        return False
+    return True
+
+
+async def staff_stats(db: AsyncSession, period: str) -> dict:
+    """Komuta Merkezi KPIs, resolution histogram and department rates."""
+    now = utc_now()
+    days = PERIOD_DAYS.get(period)
+    complaints = (await db.scalars(select(Complaint))).all()
+
+    open_count = sum(1 for c in complaints if c.status in OPEN_STATUSES)
+    critical_pending = sum(
+        1
+        for c in complaints
+        if c.status in OPEN_STATUSES and c.priority_slug == "kritik"
+    )
+    open_delta_pct = None
+    if days is not None:
+        open_previous = sum(1 for c in complaints if _is_open_at(c, now - timedelta(days=days)))
+        if open_previous:
+            open_delta_pct = round((open_count - open_previous) / open_previous * 100)
+
+    def resolved_between(start: datetime | None, end: datetime) -> list[Complaint]:
+        return [
+            c
+            for c in complaints
+            if c.status in RESOLVED_STATUSES
+            and c.resolved_at is not None
+            and (start is None or ensure_utc(c.resolved_at) >= start)
+            and ensure_utc(c.resolved_at) < end
+        ]
+
+    if days is None:
+        current = resolved_between(None, now)
+        previous = None
+    else:
+        current = resolved_between(now - timedelta(days=days), now)
+        previous = resolved_between(
+            now - timedelta(days=2 * days), now - timedelta(days=days)
+        )
+
+    resolved_count = len(current)
+    avg_days = (
+        round(sum(_resolution_days(c) for c in current) / resolved_count, 1)
+        if resolved_count
+        else None
+    )
+    resolved_delta_pct = None
+    avg_delta_days = None
+    if previous is not None and previous:
+        resolved_delta_pct = round((resolved_count - len(previous)) / len(previous) * 100)
+        prev_avg = round(
+            sum(_resolution_days(c) for c in previous) / len(previous), 1
+        )
+        if avg_days is not None:
+            avg_delta_days = round(avg_days - prev_avg, 1)
+
+    durations = [_resolution_days(c) for c in current]
+    histogram = [
+        {
+            "label": label,
+            "count": sum(
+                1 for d in durations if d >= low and (high is None or d < high)
+            ),
+        }
+        for label, low, high in DURATION_BUCKETS
+    ]
+
+    by_department: dict[str, dict[str, int]] = {}
+    for c in complaints:
+        if c.department_slug is None:
+            continue
+        bucket = by_department.setdefault(c.department_slug, {"total": 0, "resolved": 0})
+        bucket["total"] += 1
+        if c.status in RESOLVED_STATUSES:
+            bucket["resolved"] += 1
+    department_rates = sorted(
+        (
+            {
+                "department_slug": slug,
+                "total": counts["total"],
+                "resolved": counts["resolved"],
+                "rate_pct": round(counts["resolved"] / counts["total"] * 100),
+            }
+            for slug, counts in by_department.items()
+        ),
+        key=lambda row: (-row["rate_pct"], -row["total"]),
+    )
+
+    return {
+        "period": period,
+        "open_count": open_count,
+        "open_delta_pct": open_delta_pct,
+        "critical_pending": critical_pending,
+        "resolved_count": resolved_count,
+        "resolved_delta_pct": resolved_delta_pct,
+        "avg_resolution_days": avg_days,
+        "avg_resolution_delta_days": avg_delta_days,
+        "duration_histogram": histogram,
+        "department_rates": department_rates,
     }
