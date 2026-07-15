@@ -1,5 +1,8 @@
 /* Landing (cinematic/editorial) — prototype values via tokens; the
-   translucent whites are part of the hero composition and stay literal. */
+   translucent whites are part of the hero composition and stay literal.
+   Vertical spacings/typography carry vh floors so the screen fits 100vh
+   without scrolling on short viewports (~560px+); at >=900px viewport
+   every clamp sits at its prototype value (user decision 2026-07-15). */
 
 .page {
   min-height: 100vh;
@@ -60,7 +63,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 18px 44px;
+  padding: clamp(8px, 2vh, 18px) 44px;
   animation: fadeup 0.6s ease both;
 }
 
@@ -123,13 +126,13 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 20px 44px 0;
+  padding: clamp(6px, 2vh, 20px) 44px 0;
   max-width: 1120px;
 }
 
 .heroTitle {
   margin: 0;
-  font: 700 clamp(38px, 6vw, 80px) / 1 var(--font-display);
+  font: 700 clamp(30px, min(6vw, 9vh), 80px) / 1 var(--font-display);
   letter-spacing: -2px;
   max-width: 16ch;
   color: #f6f9f6;
@@ -157,8 +160,8 @@
 }
 
 .heroText {
-  margin: 20px 0 0;
-  font: 400 18px/1.6 var(--font-body);
+  margin: clamp(8px, 2.4vh, 20px) 0 0;
+  font: 400 clamp(15px, 2.6vh, 18px) / 1.6 var(--font-body);
   color: rgba(240, 246, 244, 0.8);
   max-width: 520px;
   text-wrap: pretty;
@@ -168,7 +171,7 @@
 .ctaRow {
   display: flex;
   gap: 14px;
-  margin-top: 26px;
+  margin-top: clamp(10px, 3vh, 26px);
   flex-wrap: wrap;
   animation: fadeup 0.6s ease 0.7s both;
 }
@@ -177,7 +180,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
+  min-height: clamp(46px, 7.5vh, 56px);
   padding: 0 26px;
   border-radius: 999px;
   border: none;
@@ -196,7 +199,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
+  min-height: clamp(46px, 7.5vh, 56px);
   padding: 0 26px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -221,7 +224,7 @@
   align-items: flex-end;
   gap: 40px;
   flex-wrap: wrap;
-  padding: 26px 44px clamp(100px, 14vh, 170px);
+  padding: clamp(10px, 3vh, 26px) 44px clamp(44px, 14vh, 170px);
 }
 
 .steps {

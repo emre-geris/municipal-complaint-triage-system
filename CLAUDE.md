@@ -164,6 +164,7 @@ npm run typecheck
 - 2026-07-13 — Complaint form keeps the single free-text field (no title column); "SMS ile..." copy reworded to in-app notifications; tracking demo caption replaced by real behavior; contact section prefilled from profile, optional phone saved to profile (user).
 - 2026-07-13 — Staff login: "Şifremi unuttum" stays as an informational element (Turkish demo note, same approach as the e-Devlet button); "Beni hatırla" is real (30-day session via `REMEMBER_EXPIRES_DAYS`); "Demo hesabıyla incele" logs into the seeded demo staff account (user).
 - 2026-07-13 — Tracking's "Tüm çözülenleri gör" expands the recently-resolved list in place (no separate page) (user).
+- 2026-07-15 — Landing and auth screens must fit 100vh with no scrollbar even on short viewports (user's is ~1280×575 CSS px): landing vertical spacings/typography gained vh floors; auth screens compress via a `max-height: 749px` media tier, where the register form's four short fields pair into a 2-column grid. At ≥900px viewport height every value sits at its prototype-exact maximum. Content pages (form, tracking, my-complaints, staff console) keep natural vertical scrolling (user).
 
 ## Known issues
 

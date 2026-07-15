@@ -450,3 +450,107 @@
   opacity: 0.92;
   pointer-events: none;
 }
+
+/* Short-viewport compression — the card must fit 100vh without scrolling
+   (user decision 2026-07-15). Above this height everything keeps the
+   prototype values; below, vertical rhythm tightens proportionally. */
+@media (max-height: 749px) {
+  .topRow {
+    padding-top: 10px;
+  }
+
+  .center {
+    padding-top: 10px;
+    padding-bottom: clamp(14px, 4vh, 40px);
+  }
+
+  .card {
+    padding: 12px 18px;
+  }
+
+  .heading {
+    font-size: 20px;
+  }
+
+  .sub {
+    margin-top: 4px;
+  }
+
+  .edevletBtn {
+    margin-top: 10px;
+    min-height: 42px;
+  }
+
+  .infoNote {
+    margin-top: 8px;
+    padding: 8px 11px;
+  }
+
+  .divider {
+    margin: 7px 0;
+  }
+
+  .field {
+    margin-top: 9px;
+  }
+
+  .input {
+    margin-top: 6px;
+    min-height: 40px;
+  }
+
+  .pwWrap {
+    margin-top: 6px;
+  }
+
+  .pwWrap .input {
+    margin-top: 0;
+  }
+
+  .optionsRow {
+    margin-top: 8px;
+  }
+
+  .error {
+    margin-top: 8px;
+    padding: 8px 11px;
+  }
+
+  .submitBtn {
+    margin-top: 10px;
+    min-height: 42px;
+  }
+
+  .demoBtn {
+    margin-top: 8px;
+    min-height: 38px;
+  }
+
+  .linksBlock {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+
+  .rowLink {
+    min-height: 32px;
+  }
+
+  .kvkkBlock {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  .footer {
+    margin-top: 6px;
+  }
+}
+
+/* Register has five stacked fields — on short (but not narrow) viewports
+   the four short ones pair up so the card still fits 100vh. */
+@media (max-height: 749px) and (min-width: 480px) {
+  .regFields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+  }
+}

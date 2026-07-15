@@ -133,43 +133,46 @@ export function CitizenLoginPage() {
 
       {mode === 'register' && (
         <form onSubmit={handleRegister}>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>Ad Soyad</span>
-            <input name="full_name" className={styles.input} autoComplete="name" required />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>TC Kimlik No</span>
-            <input
-              name="tc_kimlik_no"
-              className={styles.input}
-              inputMode="numeric"
-              maxLength={11}
-              pattern="[0-9]{11}"
-              required
-            />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>E-posta</span>
-            <input
-              name="email"
-              type="email"
-              className={styles.input}
-              autoComplete="email"
-              required
-            />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>
-              Telefon <span className={styles.fieldHint}>(isteğe bağlı)</span>
-            </span>
-            <input
-              name="phone"
-              type="tel"
-              placeholder="05__ ___ __ __"
-              className={styles.input}
-              autoComplete="tel"
-            />
-          </label>
+          {/* Wrapper collapses to a 2-column grid on short viewports */}
+          <div className={styles.regFields}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Ad Soyad</span>
+              <input name="full_name" className={styles.input} autoComplete="name" required />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>TC Kimlik No</span>
+              <input
+                name="tc_kimlik_no"
+                className={styles.input}
+                inputMode="numeric"
+                maxLength={11}
+                pattern="[0-9]{11}"
+                required
+              />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>E-posta</span>
+              <input
+                name="email"
+                type="email"
+                className={styles.input}
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>
+                Telefon <span className={styles.fieldHint}>(isteğe bağlı)</span>
+              </span>
+              <input
+                name="phone"
+                type="tel"
+                placeholder="05__ ___ __ __"
+                className={styles.input}
+                autoComplete="tel"
+              />
+            </label>
+          </div>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Parola</span>
             <input
