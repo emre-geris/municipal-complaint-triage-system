@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import { useLogin, useRegister } from '../../api/auth'
 import { ApiError } from '../../api/client'
@@ -11,8 +11,8 @@ type Mode = 'login' | 'register'
 
 export function CitizenLoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
-  const [mode, setMode] = useState<Mode>('login')
   const [edevletNote, setEdevletNote] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -22,9 +22,15 @@ export function CitizenLoginPage() {
 
   const next = searchParams.get('next') ?? '/sikayet-bildir'
 
+  // Mode comes from the URL so /kayit deep-links straight into registration
+  const mode: Mode = location.pathname === '/kayit' ? 'register' : 'login'
+
   const switchMode = (value: Mode) => {
-    setMode(value)
     setError(null)
+    navigate({
+      pathname: value === 'register' ? '/kayit' : '/giris',
+      search: searchParams.toString(),
+    })
   }
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {

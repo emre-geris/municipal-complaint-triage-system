@@ -15,6 +15,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/giris" element={<CitizenLoginPage />} />
+        <Route path="/kayit" element={<CitizenLoginPage />} />
         <Route path="/personel/giris" element={<StaffLoginPage />} />
         <Route path="/personel" element={<StaffConsolePage />} />
         <Route path="/sorgula" element={<TrackingPage />} />
