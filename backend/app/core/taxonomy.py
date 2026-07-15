@@ -92,6 +92,22 @@ def status_slugs() -> set[str]:
     return {s.slug for s in load_taxonomy().statuses}
 
 
+def category_slugs() -> set[str]:
+    return {c.slug for c in load_taxonomy().categories}
+
+
+def category_department(slug: str) -> str | None:
+    for c in load_taxonomy().categories:
+        if c.slug == slug:
+            return c.department
+    return None
+
+
+def priority_order() -> dict[str, int]:
+    """Slug → sort order (kritik first), for urgency-sorted queues."""
+    return {p.slug: p.order for p in load_taxonomy().priorities}
+
+
 def status_label(slug: str) -> str:
     for s in load_taxonomy().statuses:
         if s.slug == slug:
