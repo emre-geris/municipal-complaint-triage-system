@@ -160,6 +160,8 @@ npm run typecheck
 - 2026-07-13 — Citizen screens get a citizen sidebar (Şikayet Bildir / Şikayetlerim / Şikayet Sorgula) + real session user card; prototype's staff nav/user leakage fixed; topbar search removed on citizen screens; weather chip wired to live Open-Meteo Istanbul data; date/time real (user).
 - 2026-07-13 — Landing/tracking stats come from a real public stats endpoint (resolved count, avg resolution, recently resolved, weekly series); citizens rate resolved complaints 1–5 stars, making satisfaction metrics and the M5 "Vatandaş memnuniyeti" card real (user).
 - 2026-07-13 — Complaint form keeps the single free-text field (no title column); "SMS ile..." copy reworded to in-app notifications; tracking demo caption replaced by real behavior; contact section prefilled from profile, optional phone saved to profile (user).
+- 2026-07-13 — Staff login: "Şifremi unuttum" stays as an informational element (Turkish demo note, same approach as the e-Devlet button); "Beni hatırla" is real (30-day session via `REMEMBER_EXPIRES_DAYS`); "Demo hesabıyla incele" logs into the seeded demo staff account (user).
+- 2026-07-13 — Tracking's "Tüm çözülenleri gör" expands the recently-resolved list in place (no separate page) (user).
 
 ## Known issues
 

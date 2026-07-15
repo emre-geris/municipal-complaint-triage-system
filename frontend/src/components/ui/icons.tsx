@@ -102,6 +102,24 @@ export function IconChevronLeft({ size, ...props }: IconProps) {
   )
 }
 
+export function IconEye({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+export function IconLock({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2}>
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  )
+}
+
 /* ---- weather (topbar chip) ---- */
 
 export function IconSun({ size, ...props }: IconProps) {

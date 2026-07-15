@@ -95,4 +95,26 @@
   --shadow-tiny-2: 0 2px 8px rgba(38, 49, 59, 0.05);
   --shadow-brand-icon: 0 6px 16px rgba(179, 216, 156, 0.3);
   --shadow-user-card: 0 4px 14px rgba(38, 49, 59, 0.05);
+
+  /* Auth screens (immersive gradient + light card) */
+  --auth-staff-hero: linear-gradient(180deg, #3c6b79 0%, #335e6c 52%, #284a58 100%);
+  --auth-citizen-hero: linear-gradient(180deg, #40707e 0%, #376472 52%, #2a4f5d 100%);
+  --auth-card-bg: linear-gradient(180deg, #f4f9fa, #eaf3f4);
+  --auth-heading: #1b333d;
+  --auth-sub: #5e7580;
+  --auth-label: #5e7a86;
+  --auth-input-border: #d3e0e2;
+  --auth-input-ink: #1f3a44;
+  --auth-footer-ink: #7c929a;
+  --auth-link-ink: #2c4b58;
+  --auth-blue: #4d7298;
+  --auth-blue-hover: #3c5c7d;
+  --cta-green: #b3d89c;
+  --cta-green-hover: #c7e8a8;
+  --cta-green-ink: #10241a;
+
+  /* Alerts (derived from the kritik row palette) */
+  --alert-error-bg: #fef6f5;
+  --alert-error-border: #f1d3ce;
+  --alert-error-ink: #b23a2e;
 }

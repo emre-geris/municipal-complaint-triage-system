@@ -25,6 +25,8 @@ export function useMe() {
 export interface LoginInput {
   identifier: string
   password: string
+  /** "Beni hatırla" — extends the session to REMEMBER_EXPIRES_DAYS */
+  remember?: boolean
 }
 
 export function useLogin() {

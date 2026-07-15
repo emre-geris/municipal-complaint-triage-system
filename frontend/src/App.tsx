@@ -6,6 +6,7 @@ import { StaffLoginPage } from './pages/auth/StaffLoginPage'
 import { ComplaintFormPage } from './pages/complaint-form/ComplaintFormPage'
 import { LandingPage } from './pages/landing/LandingPage'
 import { MyComplaintsPage } from './pages/my-complaints/MyComplaintsPage'
+import { StaffConsolePage } from './pages/staff/StaffConsolePage'
 import { TrackingPage } from './pages/tracking/TrackingPage'
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/giris" element={<CitizenLoginPage />} />
         <Route path="/personel/giris" element={<StaffLoginPage />} />
+        <Route path="/personel" element={<StaffConsolePage />} />
         <Route path="/sorgula" element={<TrackingPage />} />
         <Route
           path="/sikayet-bildir"
