@@ -4,13 +4,25 @@ from sqlalchemy import func, or_, select
 
 from app.api.deps import DbSession, StaffUser
 from app.core.pii import mask_email, mask_name, mask_phone
-from app.core.taxonomy import priority_order
+from app.core.taxonomy import (
+    category_department,
+    category_slugs,
+    department_label,
+    priority_order,
+)
 from app.models import Complaint, ComplaintEvent, DuplicateGroup, User
 from app.models.analysis import ANALYSIS_RESULT_SUCCESS, AIAnalysis
-from app.models.complaint import TERMINAL_STATUSES
-from app.models.event import EVENT_REANALYSIS
+from app.models.complaint import STATUS_ALINDI, STATUS_ISLEMDE, TERMINAL_STATUSES
+from app.models.event import (
+    EVENT_CATEGORY_OVERRIDE,
+    EVENT_DUPLICATE_GROUPED,
+    EVENT_KVKK_REVEAL,
+    EVENT_MODERATION_DECISION,
+    EVENT_REANALYSIS,
+)
 from app.schemas.complaint import ComplaintOut
 from app.schemas.staff import (
+    ContactRevealOut,
     StaffAIOut,
     StaffComplaintDetailOut,
     StaffContactOut,
@@ -29,6 +41,10 @@ class StatusUpdateRequest(BaseModel):
     status: str
     note: str | None = None
     rejection_reason: str | None = None
+
+
+class CategoryOverrideRequest(BaseModel):
+    category_slug: str
 
 
 async def _get_complaint(db: DbSession, complaint_id: int) -> Complaint:
@@ -130,11 +146,19 @@ async def staff_queue(
     return StaffQueueOut(items=items, total=len(items))
 
 
-@router.get("/complaints/{complaint_id}", response_model=StaffComplaintDetailOut)
-async def staff_complaint_detail(
-    complaint_id: int, staff: StaffUser, db: DbSession
-) -> StaffComplaintDetailOut:
-    complaint = await _get_complaint(db, complaint_id)
+async def _latest_analysis(db: DbSession, complaint: Complaint) -> AIAnalysis | None:
+    return await db.scalar(
+        select(AIAnalysis)
+        .where(
+            AIAnalysis.complaint_id == complaint.id,
+            AIAnalysis.result_status == ANALYSIS_RESULT_SUCCESS,
+        )
+        .order_by(AIAnalysis.created_at.desc())
+        .limit(1)
+    )
+
+
+async def _build_detail(db: DbSession, complaint: Complaint) -> StaffComplaintDetailOut:
     sizes, confirmed = await _group_maps(db, [complaint])
 
     owner = await db.get(User, complaint.user_id)
@@ -144,17 +168,12 @@ async def staff_complaint_detail(
         email=mask_email(owner.email),
     )
 
-    analysis = await db.scalar(
-        select(AIAnalysis)
-        .where(
-            AIAnalysis.complaint_id == complaint.id,
-            AIAnalysis.result_status == ANALYSIS_RESULT_SUCCESS,
-        )
-        .order_by(AIAnalysis.created_at.desc())
-        .limit(1)
-    )
+    analysis = await _latest_analysis(db, complaint)
     ai = (
         StaffAIOut(
+            category_slug=analysis.category_slug,
+            priority_slug=analysis.priority_slug,
+            confidence=analysis.confidence,
             reasoning=analysis.reasoning,
             signals=analysis.signals or [],
             moderation_flagged=analysis.moderation_flagged,
@@ -197,6 +216,205 @@ async def staff_complaint_detail(
         ai=ai,
         duplicate=duplicate,
     )
+
+
+@router.get("/complaints/{complaint_id}", response_model=StaffComplaintDetailOut)
+async def staff_complaint_detail(
+    complaint_id: int, staff: StaffUser, db: DbSession
+) -> StaffComplaintDetailOut:
+    complaint = await _get_complaint(db, complaint_id)
+    return await _build_detail(db, complaint)
+
+
+@router.post(
+    "/complaints/{complaint_id}/contact-reveal", response_model=ContactRevealOut
+)
+async def reveal_contact(
+    complaint_id: int, staff: StaffUser, db: DbSession
+) -> ContactRevealOut:
+    """KVKK: returns the real contact fields and audits the access."""
+    complaint = await _get_complaint(db, complaint_id)
+    owner = await db.get(User, complaint.user_id)
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_user_id=staff.id,
+            event_type=EVENT_KVKK_REVEAL,
+            payload={"fields": ["name", "phone", "email"]},
+        )
+    )
+    await db.commit()
+    return ContactRevealOut(name=owner.full_name, phone=owner.phone, email=owner.email)
+
+
+@router.patch("/complaints/{complaint_id}/category", response_model=StaffComplaintDetailOut)
+async def override_category(
+    complaint_id: int, body: CategoryOverrideRequest, staff: StaffUser, db: DbSession
+) -> StaffComplaintDetailOut:
+    complaint = await _get_complaint(db, complaint_id)
+    if body.category_slug not in category_slugs():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Geçersiz kategori.",
+        )
+    if complaint.status in TERMINAL_STATUSES:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Kapatılmış veya reddedilmiş şikayetin kategorisi değiştirilemez.",
+        )
+    if complaint.category_slug == body.category_slug:
+        return await _build_detail(db, complaint)
+
+    analysis = await _latest_analysis(db, complaint)
+    previous = complaint.category_slug
+    complaint.category_slug = body.category_slug
+    complaint.department_slug = category_department(body.category_slug)
+    complaint.is_category_overridden = True
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_user_id=staff.id,
+            event_type=EVENT_CATEGORY_OVERRIDE,
+            payload={
+                "from": previous,
+                "to": body.category_slug,
+                "ai_category": analysis.category_slug if analysis else None,
+            },
+        )
+    )
+    await db.commit()
+    await db.refresh(complaint)
+    return await _build_detail(db, complaint)
+
+
+@router.post("/complaints/{complaint_id}/route", response_model=StaffComplaintDetailOut)
+async def route_to_department(
+    complaint_id: int, staff: StaffUser, db: DbSession
+) -> StaffComplaintDetailOut:
+    """'Birime Yönlendir' — hands the complaint to its department (Alındı→İşlemde)."""
+    complaint = await _get_complaint(db, complaint_id)
+    if complaint.department_slug is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Yönlendirme için önce kategori ataması gereklidir.",
+        )
+    if complaint.status != STATUS_ALINDI:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Şikayet zaten yönlendirilmiş.",
+        )
+    label = department_label(complaint.department_slug) or complaint.department_slug
+    complaint = await status_service.update_status(
+        db, staff, complaint, STATUS_ISLEMDE, note=f"Birime yönlendirildi → {label}"
+    )
+    return await _build_detail(db, complaint)
+
+
+@router.post(
+    "/complaints/{complaint_id}/moderation-clear",
+    response_model=StaffComplaintDetailOut,
+)
+async def clear_moderation_flag(
+    complaint_id: int, staff: StaffUser, db: DbSession
+) -> StaffComplaintDetailOut:
+    """Human decision on an AI moderation flag: keep the complaint in flow."""
+    complaint = await _get_complaint(db, complaint_id)
+    if not complaint.moderation_flagged:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Bu şikayet için moderasyon işareti bulunmuyor.",
+        )
+    complaint.moderation_flagged = False
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_user_id=staff.id,
+            event_type=EVENT_MODERATION_DECISION,
+            payload={"decision": "cleared"},
+        )
+    )
+    await db.commit()
+    await db.refresh(complaint)
+    return await _build_detail(db, complaint)
+
+
+async def _get_group(db: DbSession, complaint: Complaint) -> DuplicateGroup:
+    if complaint.duplicate_group_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Şikayetin mükerrer grubu bulunmuyor.",
+        )
+    group = await db.get(DuplicateGroup, complaint.duplicate_group_id)
+    if group is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Şikayetin mükerrer grubu bulunmuyor.",
+        )
+    return group
+
+
+@router.post(
+    "/complaints/{complaint_id}/duplicate/confirm",
+    response_model=StaffComplaintDetailOut,
+)
+async def confirm_duplicate_group(
+    complaint_id: int, staff: StaffUser, db: DbSession
+) -> StaffComplaintDetailOut:
+    complaint = await _get_complaint(db, complaint_id)
+    group = await _get_group(db, complaint)
+    if group.is_confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Grup zaten birleştirilmiş."
+        )
+    group.is_confirmed = True
+    members = (
+        await db.scalars(
+            select(Complaint).where(Complaint.duplicate_group_id == group.id)
+        )
+    ).all()
+    for member in members:
+        db.add(
+            ComplaintEvent(
+                complaint_id=member.id,
+                actor_user_id=staff.id,
+                event_type=EVENT_DUPLICATE_GROUPED,
+                payload={"action": "confirm", "group_id": group.id},
+            )
+        )
+    await db.commit()
+    await db.refresh(complaint)
+    return await _build_detail(db, complaint)
+
+
+@router.post(
+    "/complaints/{complaint_id}/duplicate/split",
+    response_model=StaffComplaintDetailOut,
+)
+async def split_duplicate_group(
+    complaint_id: int, staff: StaffUser, db: DbSession
+) -> StaffComplaintDetailOut:
+    """Dissolves the group: every member becomes an independent complaint."""
+    complaint = await _get_complaint(db, complaint_id)
+    group = await _get_group(db, complaint)
+    members = (
+        await db.scalars(
+            select(Complaint).where(Complaint.duplicate_group_id == group.id)
+        )
+    ).all()
+    for member in members:
+        member.duplicate_group_id = None
+        db.add(
+            ComplaintEvent(
+                complaint_id=member.id,
+                actor_user_id=staff.id,
+                event_type=EVENT_DUPLICATE_GROUPED,
+                payload={"action": "split", "group_id": group.id},
+            )
+        )
+    await db.delete(group)
+    await db.commit()
+    await db.refresh(complaint)
+    return await _build_detail(db, complaint)
 
 
 @router.patch("/complaints/{complaint_id}/status", response_model=ComplaintOut)

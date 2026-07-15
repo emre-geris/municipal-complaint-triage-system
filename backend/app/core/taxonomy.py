@@ -103,6 +103,20 @@ def category_department(slug: str) -> str | None:
     return None
 
 
+def department_label(slug: str) -> str:
+    for d in load_taxonomy().departments:
+        if d.slug == slug:
+            return d.label
+    return slug
+
+
+def department_label(slug: str | None) -> str | None:
+    for d in load_taxonomy().departments:
+        if d.slug == slug:
+            return d.label
+    return None
+
+
 def priority_order() -> dict[str, int]:
     """Slug → sort order (kritik first), for urgency-sorted queues."""
     return {p.slug: p.order for p in load_taxonomy().priorities}

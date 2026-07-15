@@ -53,6 +53,11 @@ class ContactRevealOut(BaseModel):
 
 
 class StaffAIOut(BaseModel):
+    # Model output as-is — the complaint carries the effective values, these
+    # power the "model önerisi" note when staff overrides the category
+    category_slug: str | None
+    priority_slug: str | None
+    confidence: int | None
     reasoning: str | None
     signals: list[Any]
     moderation_flagged: bool
