@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
 import { mediaUrl } from '../../api/client'
@@ -341,11 +341,14 @@ export function MyComplaintsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { data, isLoading, isError, error } = useMyComplaints()
-  // "?ac=<id>" — a notification click lands with its complaint pre-opened
-  const [openId, setOpenId] = useState<number | null>(() => {
-    const fromParam = Number(searchParams.get('ac'))
-    return Number.isInteger(fromParam) && fromParam > 0 ? fromParam : null
-  })
+  const [openId, setOpenId] = useState<number | null>(null)
+
+  // "?ac=<id>" — a notification click opens its complaint, also when the
+  // page is already mounted and only the query param changes
+  const acParam = Number(searchParams.get('ac'))
+  useEffect(() => {
+    if (Number.isInteger(acParam) && acParam > 0) setOpenId(acParam)
+  }, [acParam])
 
   const items = data?.items ?? []
 
