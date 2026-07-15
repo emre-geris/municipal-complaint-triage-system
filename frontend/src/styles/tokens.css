@@ -117,4 +117,7 @@
   --alert-error-bg: #fef6f5;
   --alert-error-border: #f1d3ce;
   --alert-error-ink: #b23a2e;
+
+  /* Charts (tracking sparklines; blue line reuses --brand-400) */
+  --chart-green: #7cb86e;
 }
