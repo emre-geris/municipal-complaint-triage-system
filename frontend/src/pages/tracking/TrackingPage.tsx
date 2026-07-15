@@ -12,20 +12,8 @@ import {
   statusBySlug,
   type StatusSlug,
 } from '../../domain/taxonomy'
+import { fmtDayTime } from '../../utils/dates'
 import styles from './TrackingPage.module.css'
-
-/** "28 Haziran 10:15" — year appended only when it differs from today. */
-function fmtDayTime(iso: string): string {
-  const date = new Date(iso)
-  const sameYear = date.getFullYear() === new Date().getFullYear()
-  const day = date.toLocaleDateString('tr-TR', {
-    day: 'numeric',
-    month: 'long',
-    ...(sameYear ? {} : { year: 'numeric' as const }),
-  })
-  const time = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-  return `${day} ${time}`
-}
 
 type StepState = 'done' | 'active' | 'todo'
 

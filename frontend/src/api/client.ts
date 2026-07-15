@@ -63,6 +63,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return payload as T
 }
 
+/** Auth-guarded photo URL — the session cookie rides along same-origin. */
+export const mediaUrl = (mediaId: number) => `${BASE_URL}/media/${mediaId}`
+
 export const api = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>(path, { signal }),
   post: <T>(path: string, json?: unknown, signal?: AbortSignal) =>

@@ -40,6 +40,8 @@ export interface Complaint {
   rating: number | null
   /** "Bu sorunu N vatandaş bildirdi" — confirmed duplicate-group size */
   report_count: number
+  /** End of the citizen objection window; null while unresolved */
+  objection_deadline: string | null
 }
 
 export interface ComplaintList {

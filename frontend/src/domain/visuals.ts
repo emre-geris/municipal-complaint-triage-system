@@ -51,22 +51,25 @@ export const URGENCY_VISUALS: Record<PrioritySlug, UrgencyVisual> = {
   },
 }
 
-/**
- * The prototype's STATUS() table only styles these three statuses.
- * Badge colors for "kapatildi" and "reddedildi" do not exist in the
- * prototype; they will be derived from the design system and submitted
- * for user approval when the screens that show them are built (M5).
- */
-export type PrototypeStatusSlug = Extract<StatusSlug, 'alindi' | 'islemde' | 'cozuldu'>
-
 export interface StatusVisual {
   bg: string
   fg: string
   dot: string
 }
 
-export const STATUS_VISUALS: Record<PrototypeStatusSlug, StatusVisual> = {
+/**
+ * The prototype's STATUS() table styles only alindi/islemde/cozuldu.
+ * "kapatildi" and "reddedildi" are derived from the design system
+ * (kapatildi reuses the dusuk neutral badge palette, reddedildi the
+ * kritik/alert red family) — pending user approval per CLAUDE.md.
+ */
+export const STATUS_VISUALS: Record<StatusSlug, StatusVisual> = {
   alindi: { bg: '#EEF1F0', fg: '#566169', dot: '#8A97A0' },
   islemde: { bg: '#E7EFF4', fg: '#3C5C7D', dot: '#4D7298' },
   cozuldu: { bg: '#E7F3DA', fg: '#4A6B2E', dot: '#6E9E45' },
+  kapatildi: { bg: '#E7ECEA', fg: '#566169', dot: '#7E8C93' },
+  reddedildi: { bg: '#FEF6F5', fg: '#B23A2E', dot: '#B23A2E' },
 }
+
+/** Rating stars — the prototype's `stars` table (filled/empty). */
+export const STAR_VISUALS = { on: '#C58A2A', off: '#CBD5CF' } as const
