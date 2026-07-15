@@ -75,6 +75,7 @@ def test_objection_flow(client):
     register_citizen(client)
     complaint = create_complaint(client)
     cid = complaint["id"]
+    assert complaint["objection_deadline"] is None
 
     # objection before resolution is rejected
     response = client.post(
@@ -83,6 +84,9 @@ def test_objection_flow(client):
     assert response.status_code == 409
 
     _resolve(client, cid)
+    # resolution opens the objection window and exposes its deadline
+    detail = client.get(f"/api/v1/complaints/{cid}").json()
+    assert detail["objection_deadline"] is not None
     response = client.post(
         f"/api/v1/complaints/{cid}/objection", json={"note": "Sorun devam ediyor."}
     )

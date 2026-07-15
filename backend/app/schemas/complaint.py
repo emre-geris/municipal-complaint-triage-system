@@ -66,6 +66,9 @@ class ComplaintOut(BaseModel):
     rating: int | None
     # "Bu sorunu N vatandaş bildirdi" — confirmed duplicate-group size
     report_count: int = 1
+    # End of the citizen objection window (settings.objection_window_days
+    # after resolution) — the frontend can't derive it from env config
+    objection_deadline: datetime | None = None
 
 
 class ComplaintListOut(BaseModel):

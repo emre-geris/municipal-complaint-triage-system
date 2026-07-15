@@ -45,6 +45,7 @@ async def _get_owned_complaint(
 async def _to_out(db: DbSession, complaint: Complaint) -> ComplaintOut:
     out = ComplaintOut.model_validate(complaint)
     out.report_count = await complaint_service.report_count(db, complaint)
+    out.objection_deadline = complaint_service.objection_deadline(complaint)
     return out
 
 
