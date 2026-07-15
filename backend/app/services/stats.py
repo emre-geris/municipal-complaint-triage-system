@@ -16,7 +16,8 @@ from app.models.complaint import STATUS_COZULDU, STATUS_KAPATILDI
 RESOLVED_STATUSES = (STATUS_COZULDU, STATUS_KAPATILDI)
 PERIOD_DAYS = {"30d": 30, "90d": 90}
 WEEKLY_BUCKETS = 8
-RECENT_LIMIT = 5
+# Tracking shows 3 collapsed and expands in place to the full list
+RECENT_LIMIT = 10
 
 
 def _resolution_days(complaint: Complaint) -> float:
