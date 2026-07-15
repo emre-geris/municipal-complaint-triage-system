@@ -1,6 +1,6 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.types import UtcDateTime
 
 
 class MediaFileOut(BaseModel):
@@ -10,7 +10,7 @@ class MediaFileOut(BaseModel):
     original_name: str
     content_type: str
     size_bytes: int
-    created_at: datetime
+    created_at: UtcDateTime
 
 
 class MediaFileListOut(BaseModel):

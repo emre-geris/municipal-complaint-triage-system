@@ -1,11 +1,11 @@
-from datetime import datetime
-
 from pydantic import BaseModel
+
+from app.schemas.types import UtcDateTime
 
 
 class TrackingStep(BaseModel):
     status: str
-    at: datetime
+    at: UtcDateTime
 
 
 class TrackingOut(BaseModel):
@@ -13,7 +13,7 @@ class TrackingOut(BaseModel):
 
     reference: str
     status: str
-    created_at: datetime
+    created_at: UtcDateTime
     masked_text: str | None
     category_slug: str | None
     department_slug: str | None

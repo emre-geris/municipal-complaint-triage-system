@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.types import UtcDateTime
 
 
 class ComplaintEventOut(BaseModel):
@@ -10,7 +11,7 @@ class ComplaintEventOut(BaseModel):
     id: int
     event_type: str
     payload: dict[str, Any] | None
-    created_at: datetime
+    created_at: UtcDateTime
 
 
 class ComplaintEventListOut(BaseModel):

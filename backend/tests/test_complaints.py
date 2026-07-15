@@ -42,6 +42,15 @@ def test_daily_cap(client):
     assert "Günlük şikayet limitine" in response.json()["detail"]
 
 
+def test_api_datetimes_are_timezone_aware(client):
+    """Naive UTC leaking to the browser renders as wrong local times."""
+    register_citizen(client)
+    complaint = create_complaint(client)
+    assert complaint["created_at"].endswith(("Z", "+00:00"))
+    events = client.get(f"/api/v1/complaints/{complaint['id']}/events").json()["items"]
+    assert events[0]["created_at"].endswith(("Z", "+00:00"))
+
+
 def test_complaints_are_private(client):
     register_citizen(client)
     complaint = create_complaint(client)

@@ -1,6 +1,6 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, field_validator
+
+from app.schemas.types import UtcDateTime
 
 
 class ComplaintCreate(BaseModel):
@@ -58,9 +58,9 @@ class ComplaintOut(BaseModel):
     lat: float | None
     lon: float | None
     address: str | None
-    created_at: datetime
-    resolved_at: datetime | None
-    closed_at: datetime | None
+    created_at: UtcDateTime
+    resolved_at: UtcDateTime | None
+    closed_at: UtcDateTime | None
     rejection_reason: str | None
     objection_used: bool
     rating: int | None
@@ -68,7 +68,7 @@ class ComplaintOut(BaseModel):
     report_count: int = 1
     # End of the citizen objection window (settings.objection_window_days
     # after resolution) — the frontend can't derive it from env config
-    objection_deadline: datetime | None = None
+    objection_deadline: UtcDateTime | None = None
 
 
 class ComplaintListOut(BaseModel):

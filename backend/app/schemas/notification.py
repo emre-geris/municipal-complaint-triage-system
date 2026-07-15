@@ -1,6 +1,6 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.types import UtcDateTime
 
 
 class NotificationOut(BaseModel):
@@ -11,7 +11,7 @@ class NotificationOut(BaseModel):
     type: str
     body: str
     is_read: bool
-    created_at: datetime
+    created_at: UtcDateTime
 
 
 class NotificationListOut(BaseModel):

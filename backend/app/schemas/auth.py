@@ -1,8 +1,7 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, EmailStr, field_serializer, field_validator
 
 from app.core.tckn import is_valid_tckn, mask_tckn
+from app.schemas.types import UtcDateTime
 
 
 class RegisterRequest(BaseModel):
@@ -56,7 +55,7 @@ class UserOut(BaseModel):
     full_name: str
     phone: str | None
     role: str
-    created_at: datetime
+    created_at: UtcDateTime
 
     @field_serializer("tc_kimlik_no")
     def serialize_tckn(self, value: str | None) -> str | None:
