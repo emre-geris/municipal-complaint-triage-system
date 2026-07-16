@@ -12,6 +12,7 @@ import {
   IconChat,
   IconChevronDown,
   IconClock,
+  IconExpand,
   IconFlag,
   IconPlus,
   IconTrendUp,
@@ -226,6 +227,12 @@ export function OverviewTab() {
           <div className={`${styles.card} ${styles.mapCard}`}>
             <div className={styles.cardHead}>
               <div className={styles.cardTitle}>Şikayet Yoğunluğu</div>
+              <button
+                className={styles.fullscreenBtn}
+                onClick={() => navigate('/personel/harita')}
+              >
+                Tam ekran <IconExpand size={14} />
+              </button>
             </div>
             <div className={styles.mapBody}>
               <ComplaintDensityMap points={mapPoints} onSelect={openTriage} />

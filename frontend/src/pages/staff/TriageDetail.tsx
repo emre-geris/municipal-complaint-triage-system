@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 
 import { mediaUrl } from '../../api/client'
 import { useComplaintPhotos } from '../../api/complaints'
@@ -48,6 +49,7 @@ export function TriageDetail({
   complaintId: number
   onClose: () => void
 }) {
+  const navigate = useNavigate()
   const { data: detail } = useStaffComplaint(complaintId)
   const { data: photos } = useComplaintPhotos(complaintId)
 
@@ -209,6 +211,14 @@ export function TriageDetail({
           📍
         </span>
         {detail.address ?? 'Konum belirtilmedi'}
+        {detail.lat !== null && detail.lon !== null && (
+          <button
+            className={styles.mapLink}
+            onClick={() => navigate(`/personel/harita?ac=${detail.id}`)}
+          >
+            Haritada gör
+          </button>
+        )}
       </div>
 
       <div className={styles.cardBox}>
