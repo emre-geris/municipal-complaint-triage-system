@@ -24,6 +24,13 @@ import {
   URGENCY_VISUALS,
 } from '../../domain/visuals'
 import { fmtAgo } from '../../utils/dates'
+import {
+  durationDeltaCopy,
+  openDeltaCopy,
+  resolvedDeltaCopy,
+  type DeltaCopy,
+  type DeltaTone,
+} from './deltaCopy'
 import styles from './OverviewTab.module.css'
 
 const PERIOD_OPTIONS: { value: StaffStats['period']; label: string }[] = [
@@ -61,42 +68,14 @@ function KpiCard({
   )
 }
 
-/** Open-complaint delta: fewer open complaints is the good direction. */
-function openDelta(pct: number | null): ReactNode {
-  if (pct === null)
-    return <span className={styles.deltaMuted}>önceki dönem verisi yok</span>
-  if (pct === 0) return <span className={styles.deltaMuted}>geçen ay ile aynı</span>
-  return pct < 0 ? (
-    <span className={styles.deltaGood}>↓ %{Math.abs(pct)} geçen aya göre</span>
-  ) : (
-    <span className={styles.deltaBad}>↑ %{pct} geçen aya göre</span>
-  )
+const DELTA_CLASS: Record<DeltaTone, string> = {
+  good: styles.deltaGood,
+  bad: styles.deltaBad,
+  muted: styles.deltaMuted,
 }
 
-/** Resolution-time delta: faster (negative days) is the good direction. */
-function durationDelta(days: number | null): ReactNode {
-  if (days === null)
-    return <span className={styles.deltaMuted}>önceki dönem verisi yok</span>
-  if (days === 0) return <span className={styles.deltaMuted}>geçen ay ile aynı</span>
-  return days < 0 ? (
-    <span className={styles.deltaGood}>
-      ↓ {formatOneDecimal(Math.abs(days))} gün iyileşme
-    </span>
-  ) : (
-    <span className={styles.deltaBad}>↑ {formatOneDecimal(days)} gün artış</span>
-  )
-}
-
-/** Resolved-count delta: more resolved complaints is the good direction. */
-function resolvedDelta(pct: number | null): ReactNode {
-  if (pct === null)
-    return <span className={styles.deltaMuted}>önceki dönem verisi yok</span>
-  if (pct === 0) return <span className={styles.deltaMuted}>geçen ay ile aynı</span>
-  return pct > 0 ? (
-    <span className={styles.deltaGood}>↑ %{pct} artış</span>
-  ) : (
-    <span className={styles.deltaBad}>↓ %{Math.abs(pct)} azalma</span>
-  )
+function Delta({ copy }: { copy: DeltaCopy }) {
+  return <span className={DELTA_CLASS[copy.tone]}>{copy.text}</span>
 }
 
 /**
@@ -180,7 +159,7 @@ export function OverviewTab() {
           icon={<IconChat size={24} strokeWidth={2} />}
           label="Açık Şikayet"
           value={stats ? <CountUp value={stats.open_count} format={formatInt} /> : '—'}
-          delta={openDelta(stats?.open_delta_pct ?? null)}
+          delta={<Delta copy={openDeltaCopy(stats?.open_delta_pct ?? null)} />}
         />
         <KpiCard
           tileClass={styles.tileTeal}
@@ -196,7 +175,9 @@ export function OverviewTab() {
               '—'
             )
           }
-          delta={durationDelta(stats?.avg_resolution_delta_days ?? null)}
+          delta={
+            <Delta copy={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null)} />
+          }
         />
         <KpiCard
           tileClass={styles.tileTeal}
@@ -205,7 +186,7 @@ export function OverviewTab() {
           value={
             stats ? <CountUp value={stats.resolved_count} format={formatInt} /> : '—'
           }
-          delta={resolvedDelta(stats?.resolved_delta_pct ?? null)}
+          delta={<Delta copy={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null)} />}
         />
         <KpiCard
           tileClass={styles.tileRed}
