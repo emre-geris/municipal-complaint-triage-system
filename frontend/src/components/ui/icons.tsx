@@ -89,6 +89,45 @@ export function IconFlag({ size, ...props }: IconProps) {
   )
 }
 
+/** Clock — KPI "Ort. Çözüm Süresi" */
+export function IconClock({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  )
+}
+
+/** Trending up — KPI "Bu Ay Çözülen" */
+export function IconTrendUp({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2}>
+      <path d="M22 7 13.5 15.5 8.5 10.5 2 17" />
+      <path d="M16 7h6v6" />
+    </svg>
+  )
+}
+
+/** Plus — staff FAB "Yeni kayıt" */
+export function IconPlus({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2.4}>
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+  )
+}
+
+/** Chevron down — compact selectors */
+export function IconChevronDown({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2.4}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
+
 export function IconBell({ size, ...props }: IconProps) {
   return (
     <svg {...base(size, props)} strokeWidth={2}>

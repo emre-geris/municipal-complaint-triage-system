@@ -73,3 +73,24 @@ export const STATUS_VISUALS: Record<StatusSlug, StatusVisual> = {
 
 /** Rating stars — the prototype's `stars` table (filled/empty). */
 export const STAR_VISUALS = { on: '#C58A2A', off: '#CBD5CF' } as const
+
+/** Kritik map pin halo (prototype `pins` table). */
+export const PIN_RING_COLOR = 'rgba(178,58,46,.28)'
+
+/** Çözüm Süresi Dağılımı bar gradients by bucket (prototype `durBars`). */
+export const DURATION_BAR_GRADIENTS = [
+  'linear-gradient(180deg,#B3D89C,#8CBE7A)',
+  'linear-gradient(180deg,#9DCE86,#6FB06A)',
+  'linear-gradient(180deg,#9DC3C2,#77A6B6)',
+  'linear-gradient(180deg,#9DC3C2,#77A6B6)',
+  'linear-gradient(180deg,#A9B8C4,#77A6B6)',
+] as const
+
+/** Birim Performansı fill gradients by rank (prototype `unitPerf`). */
+export const UNIT_RATE_GRADIENTS = [
+  'linear-gradient(90deg,#B3D89C,#8CBE7A)',
+  'linear-gradient(90deg,#9DCE86,#7CB86E)',
+  'linear-gradient(90deg,#9DC3C2,#77A6B6)',
+  'linear-gradient(90deg,#9DC3C2,#7BA0B4)',
+  'linear-gradient(90deg,#A9B8C4,#77A6B6)',
+] as const

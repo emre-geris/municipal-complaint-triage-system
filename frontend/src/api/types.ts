@@ -118,6 +118,34 @@ export interface AIPreview {
   signals: string[]
 }
 
+export interface StaffQueueItem {
+  id: number
+  reference: string
+  text: string
+  status: StatusSlug
+  analysis_status: AnalysisStatus
+  category_slug: CategorySlug | null
+  priority_slug: PrioritySlug | null
+  department_slug: DepartmentSlug | null
+  ai_confidence: number | null
+  is_category_overridden: boolean
+  moderation_flagged: boolean
+  address: string | null
+  lat: number | null
+  lon: number | null
+  created_at: string
+  /** Confirmed duplicate-group size (queue shows one row per group) */
+  report_count: number
+  duplicate_group_id: number | null
+  /** Unconfirmed AI grouping — triage shows it as a suggestion */
+  duplicate_suggested: boolean
+}
+
+export interface StaffQueue {
+  items: StaffQueueItem[]
+  total: number
+}
+
 export interface DurationBucket {
   label: string
   count: number
