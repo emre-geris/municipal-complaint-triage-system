@@ -378,8 +378,8 @@ export function ComplaintFormPage() {
                   type="tel"
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
-                  placeholder="Telefon (05__ ___ __ __)"
                   aria-label="Telefon"
+                  placeholder="Telefon (05__ ___ __ __)"
                   className={styles.contactInput}
                 />
                 <div className={styles.contactNote}>

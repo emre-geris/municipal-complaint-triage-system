@@ -154,6 +154,7 @@ function ObjectionBox({ complaint }: { complaint: Complaint }) {
         <>
           <textarea
             className={styles.objectionNote}
+            aria-label="İtiraz gerekçesi"
             placeholder="Sorunun neden çözülmediğini kısaca açıklayın…"
             value={note}
             onChange={(event) => setNote(event.target.value)}

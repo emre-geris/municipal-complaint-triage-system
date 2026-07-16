@@ -267,7 +267,14 @@ export function OverviewTab() {
                 )}
               </div>
             </div>
-            <div key={chartPeriod} className={`anim in ${styles.chartRow}`}>
+            <div
+              key={chartPeriod}
+              className={`anim in ${styles.chartRow}`}
+              role="img"
+              aria-label={`Çözüm süresi dağılımı (${periodLabel}): ${buckets
+                .map((bucket) => `${bucket.label} ${bucket.count}`)
+                .join(', ')}`}
+            >
               <div className={styles.yAxis}>
                 <span>{maxCount}</span>
                 <span>{maxCount >= 2 ? Math.round(maxCount / 2) : ' '}</span>

@@ -491,6 +491,7 @@ export function TriageDetail({
               className={styles.reasonInput}
               value={rejectionReason}
               onChange={(event) => setRejectionReason(event.target.value)}
+              aria-label="Reddetme gerekçesi"
               placeholder="Reddetme gerekçesi (vatandaşa iletilir)…"
             />
             <div className={styles.reasonActions}>
