@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { apiErrorMessage } from '../../api/client'
 import { useStaffQueue } from '../../api/staff'
 import type { StaffQueueItem } from '../../api/types'
 import { IconList } from '../../components/ui/icons'
@@ -145,7 +146,12 @@ export function TriageTab() {
     if (ac) setSelectedId(Number(ac))
   }, [ac])
 
-  const { data: queue } = useStaffQueue({
+  const {
+    data: queue,
+    isLoading,
+    isError,
+    error,
+  } = useStaffQueue({
     priority: fUrg ?? undefined,
     status: fStatus ?? undefined,
     category: fCat ?? undefined,
@@ -218,7 +224,17 @@ export function TriageTab() {
                 onSelect={() => setSelectedId(item.id)}
               />
             ))}
-            {items.length === 0 && (
+            {isLoading && (
+              <div className={styles.listEmpty} role="status">
+                Şikayetler yükleniyor…
+              </div>
+            )}
+            {isError && (
+              <div className={styles.listError} role="alert">
+                {apiErrorMessage(error, 'Şikayetler yüklenemedi. Bağlantınızı kontrol edin; liste otomatik olarak yeniden denenir.')}
+              </div>
+            )}
+            {!isLoading && !isError && items.length === 0 && (
               <div className={styles.listEmpty}>
                 Filtrelere uyan şikayet bulunamadı.
               </div>

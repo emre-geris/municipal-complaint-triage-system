@@ -92,10 +92,13 @@ export function ComplaintDensityMap({
   points,
   onSelect,
   variant = 'mini',
+  loading = false,
 }: {
   points: DensityPoint[]
   onSelect?: (complaintId: number) => void
   variant?: Variant
+  /** Data still on its way — keeps the "no pins" copy from flashing. */
+  loading?: boolean
 }) {
   const mapRef = useRef<L.Map | null>(null)
   const full = variant === 'full'
@@ -125,7 +128,9 @@ export function ComplaintDensityMap({
         ))}
       </MapContainer>
       {points.length === 0 && (
-        <div className={styles.empty}>Haritada gösterilecek konumlu şikayet yok</div>
+        <div className={styles.empty} role={loading ? 'status' : undefined}>
+          {loading ? 'Harita yükleniyor…' : 'Haritada gösterilecek konumlu şikayet yok'}
+        </div>
       )}
       {full && (
         <div className={styles.zoom}>

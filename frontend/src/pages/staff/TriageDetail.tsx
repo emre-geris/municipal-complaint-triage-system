@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { mediaUrl } from '../../api/client'
+import { apiErrorMessage, mediaUrl } from '../../api/client'
 import { useComplaintPhotos } from '../../api/complaints'
 import {
   useCategoryOverride,
@@ -32,8 +32,9 @@ import {
 import { fmtAgo } from '../../utils/dates'
 import styles from './TriageTab.module.css'
 
+/** Mutation error line: Turkish API detail, or a Turkish fallback. */
 function errorText(error: unknown): string | null {
-  return error instanceof Error ? error.message : null
+  return error === null || error === undefined ? null : apiErrorMessage(error)
 }
 
 /**
@@ -50,7 +51,7 @@ export function TriageDetail({
   onClose: () => void
 }) {
   const navigate = useNavigate()
-  const { data: detail } = useStaffComplaint(complaintId)
+  const { data: detail, isError, error } = useStaffComplaint(complaintId)
   const { data: photos } = useComplaintPhotos(complaintId)
 
   const [revealedContact, setRevealedContact] = useState<StaffContact | null>(null)
@@ -74,8 +75,22 @@ export function TriageDetail({
     setRejectionReason('')
   }, [complaintId])
 
+  if (isError) {
+    return (
+      <div className={styles.detail}>
+        <div className={styles.actionError} role="alert">
+          {apiErrorMessage(error, 'Şikayet detayı yüklenemedi, lütfen tekrar deneyin.')}
+        </div>
+      </div>
+    )
+  }
+
   if (!detail) {
-    return <div className={styles.detail}>Yükleniyor…</div>
+    return (
+      <div className={styles.detail} role="status">
+        Yükleniyor…
+      </div>
+    )
   }
 
   const statusVisual = STATUS_VISUALS[detail.status]

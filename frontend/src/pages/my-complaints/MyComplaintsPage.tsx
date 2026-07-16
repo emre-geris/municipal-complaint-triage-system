@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
-import { mediaUrl } from '../../api/client'
+import { apiErrorMessage, mediaUrl } from '../../api/client'
 import {
   useComplaintEvents,
   useComplaintPhotos,
@@ -131,7 +131,7 @@ function RatingBox({ complaint }: { complaint: Complaint }) {
       <Stars value={0} onRate={(n) => rate.mutate(n)} disabled={rate.isPending} />
       {rate.isError && (
         <div className={styles.errorBox} role="alert">
-          {rate.error instanceof Error ? rate.error.message : 'Puan kaydedilemedi.'}
+          {apiErrorMessage(rate.error, 'Puan kaydedilemedi, lütfen tekrar deneyin.')}
         </div>
       )}
     </div>
@@ -178,9 +178,7 @@ function ObjectionBox({ complaint }: { complaint: Complaint }) {
       )}
       {objection.isError && (
         <div className={styles.errorBox} role="alert">
-          {objection.error instanceof Error
-            ? objection.error.message
-            : 'İtiraz gönderilemedi.'}
+          {apiErrorMessage(objection.error, 'İtiraz gönderilemedi, lütfen tekrar deneyin.')}
         </div>
       )}
     </div>
@@ -372,9 +370,7 @@ export function MyComplaintsPage() {
           <div className={styles.stateBox}>
             <div>
               <div className={styles.stateTitle} role="alert">
-                {error instanceof Error
-                  ? error.message
-                  : 'Şikayetleriniz yüklenemedi, lütfen tekrar deneyin.'}
+                {apiErrorMessage(error, 'Şikayetleriniz yüklenemedi, lütfen tekrar deneyin.')}
               </div>
             </div>
           </div>

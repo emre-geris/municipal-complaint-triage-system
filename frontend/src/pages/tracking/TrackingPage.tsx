@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { apiErrorMessage } from '../../api/client'
 import { usePublicStats } from '../../api/stats'
 import { useTracking } from '../../api/tracking'
 import type { PublicStats, Tracking, TrackingStep } from '../../api/types'
@@ -557,9 +558,10 @@ export function TrackingPage() {
             {tracking.isLoading && <div className={styles.queryLoading}>Sorgulanıyor…</div>}
             {tracking.isError && (
               <div className={styles.queryError} role="alert">
-                {tracking.error instanceof Error
-                  ? tracking.error.message
-                  : 'Sorgu sırasında bir hata oluştu, lütfen tekrar deneyin.'}
+                {apiErrorMessage(
+                  tracking.error,
+                  'Sorgu sırasında bir hata oluştu, lütfen tekrar deneyin.',
+                )}
               </div>
             )}
             {result && (

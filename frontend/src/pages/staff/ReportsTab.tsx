@@ -49,8 +49,9 @@ function KpiCard({
  * staff/public stats endpoints (real ratings per the 2026-07-13 decision).
  */
 export function ReportsTab() {
-  const { data: stats } = useStaffStats('30d')
-  const { data: pub } = usePublicStats('30d')
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useStaffStats('30d')
+  const { data: pub, isLoading: pubLoading, isError: pubError } = usePublicStats('30d')
+  const loading = statsLoading || pubLoading
 
   const categories = stats?.category_counts ?? []
   const maxCount = Math.max(1, ...categories.map((row) => row.count))
@@ -66,6 +67,12 @@ export function ReportsTab() {
 
   return (
     <main className={`tabpane ${styles.root}`}>
+      {(statsError || pubError) && (
+        <p className={styles.loadError} role="alert">
+          Rapor verileri yüklenemedi. Bağlantınızı kontrol edin; sayfa otomatik
+          olarak yeniden dener.
+        </p>
+      )}
       <div className={`rg4 ${styles.kpiGrid}`}>
         <KpiCard
           label="Açık şikayet"
@@ -115,8 +122,8 @@ export function ReportsTab() {
               </div>
             ))}
             {categories.length === 0 && (
-              <div className={styles.emptyNote}>
-                Sınıflandırılmış açık şikayet bulunmuyor.
+              <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
+                {loading ? 'Yükleniyor…' : 'Sınıflandırılmış açık şikayet bulunmuyor.'}
               </div>
             )}
           </div>
@@ -153,8 +160,8 @@ export function ReportsTab() {
                 </div>
               </>
             ) : (
-              <div className={styles.emptyNote}>
-                Sınıflandırılmış açık şikayet bulunmuyor.
+              <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
+                {loading ? 'Yükleniyor…' : 'Sınıflandırılmış açık şikayet bulunmuyor.'}
               </div>
             )}
           </div>
@@ -179,7 +186,9 @@ export function ReportsTab() {
                 </div>
               </>
             ) : (
-              <div className={styles.emptyNote}>Son 30 günde puanlanan çözüm yok.</div>
+              <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
+                {loading ? 'Yükleniyor…' : 'Son 30 günde puanlanan çözüm yok.'}
+              </div>
             )}
           </div>
         </div>

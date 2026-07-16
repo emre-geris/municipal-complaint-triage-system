@@ -95,7 +95,11 @@ export function NotificationsBell({
               </button>
             )}
           </div>
-          {data && data.items.length > 0 ? (
+          {data === undefined ? (
+            <div className={styles.empty} role="status">
+              Yükleniyor…
+            </div>
+          ) : data.items.length > 0 ? (
             <div className={styles.list}>
               {data.items.map((notification) => (
                 <button

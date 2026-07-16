@@ -85,10 +85,10 @@ function Delta({ copy }: { copy: DeltaCopy }) {
  */
 export function OverviewTab() {
   const navigate = useNavigate()
-  const { data: stats } = useStaffStats('30d')
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useStaffStats('30d')
   const [chartPeriod, setChartPeriod] = useState<StaffStats['period']>('30d')
   const { data: chartStats } = useStaffStats(chartPeriod)
-  const { data: queue } = useStaffQueue()
+  const { data: queue, isLoading: queueLoading, isError: queueError } = useStaffQueue()
   const [periodOpen, setPeriodOpen] = useState(false)
   const [unitsExpanded, setUnitsExpanded] = useState(false)
   const periodRef = useRef<HTMLDivElement>(null)
@@ -151,6 +151,12 @@ export function OverviewTab() {
         <p className={styles.heroSub}>
           İstanbul genelindeki bildirim ve müdahaleleri anlık olarak takip edin.
         </p>
+        {(statsError || queueError) && (
+          <p className={styles.loadError} role="alert">
+            Canlı veriler yüklenemedi. Bağlantınızı kontrol edin; panel otomatik
+            olarak yeniden dener.
+          </p>
+        )}
       </section>
 
       <section className={`rg4 ${styles.kpiGrid}`}>
@@ -216,7 +222,11 @@ export function OverviewTab() {
               </button>
             </div>
             <div className={styles.mapBody}>
-              <ComplaintDensityMap points={mapPoints} onSelect={openTriage} />
+              <ComplaintDensityMap
+                points={mapPoints}
+                onSelect={openTriage}
+                loading={queueLoading}
+              />
             </div>
           </div>
 
@@ -341,8 +351,10 @@ export function OverviewTab() {
               )
             })}
             {urgent.length === 0 && (
-              <div className={styles.queueEmpty}>
-                Müdahale bekleyen kritik veya yüksek öncelikli şikayet yok.
+              <div className={styles.queueEmpty} role={queueLoading ? 'status' : undefined}>
+                {queueLoading
+                  ? 'Yükleniyor…'
+                  : 'Müdahale bekleyen kritik veya yüksek öncelikli şikayet yok.'}
               </div>
             )}
             <button
@@ -391,8 +403,8 @@ export function OverviewTab() {
                 </div>
               ))}
               {departmentRates.length === 0 && (
-                <div className={styles.unitEmpty}>
-                  Henüz birime atanmış şikayet yok.
+                <div className={styles.unitEmpty} role={statsLoading ? 'status' : undefined}>
+                  {statsLoading ? 'Yükleniyor…' : 'Henüz birime atanmış şikayet yok.'}
                 </div>
               )}
             </div>

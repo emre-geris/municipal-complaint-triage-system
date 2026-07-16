@@ -48,6 +48,12 @@
   color: #7a8790;
 }
 
+.loadError {
+  margin: 8px 0 0;
+  font: 500 13px var(--font-body);
+  color: var(--alert-error-ink);
+}
+
 /* ---- KPI cards ---- */
 
 .kpiGrid {

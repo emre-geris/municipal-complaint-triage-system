@@ -63,6 +63,18 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return payload as T
 }
 
+/**
+ * Turkish-safe error text: API errors already carry Turkish `detail`
+ * messages; anything else (network failures throw the browser's English
+ * TypeError) falls back to the given Turkish copy.
+ */
+export function apiErrorMessage(
+  error: unknown,
+  fallback = 'Beklenmeyen bir hata oluştu, lütfen tekrar deneyin.',
+): string {
+  return error instanceof ApiError ? error.message : fallback
+}
+
 /** Auth-guarded photo URL — the session cookie rides along same-origin. */
 export const mediaUrl = (mediaId: number) => `${BASE_URL}/media/${mediaId}`
 

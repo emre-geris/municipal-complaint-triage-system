@@ -59,7 +59,7 @@ export function MapTab() {
     if (ac) setSelectedId(Number(ac))
   }, [ac])
 
-  const { data: queue } = useStaffQueue()
+  const { data: queue, isLoading, isError } = useStaffQueue()
   const items = queue?.items ?? []
 
   const points: DensityPoint[] = items
@@ -98,11 +98,25 @@ export function MapTab() {
             </button>
           ))}
         </div>
-        <span className={styles.countLabel}>{points.length} şikayet görünüyor</span>
+        <span
+          className={isError ? styles.countError : styles.countLabel}
+          role={isError ? 'alert' : undefined}
+        >
+          {isLoading
+            ? 'Yükleniyor…'
+            : isError
+              ? 'Şikayetler yüklenemedi; otomatik olarak yeniden denenir.'
+              : `${points.length} şikayet görünüyor`}
+        </span>
       </div>
 
       <div className={styles.mapArea}>
-        <ComplaintDensityMap points={points} onSelect={setSelectedId} variant="full" />
+        <ComplaintDensityMap
+          points={points}
+          onSelect={setSelectedId}
+          variant="full"
+          loading={isLoading}
+        />
         {selected && (
           <div className={`pop ${styles.card}`}>
             <div className={styles.cardHead}>

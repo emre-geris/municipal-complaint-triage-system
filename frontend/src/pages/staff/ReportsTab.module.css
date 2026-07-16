@@ -6,6 +6,12 @@
   padding: 24px 28px;
 }
 
+.loadError {
+  margin: 0 0 16px;
+  font: 500 13px var(--font-body);
+  color: var(--alert-error-ink);
+}
+
 /* ---- KPI cards ---- */
 
 .kpiGrid {

@@ -232,6 +232,13 @@
   color: var(--ink-muted);
 }
 
+.listError {
+  padding: 40px 20px;
+  text-align: center;
+  font: 500 13.5px var(--font-body);
+  color: var(--alert-error-ink);
+}
+
 /* ---- detail aside ---- */
 
 .aside {
