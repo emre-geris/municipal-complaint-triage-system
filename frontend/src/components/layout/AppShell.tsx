@@ -1,26 +1,19 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 
 import { useLogout, useMe } from '../../api/auth'
-import { useWeather, type WeatherKind } from '../../api/weather'
 import {
   IconChat,
   IconChevronLeft,
-  IconCloud,
-  IconFog,
   IconLeaf,
   IconList,
   IconLogout,
   IconMenu,
-  IconPartlyCloudy,
-  IconRain,
   IconSearch,
-  IconSnow,
-  IconStorm,
-  IconSun,
 } from '../ui/icons'
 import { SidebarSkyline } from '../ui/SidebarSkyline'
 import { NotificationsBell } from './NotificationsBell'
+import { Clock, initials, ROLE_LABELS, WeatherChip } from './TopbarWidgets'
 import styles from './AppShell.module.css'
 
 const NAV_ITEMS = [
@@ -28,79 +21,6 @@ const NAV_ITEMS = [
   { to: '/sikayetlerim', label: 'Şikayetlerim', icon: IconList },
   { to: '/sorgula', label: 'Şikayet Sorgula', icon: IconSearch },
 ] as const
-
-const ROLE_LABELS: Record<string, string> = {
-  citizen: 'Vatandaş',
-  staff: 'Personel',
-  admin: 'Yönetici',
-}
-
-function initials(fullName: string): string {
-  return fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toLocaleUpperCase('tr')
-}
-
-function useClock(): Date {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000)
-    return () => window.clearInterval(timer)
-  }, [])
-  return now
-}
-
-const WEATHER_ICONS: Record<WeatherKind, typeof IconSun> = {
-  sun: IconSun,
-  partly: IconPartlyCloudy,
-  cloud: IconCloud,
-  fog: IconFog,
-  rain: IconRain,
-  snow: IconSnow,
-  storm: IconStorm,
-}
-
-function WeatherChip() {
-  const { data: weather } = useWeather()
-  if (!weather) return null
-  const Icon = WEATHER_ICONS[weather.kind]
-  const tone =
-    weather.kind === 'sun' || weather.kind === 'partly'
-      ? styles.weatherSun
-      : styles.weatherCool
-  return (
-    <div className={`topbar-meta ${styles.weatherChip}`}>
-      <Icon size={22} className={tone} style={{ flex: 'none' }} />
-      <div style={{ lineHeight: 1.15 }}>
-        <div className={styles.weatherTemp}>{weather.temperature}°C</div>
-        <div className={styles.weatherLabel}>{weather.label}</div>
-      </div>
-    </div>
-  )
-}
-
-function Clock() {
-  const now = useClock()
-  const date = now.toLocaleDateString('tr-TR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-  const weekday = now.toLocaleDateString('tr-TR', { weekday: 'short' })
-  const time = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-  return (
-    <div className={`topbar-meta ${styles.clock}`}>
-      <div className={styles.clockDate}>
-        {date}, {weekday}
-      </div>
-      <div className={styles.clockTime}>{time}</div>
-    </div>
-  )
-}
 
 export interface AppShellProps {
   title: string

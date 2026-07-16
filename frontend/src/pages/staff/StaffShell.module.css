@@ -1,0 +1,174 @@
+/* Staff console chrome — only what the staff shell adds on top of the
+   shared AppShell sidebar/topbar language: sliding nav indicator, Triyaj
+   count badge, brand glyph, page-title block and the real topbar search.
+   Values are prototype-exact (staff console, decoded source ~1465–1607). */
+
+.brandGlyph {
+  font: 800 16px var(--font-display);
+}
+
+/* ---- nav with sliding active indicator ---- */
+
+.nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.navIndicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--sidebar-nav-active-bg);
+  border: 1px solid var(--sidebar-nav-active-border);
+  box-shadow: var(--sidebar-nav-active-shadow);
+  transition: transform 0.4s cubic-bezier(0.5, 1.35, 0.4, 1);
+}
+
+.navItem {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 13px;
+  justify-content: flex-start;
+  border: none;
+  background: none;
+  border-radius: 13px;
+  color: var(--sidebar-ink-soft);
+  font: 600 13.5px var(--font-body);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.navItem svg {
+  flex: none;
+  color: var(--sidebar-nav-icon);
+  transition: color 0.2s;
+}
+
+.navItem:hover {
+  color: var(--sidebar-ink);
+  background: var(--sidebar-nav-hover-bg);
+  text-decoration: none;
+}
+
+/* The indicator paints the active surface; the item only recolors. */
+.navItemActive,
+.navItemActive:hover {
+  color: var(--sidebar-nav-active-fg);
+  background: none;
+}
+
+.navItemActive svg {
+  color: var(--sidebar-nav-active-icon);
+}
+
+.navBadge {
+  margin-left: auto;
+  flex: none;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--nav-badge-bg);
+  color: #fff;
+  font: 700 11px var(--font-body);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--nav-badge-shadow);
+  overflow: hidden;
+}
+
+.collapsed .navItem {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+
+.collapsed .navBadge {
+  display: none;
+}
+
+/* ---- topbar: title block + search ---- */
+
+.titleBlock {
+  min-width: 0;
+}
+
+.pageTitle {
+  font: 700 18px var(--font-display);
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+
+.pageSub {
+  font: 500 12px var(--font-body);
+  color: var(--ink-muted);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--topbar-border);
+  background: var(--surface);
+  color: var(--search-placeholder);
+  min-width: 300px;
+  box-shadow: var(--shadow-tiny);
+  cursor: text;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.search:hover,
+.search:focus-within {
+  border-color: var(--topbar-hover-border);
+  box-shadow: 0 4px 14px rgba(38, 49, 59, 0.07);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font: 400 13.5px var(--font-body);
+  color: var(--ink);
+}
+
+.searchInput::placeholder {
+  color: var(--search-placeholder);
+}
+
+.searchKbd {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--search-kbd-bg);
+  border: 1px solid var(--search-kbd-border);
+  font: 600 11px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* Tab panes bring their own section padding (prototype tabpane). */
+.content {
+  flex: 1;
+  min-width: 0;
+  background: var(--canvas);
+  position: relative;
+}

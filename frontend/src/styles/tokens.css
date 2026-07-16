@@ -89,6 +89,14 @@
   --topbar-back-fg: #3c5c7d;
   --badge-red: #b23a2e;
   --weather-sun: #e0a83e;
+  --search-placeholder: #9ba7af;
+  --search-kbd-bg: #f2f5f0;
+  --search-kbd-border: #e4e9e2;
+  --topbar-hover-border: #cfe0c6;
+
+  /* Staff sidebar (Triyaj count badge) */
+  --nav-badge-bg: rgba(178, 58, 46, 0.92);
+  --nav-badge-shadow: 0 3px 8px rgba(178, 58, 46, 0.32);
 
   /* Shadows */
   --shadow-tiny: 0 2px 8px rgba(38, 49, 59, 0.04);

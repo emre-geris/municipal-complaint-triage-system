@@ -1,12 +1,15 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { RequireAuth } from './components/layout/RequireAuth'
+import { RequireStaff } from './components/layout/RequireStaff'
 import { CitizenLoginPage } from './pages/auth/CitizenLoginPage'
 import { StaffLoginPage } from './pages/auth/StaffLoginPage'
 import { ComplaintFormPage } from './pages/complaint-form/ComplaintFormPage'
 import { LandingPage } from './pages/landing/LandingPage'
 import { MyComplaintsPage } from './pages/my-complaints/MyComplaintsPage'
-import { StaffConsolePage } from './pages/staff/StaffConsolePage'
+import { OverviewTab } from './pages/staff/OverviewTab'
+import { StaffShell } from './pages/staff/StaffShell'
+import { TriageTab } from './pages/staff/TriageTab'
 import { TrackingPage } from './pages/tracking/TrackingPage'
 
 function App() {
@@ -17,7 +20,17 @@ function App() {
         <Route path="/giris" element={<CitizenLoginPage />} />
         <Route path="/kayit" element={<CitizenLoginPage />} />
         <Route path="/personel/giris" element={<StaffLoginPage />} />
-        <Route path="/personel" element={<StaffConsolePage />} />
+        <Route
+          path="/personel"
+          element={
+            <RequireStaff>
+              <StaffShell />
+            </RequireStaff>
+          }
+        >
+          <Route index element={<OverviewTab />} />
+          <Route path="triyaj" element={<TriageTab />} />
+        </Route>
         <Route path="/sorgula" element={<TrackingPage />} />
         <Route
           path="/sikayet-bildir"

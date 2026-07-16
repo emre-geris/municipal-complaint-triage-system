@@ -67,6 +67,28 @@ export function IconSearch({ size, ...props }: IconProps) {
   )
 }
 
+/** Dashboard squares — staff "Genel Bakış" */
+export function IconDashboard({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  )
+}
+
+/** Flag — staff "Triyaj" */
+export function IconFlag({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)}>
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1Z" />
+      <line x1="4" y1="22" x2="4" y2="15" />
+    </svg>
+  )
+}
+
 export function IconBell({ size, ...props }: IconProps) {
   return (
     <svg {...base(size, props)} strokeWidth={2}>

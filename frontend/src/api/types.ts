@@ -118,6 +118,31 @@ export interface AIPreview {
   signals: string[]
 }
 
+export interface DurationBucket {
+  label: string
+  count: number
+}
+
+export interface DepartmentRate {
+  department_slug: DepartmentSlug
+  total: number
+  resolved: number
+  rate_pct: number
+}
+
+export interface StaffStats {
+  period: '30d' | '90d' | 'all'
+  open_count: number
+  open_delta_pct: number | null
+  critical_pending: number
+  resolved_count: number
+  resolved_delta_pct: number | null
+  avg_resolution_days: number | null
+  avg_resolution_delta_days: number | null
+  duration_histogram: DurationBucket[]
+  department_rates: DepartmentRate[]
+}
+
 export interface RecentlyResolved {
   masked_text: string
   address: string | null

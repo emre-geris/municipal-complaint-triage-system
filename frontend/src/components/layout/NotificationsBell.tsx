@@ -15,9 +15,14 @@ import styles from './NotificationsBell.module.css'
 /**
  * Topbar notifications bell: prototype-exact button + badge, 30 s polling.
  * Guests get the bare bell that routes to login. Clicking an item marks it
- * read and jumps to the related complaint in Şikayetlerim.
+ * read and jumps to the related complaint — Şikayetlerim by default, or
+ * wherever `complaintHref` points (the staff shell targets the triage tab).
  */
-export function NotificationsBell() {
+export function NotificationsBell({
+  complaintHref = (id: number) => `/sikayetlerim?ac=${id}`,
+}: {
+  complaintHref?: (complaintId: number) => string
+} = {}) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -59,7 +64,7 @@ export function NotificationsBell() {
     if (!notification.is_read) markRead.mutate(notification.id)
     if (notification.complaint_id !== null) {
       setOpen(false)
-      navigate(`/sikayetlerim?ac=${notification.complaint_id}`)
+      navigate(complaintHref(notification.complaint_id))
     }
   }
 
