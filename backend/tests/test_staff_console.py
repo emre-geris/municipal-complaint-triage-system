@@ -248,4 +248,12 @@ def test_staff_stats_shape(client):
     }
     assert rates["su_ve_kanalizasyon_md"] == 50  # 1 of 2 resolved
 
+    assert stats["category_counts"] == [
+        {"category_slug": "su_ve_kanalizasyon", "count": 1}
+    ]
+    split = {row["priority_slug"]: row for row in stats["priority_split"]}
+    assert [row["priority_slug"] for row in stats["priority_split"]][0] == "kritik"
+    assert split["kritik"] == {"priority_slug": "kritik", "count": 1, "pct": 100}
+    assert split["dusuk"]["count"] == 0 and split["dusuk"]["pct"] == 0
+
     assert client.get("/api/v1/stats/staff?period=hafta").status_code == 422

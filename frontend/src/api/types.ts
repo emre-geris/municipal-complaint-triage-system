@@ -211,6 +211,17 @@ export interface DepartmentRate {
   rate_pct: number
 }
 
+export interface CategoryCount {
+  category_slug: CategorySlug
+  count: number
+}
+
+export interface PrioritySplit {
+  priority_slug: PrioritySlug
+  count: number
+  pct: number
+}
+
 export interface StaffStats {
   period: '30d' | '90d' | 'all'
   open_count: number
@@ -222,6 +233,8 @@ export interface StaffStats {
   avg_resolution_delta_days: number | null
   duration_histogram: DurationBucket[]
   department_rates: DepartmentRate[]
+  category_counts: CategoryCount[]
+  priority_split: PrioritySplit[]
 }
 
 export interface RecentlyResolved {

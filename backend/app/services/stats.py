@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.taxonomy import priority_order
 from app.core.timeutil import ensure_utc, utc_now
 from app.models import Complaint
 from app.models.complaint import (
@@ -165,11 +166,10 @@ async def staff_stats(db: AsyncSession, period: str) -> dict:
     days = PERIOD_DAYS.get(period)
     complaints = (await db.scalars(select(Complaint))).all()
 
-    open_count = sum(1 for c in complaints if c.status in OPEN_STATUSES)
+    open_complaints = [c for c in complaints if c.status in OPEN_STATUSES]
+    open_count = len(open_complaints)
     critical_pending = sum(
-        1
-        for c in complaints
-        if c.status in OPEN_STATUSES and c.priority_slug == "kritik"
+        1 for c in open_complaints if c.priority_slug == "kritik"
     )
     open_delta_pct = None
     if days is not None:
@@ -244,6 +244,27 @@ async def staff_stats(db: AsyncSession, period: str) -> dict:
         key=lambda row: (-row["rate_pct"], -row["total"]),
     )
 
+    # Raporlar: open-complaint breakdowns (analysis-pending complaints have
+    # no category/priority yet and are excluded from both)
+    by_category: dict[str, int] = {}
+    for c in open_complaints:
+        if c.category_slug is not None:
+            by_category[c.category_slug] = by_category.get(c.category_slug, 0) + 1
+    category_counts = sorted(
+        ({"category_slug": slug, "count": count} for slug, count in by_category.items()),
+        key=lambda row: (-row["count"], row["category_slug"]),
+    )
+
+    classified_open = [c for c in open_complaints if c.priority_slug is not None]
+    priority_split = [
+        {
+            "priority_slug": slug,
+            "count": (count := sum(1 for c in classified_open if c.priority_slug == slug)),
+            "pct": round(count / len(classified_open) * 100) if classified_open else 0,
+        }
+        for slug, _ in sorted(priority_order().items(), key=lambda item: item[1])
+    ]
+
     return {
         "period": period,
         "open_count": open_count,
@@ -255,4 +276,6 @@ async def staff_stats(db: AsyncSession, period: str) -> dict:
         "avg_resolution_delta_days": avg_delta_days,
         "duration_histogram": histogram,
         "department_rates": department_rates,
+        "category_counts": category_counts,
+        "priority_split": priority_split,
     }
