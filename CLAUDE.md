@@ -87,6 +87,8 @@ M5 derived elements built and **pending user approval** (presented 2026-07-16): 
 
 M6 derived elements built and **pending user approval** (presented 2026-07-17): the map "N şikayet görünüyor" counter counts only geolocated pins (prototype demo rows all had positions); the map popup badge falls back to the ANALİZ/HATA analysis badges when a deep-linked complaint is unclassified; "Haritada gör" renders only when the complaint has coordinates; Raporlar KPI deltas reuse the M5 direction-aware copy; satisfaction stars fill by the rounded average (prototype showed static ★★★★☆); Raporlar/Harita empty states ("Sınıflandırılmış açık şikayet bulunmuyor.", "Son 30 günde puanlanan çözüm yok."); all Raporlar figures use the 30-day window declared by the tab's "<ay yıl> · son 30 gün" subtitle; seed adds two citizen ratings (4★/5★) so the satisfaction card demos with real data.
 
+M7 derived elements (presented 2026-07-17, same approval loop): every query surface gained Turkish loading ("Yükleniyor…", role=status) and error (role=alert, `--alert-error-ink`) states so empty-state copy never shows while data is on its way; network-level failures fall back to Turkish copy via `apiErrorMessage` (API `detail` messages pass through untouched); staff dashboards show a "canlı veriler yüklenemedi … otomatik yeniden dener" strip on query failure (30 s polling doubles as retry).
+
 ## Folder structure (target)
 
 ```
@@ -122,7 +124,7 @@ frontend/src/
 - [x] M4 — Citizen frontend: AppShell, landing, auth pages, complaint form (live LLM preview + photo upload + Leaflet location picker), Şikayetlerim (objection button inside the window), tracking (masked, "N vatandaş bildirdi" counter), notifications bell
 - [x] M5 — Staff console: Komuta Merkezi KPIs + histogram; triage (filters, detail pane, AI reasoning, photos, override, status update, KVKK reveal, moderation tag, duplicate-group "+N" badge with merge/split); `/stats` endpoints
 - [x] M6 — Map (teardrop pins, legend, popup card) + reports (CSS/SVG bars) + public stats
-- [ ] M7 — Polish & QA: a11y, empty/error/loading states, Turkish copy pass, README final, full pytest + typecheck + build, screen-by-screen visual verification against the prototype in Chrome
+- [x] M7 — Polish & QA: a11y, empty/error/loading states, Turkish copy pass, README final, full pytest + typecheck + build, screen-by-screen visual verification against the prototype in Chrome
 
 ## Commands
 
