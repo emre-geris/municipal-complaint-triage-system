@@ -128,6 +128,25 @@ export function IconChevronDown({ size, ...props }: IconProps) {
   )
 }
 
+/** Map pin — staff "Harita" nav (prototype path, verbatim) */
+export function IconMapPin({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)}>
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  )
+}
+
+/** Expand arrows — overview map "Tam ekran" button (prototype, verbatim) */
+export function IconExpand({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)} strokeWidth={2.2}>
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+    </svg>
+  )
+}
+
 export function IconBell({ size, ...props }: IconProps) {
   return (
     <svg {...base(size, props)} strokeWidth={2}>

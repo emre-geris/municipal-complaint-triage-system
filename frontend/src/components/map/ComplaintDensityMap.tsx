@@ -32,11 +32,17 @@ const PIN_SIZE: Record<PrioritySlug, number> = {
 }
 const PIN_Z: Record<PrioritySlug, number> = { kritik: 5, yuksek: 4, orta: 2, dusuk: 2 }
 
-/** Teardrop divIcon (rotated rounded square) — prototype pin, verbatim. */
-const iconCache = new Map<PrioritySlug, L.DivIcon>()
+/** Pin glyph size: 11px on the overview mini-map, 12px on the Harita tab. */
+const GLYPH_PX = { mini: 11, full: 12 } as const
 
-function teardropIcon(priority: PrioritySlug): L.DivIcon {
-  const cached = iconCache.get(priority)
+type Variant = keyof typeof GLYPH_PX
+
+/** Teardrop divIcon (rotated rounded square) — prototype pin, verbatim. */
+const iconCache = new Map<string, L.DivIcon>()
+
+function teardropIcon(priority: PrioritySlug, variant: Variant): L.DivIcon {
+  const key = `${variant}:${priority}`
+  const cached = iconCache.get(key)
   if (cached) return cached
   const size = PIN_SIZE[priority]
   const visual = URGENCY_VISUALS[priority]
@@ -50,13 +56,13 @@ function teardropIcon(priority: PrioritySlug): L.DivIcon {
       `<span style="position:relative;display:grid;place-items:center;width:${size}px;height:${size}px;` +
       `border-radius:50% 50% 50% 2px;background:${visual.pin};border:2.5px solid #fff;` +
       `box-shadow:0 4px 10px rgba(38,49,59,.32);transform:rotate(45deg)">` +
-      `<span style="transform:rotate(-45deg);color:#fff;font:800 11px 'Hanken Grotesk',sans-serif" aria-hidden="true">${glyph}</span>` +
+      `<span style="transform:rotate(-45deg);color:#fff;font:800 ${GLYPH_PX[variant]}px 'Hanken Grotesk',sans-serif" aria-hidden="true">${glyph}</span>` +
       `${ring}</span>`,
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size],
   })
-  iconCache.set(priority, icon)
+  iconCache.set(key, icon)
   return icon
 }
 
@@ -77,26 +83,31 @@ function FitOnce({ points }: { points: DensityPoint[] }) {
 
 /**
  * Real-coordinate complaint density map (Leaflet + OSM) with the
- * prototype's teardrop urgency pins and legend. Fills its positioned
- * parent; the overview card embeds it small, the M6 Harita tab reuses
- * it full-screen. Scroll zoom stays off so the dashboard page scrolls
- * freely over the card.
+ * prototype's teardrop urgency pins. Fills its positioned parent.
+ * The "mini" variant (overview card) keeps scroll zoom off with a
+ * compact legend pill; the "full" variant (Harita tab) adds the
+ * prototype's zoom controls and detailed ACİLİYET legend.
  */
 export function ComplaintDensityMap({
   points,
   onSelect,
+  variant = 'mini',
 }: {
   points: DensityPoint[]
   onSelect?: (complaintId: number) => void
+  variant?: Variant
 }) {
+  const mapRef = useRef<L.Map | null>(null)
+  const full = variant === 'full'
   return (
     <div className={styles.wrap}>
       <MapContainer
+        ref={mapRef}
         center={ISTANBUL}
         zoom={11}
         zoomControl={false}
         attributionControl={false}
-        scrollWheelZoom={false}
+        scrollWheelZoom={full}
         style={{ position: 'absolute', inset: 0 }}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -105,7 +116,7 @@ export function ComplaintDensityMap({
           <Marker
             key={point.id}
             position={[point.lat, point.lon]}
-            icon={teardropIcon(point.priority_slug)}
+            icon={teardropIcon(point.priority_slug, variant)}
             alt={point.label}
             title={point.label}
             zIndexOffset={PIN_Z[point.priority_slug] * 100}
@@ -116,17 +127,50 @@ export function ComplaintDensityMap({
       {points.length === 0 && (
         <div className={styles.empty}>Haritada gösterilecek konumlu şikayet yok</div>
       )}
-      <div className={styles.legend} aria-hidden="true">
-        {PRIORITY_SLUGS.map((slug) => (
-          <span key={slug} className={styles.legendItem}>
-            <span
-              className={styles.legendSwatch}
-              style={{ background: URGENCY_VISUALS[slug].pin }}
-            />
-            {priorityBySlug[slug].label}
-          </span>
-        ))}
-      </div>
+      {full && (
+        <div className={styles.zoom}>
+          <button
+            className={`${styles.zoomBtn} ${styles.zoomBtnFirst}`}
+            aria-label="Yakınlaştır"
+            onClick={() => mapRef.current?.zoomIn()}
+          >
+            +
+          </button>
+          <button
+            className={styles.zoomBtn}
+            aria-label="Uzaklaştır"
+            onClick={() => mapRef.current?.zoomOut()}
+          >
+            −
+          </button>
+        </div>
+      )}
+      {full ? (
+        <div className={styles.legendFull} aria-hidden="true">
+          <div className={styles.legendFullTitle}>ACİLİYET</div>
+          {PRIORITY_SLUGS.map((slug) => (
+            <div key={slug} className={styles.legendFullRow}>
+              <span
+                className={styles.legendFullSwatch}
+                style={{ background: URGENCY_VISUALS[slug].pin }}
+              />
+              {priorityBySlug[slug].label}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={styles.legend} aria-hidden="true">
+          {PRIORITY_SLUGS.map((slug) => (
+            <span key={slug} className={styles.legendItem}>
+              <span
+                className={styles.legendSwatch}
+                style={{ background: URGENCY_VISUALS[slug].pin }}
+              />
+              {priorityBySlug[slug].label}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

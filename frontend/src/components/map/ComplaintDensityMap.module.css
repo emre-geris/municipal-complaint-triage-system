@@ -48,3 +48,70 @@
   color: var(--ink-mid);
   text-shadow: 0 1px 4px rgba(255, 255, 255, 0.8);
 }
+
+/* ---- full variant (Harita tab) — prototype-exact zoom controls and
+   detailed ACİLİYET legend (decoded source ~1990–2002) ---- */
+
+.zoom {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e1e7e1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(38, 49, 59, 0.12);
+}
+
+.zoomBtn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: #fff;
+  color: #33475b;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.zoomBtnFirst {
+  border-bottom: 1px solid #eef2ef;
+}
+
+.legendFull {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e1e7e1;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 14px rgba(38, 49, 59, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.legendFullTitle {
+  font: 700 11px var(--font-body);
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+}
+
+.legendFullRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  font: 600 12.5px var(--font-body);
+  color: var(--ink-soft);
+}
+
+.legendFullSwatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50% 50% 50% 2px;
+  transform: rotate(45deg);
+  display: inline-block;
+}

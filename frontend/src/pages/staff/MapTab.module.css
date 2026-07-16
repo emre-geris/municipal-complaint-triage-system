@@ -1,0 +1,149 @@
+/* Harita — prototype-exact values from the staff map pane (decoded
+   source ~1927–2016). The SVG stage becomes a real Leaflet map (2026-07-15
+   decision: overview mini-map component reused full-screen). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 78px);
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .root {
+    height: calc(100vh - 64px);
+  }
+}
+
+/* ---- filter bar ---- */
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.chipRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: 600 12.5px var(--font-body);
+  cursor: pointer;
+}
+
+.chipActive {
+  border-color: var(--link);
+  background: var(--link);
+  color: #fff;
+}
+
+.countLabel {
+  margin-left: auto;
+  font: 500 12.5px var(--font-body);
+  color: var(--ink-muted);
+}
+
+/* ---- map stage ---- */
+
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-height: 520px;
+  overflow: hidden;
+  background: #cfe1e3;
+}
+
+/* ---- bottom-right complaint card ---- */
+
+.card {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1100;
+  width: 340px;
+  max-width: calc(100% - 40px);
+  background: var(--surface);
+  border: 1px solid #e1e7e1;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 30px rgba(38, 49, 59, 0.2);
+}
+
+.cardHead {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.cardBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font: 800 11px var(--font-body);
+  letter-spacing: 0.4px;
+}
+
+.cardClose {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid #e1e7e1;
+  background: var(--surface);
+  color: var(--ink-mid);
+  cursor: pointer;
+}
+
+.cardText {
+  margin-top: 10px;
+  font: 700 15px/1.35 var(--font-display);
+  letter-spacing: -0.2px;
+}
+
+.cardMeta {
+  margin-top: 5px;
+  font: 400 12.5px var(--font-body);
+  color: var(--ink-mid);
+}
+
+.cardRef {
+  margin-top: 4px;
+  font: 500 11.5px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.cardAction {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  text-align: center;
+  padding: 11px;
+  border-radius: 12px;
+  border: none;
+  background: var(--link);
+  color: #fff;
+  font: 700 13px var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cardAction:hover {
+  background: #3c5c7d;
+}

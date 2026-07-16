@@ -20,6 +20,7 @@ import {
   IconDashboard,
   IconFlag,
   IconLogout,
+  IconMapPin,
   IconMenu,
   IconSearch,
 } from '../../components/ui/icons'
@@ -27,10 +28,11 @@ import { SidebarSkyline } from '../../components/ui/SidebarSkyline'
 import shell from '../../components/layout/AppShell.module.css'
 import styles from './StaffShell.module.css'
 
-/* Harita and Raporlar ship in M6 — until then the nav lists only built tabs. */
+/* Raporlar ships with the M6 reports task — until then the nav lists only built tabs. */
 const NAV_ITEMS = [
   { key: 'ozet', to: '/personel', end: true, label: 'Genel Bakış', icon: IconDashboard },
   { key: 'triyaj', to: '/personel/triyaj', end: false, label: 'Triyaj', icon: IconFlag },
+  { key: 'harita', to: '/personel/harita', end: false, label: 'Harita', icon: IconMapPin },
 ] as const
 
 type TabKey = (typeof NAV_ITEMS)[number]['key']
@@ -38,6 +40,7 @@ type TabKey = (typeof NAV_ITEMS)[number]['key']
 const TITLES: Record<TabKey, [title: string, sub: string]> = {
   ozet: ['Genel Bakış', 'Bugün · tüm birimler'],
   triyaj: ['Triyaj', 'Şikayetleri değerlendirin ve yönlendirin'],
+  harita: ['Harita', 'İstanbul geneli şikayet dağılımı'],
 }
 
 /**
@@ -58,7 +61,9 @@ export function StaffShell() {
 
   const tab: TabKey = location.pathname.startsWith('/personel/triyaj')
     ? 'triyaj'
-    : 'ozet'
+    : location.pathname.startsWith('/personel/harita')
+      ? 'harita'
+      : 'ozet'
   const [pageTitle, pageSub] = TITLES[tab]
   const navIndex = NAV_ITEMS.findIndex((item) => item.key === tab)
   const openCount = stats?.open_count ?? 0

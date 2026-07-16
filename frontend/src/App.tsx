@@ -7,6 +7,7 @@ import { StaffLoginPage } from './pages/auth/StaffLoginPage'
 import { ComplaintFormPage } from './pages/complaint-form/ComplaintFormPage'
 import { LandingPage } from './pages/landing/LandingPage'
 import { MyComplaintsPage } from './pages/my-complaints/MyComplaintsPage'
+import { MapTab } from './pages/staff/MapTab'
 import { OverviewTab } from './pages/staff/OverviewTab'
 import { StaffShell } from './pages/staff/StaffShell'
 import { TriageTab } from './pages/staff/TriageTab'
@@ -30,6 +31,7 @@ function App() {
         >
           <Route index element={<OverviewTab />} />
           <Route path="triyaj" element={<TriageTab />} />
+          <Route path="harita" element={<MapTab />} />
         </Route>
         <Route path="/sorgula" element={<TrackingPage />} />
         <Route
