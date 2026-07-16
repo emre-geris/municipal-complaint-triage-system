@@ -17,6 +17,7 @@ import {
   WeatherChip,
 } from '../../components/layout/TopbarWidgets'
 import {
+  IconBarChart,
   IconDashboard,
   IconFlag,
   IconLogout,
@@ -28,19 +29,27 @@ import { SidebarSkyline } from '../../components/ui/SidebarSkyline'
 import shell from '../../components/layout/AppShell.module.css'
 import styles from './StaffShell.module.css'
 
-/* Raporlar ships with the M6 reports task — until then the nav lists only built tabs. */
 const NAV_ITEMS = [
   { key: 'ozet', to: '/personel', end: true, label: 'Genel Bakış', icon: IconDashboard },
   { key: 'triyaj', to: '/personel/triyaj', end: false, label: 'Triyaj', icon: IconFlag },
   { key: 'harita', to: '/personel/harita', end: false, label: 'Harita', icon: IconMapPin },
+  {
+    key: 'raporlar',
+    to: '/personel/raporlar',
+    end: false,
+    label: 'Raporlar',
+    icon: IconBarChart,
+  },
 ] as const
 
 type TabKey = (typeof NAV_ITEMS)[number]['key']
 
+/* The Raporlar sub is computed live: "<current month> · son 30 gün". */
 const TITLES: Record<TabKey, [title: string, sub: string]> = {
   ozet: ['Genel Bakış', 'Bugün · tüm birimler'],
   triyaj: ['Triyaj', 'Şikayetleri değerlendirin ve yönlendirin'],
   harita: ['Harita', 'İstanbul geneli şikayet dağılımı'],
+  raporlar: ['Raporlar', ''],
 }
 
 /**
@@ -63,8 +72,14 @@ export function StaffShell() {
     ? 'triyaj'
     : location.pathname.startsWith('/personel/harita')
       ? 'harita'
-      : 'ozet'
-  const [pageTitle, pageSub] = TITLES[tab]
+      : location.pathname.startsWith('/personel/raporlar')
+        ? 'raporlar'
+        : 'ozet'
+  const pageTitle = TITLES[tab][0]
+  const pageSub =
+    tab === 'raporlar'
+      ? `${new Date().toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })} · son 30 gün`
+      : TITLES[tab][1]
   const navIndex = NAV_ITEMS.findIndex((item) => item.key === tab)
   const openCount = stats?.open_count ?? 0
 

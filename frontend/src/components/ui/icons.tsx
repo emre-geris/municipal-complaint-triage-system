@@ -147,6 +147,17 @@ export function IconExpand({ size, ...props }: IconProps) {
   )
 }
 
+/** Bar chart — staff "Raporlar" nav (prototype path, verbatim) */
+export function IconBarChart({ size, ...props }: IconProps) {
+  return (
+    <svg {...base(size, props)}>
+      <line x1="6" y1="20" x2="6" y2="14" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="18" y1="20" x2="18" y2="10" />
+    </svg>
+  )
+}
+
 export function IconBell({ size, ...props }: IconProps) {
   return (
     <svg {...base(size, props)} strokeWidth={2}>

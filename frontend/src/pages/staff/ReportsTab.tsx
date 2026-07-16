@@ -1,0 +1,189 @@
+import type { ReactNode } from 'react'
+
+import { useStaffStats } from '../../api/staff'
+import { usePublicStats } from '../../api/stats'
+import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
+import { categoryBySlug, priorityBySlug } from '../../domain/taxonomy'
+import { URGENCY_VISUALS } from '../../domain/visuals'
+import {
+  durationDeltaCopy,
+  openDeltaCopy,
+  resolvedDeltaCopy,
+  type DeltaCopy,
+  type DeltaTone,
+} from './deltaCopy'
+import styles from './ReportsTab.module.css'
+
+const DELTA_CLASS: Record<DeltaTone, string> = {
+  good: styles.deltaGood,
+  bad: styles.deltaBad,
+  muted: styles.deltaMuted,
+}
+
+function KpiCard({
+  label,
+  value,
+  unit,
+  delta,
+}: {
+  label: string
+  value: ReactNode
+  unit?: string
+  delta: DeltaCopy
+}) {
+  return (
+    <div className={styles.kpiCard}>
+      <div className={styles.kpiLabel}>{label}</div>
+      <div className={styles.kpiValue}>
+        {value}
+        {unit && <span className={styles.kpiUnit}> {unit}</span>}
+      </div>
+      <div className={`${styles.kpiDelta} ${DELTA_CLASS[delta.tone]}`}>{delta.text}</div>
+    </div>
+  )
+}
+
+/**
+ * Raporlar: 30-day KPI cards, open-complaint category bars, the urgency
+ * split stacked bar and the citizen satisfaction card — all from the
+ * staff/public stats endpoints (real ratings per the 2026-07-13 decision).
+ */
+export function ReportsTab() {
+  const { data: stats } = useStaffStats('30d')
+  const { data: pub } = usePublicStats('30d')
+
+  const categories = stats?.category_counts ?? []
+  const maxCount = Math.max(1, ...categories.map((row) => row.count))
+
+  const split = stats?.priority_split ?? []
+  const splitTotal = split.reduce((sum, row) => sum + row.count, 0)
+  const splitAria = `Aciliyet dağılımı: ${split
+    .map((row) => `${priorityBySlug[row.priority_slug].label} %${row.pct}`)
+    .join(', ')}`
+
+  const rating = pub?.satisfaction_avg ?? null
+  const starCount = rating !== null ? Math.round(rating) : 0
+
+  return (
+    <main className={`tabpane ${styles.root}`}>
+      <div className={`rg4 ${styles.kpiGrid}`}>
+        <KpiCard
+          label="Açık şikayet"
+          value={stats ? formatInt(stats.open_count) : '—'}
+          delta={openDeltaCopy(stats?.open_delta_pct ?? null)}
+        />
+        <KpiCard
+          label="Ort. çözüm süresi"
+          value={
+            stats?.avg_resolution_days != null
+              ? formatOneDecimal(stats.avg_resolution_days)
+              : '—'
+          }
+          unit="gün"
+          delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null)}
+        />
+        <KpiCard
+          label="Bu ay çözülen"
+          value={stats ? formatInt(stats.resolved_count) : '—'}
+          delta={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null)}
+        />
+        <KpiCard
+          label="Kritik bekleyen"
+          value={stats ? formatInt(stats.critical_pending) : '—'}
+          delta={{ tone: 'bad', text: 'Hedef: 0 — anlık takip' }}
+        />
+      </div>
+
+      <div className={`rg2 ${styles.grid}`}>
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>
+            Kategori dağılımı <span className={styles.cardTitleNote}>— açık şikayetler</span>
+          </div>
+          <div className={styles.catRows}>
+            {categories.map((row) => (
+              <div key={row.category_slug} className={styles.catRow}>
+                <span className={styles.catLabel}>
+                  {categoryBySlug[row.category_slug].label}
+                </span>
+                <div className={styles.catTrack}>
+                  <div
+                    className={styles.catFill}
+                    style={{ width: `${Math.round((row.count / maxCount) * 100)}%` }}
+                  />
+                </div>
+                <span className={styles.catCount}>{row.count}</span>
+              </div>
+            ))}
+            {categories.length === 0 && (
+              <div className={styles.emptyNote}>
+                Sınıflandırılmış açık şikayet bulunmuyor.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className={styles.sideColumn}>
+          <div className={styles.card}>
+            <div className={styles.cardTitle}>Aciliyet dağılımı</div>
+            {splitTotal > 0 ? (
+              <>
+                <div className={styles.splitBar} role="img" aria-label={splitAria}>
+                  {split.map((row) => (
+                    <div
+                      key={row.priority_slug}
+                      style={{
+                        width: `${row.pct}%`,
+                        background: URGENCY_VISUALS[row.priority_slug].pin,
+                      }}
+                      title={priorityBySlug[row.priority_slug].label}
+                    />
+                  ))}
+                </div>
+                <div className={styles.splitLegend}>
+                  {split.map((row) => (
+                    <span key={row.priority_slug} className={styles.splitLegendItem}>
+                      <span
+                        className={styles.splitSwatch}
+                        style={{ background: URGENCY_VISUALS[row.priority_slug].pin }}
+                        aria-hidden="true"
+                      />
+                      {priorityBySlug[row.priority_slug].label} %{row.pct}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className={styles.emptyNote}>
+                Sınıflandırılmış açık şikayet bulunmuyor.
+              </div>
+            )}
+          </div>
+
+          <div className={styles.card}>
+            <div className={styles.cardTitle}>Vatandaş memnuniyeti</div>
+            {rating !== null ? (
+              <>
+                <div className={styles.satRow}>
+                  <span className={styles.satValue}>
+                    {formatOneDecimal(rating)}
+                    <span className={styles.satOutOf}>/5</span>
+                  </span>
+                  <span className={styles.satStars} aria-hidden="true">
+                    {'★'.repeat(starCount)}
+                    {'☆'.repeat(5 - starCount)}
+                  </span>
+                </div>
+                <div className={styles.satCaption}>
+                  {pub!.satisfaction_count} geri bildirim · çözülenlerin %
+                  {pub!.rated_share_pct ?? 0}'i puanlandı
+                </div>
+              </>
+            ) : (
+              <div className={styles.emptyNote}>Son 30 günde puanlanan çözüm yok.</div>
+            )}
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}

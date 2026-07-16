@@ -9,6 +9,7 @@ import { LandingPage } from './pages/landing/LandingPage'
 import { MyComplaintsPage } from './pages/my-complaints/MyComplaintsPage'
 import { MapTab } from './pages/staff/MapTab'
 import { OverviewTab } from './pages/staff/OverviewTab'
+import { ReportsTab } from './pages/staff/ReportsTab'
 import { StaffShell } from './pages/staff/StaffShell'
 import { TriageTab } from './pages/staff/TriageTab'
 import { TrackingPage } from './pages/tracking/TrackingPage'
@@ -32,6 +33,7 @@ function App() {
           <Route index element={<OverviewTab />} />
           <Route path="triyaj" element={<TriageTab />} />
           <Route path="harita" element={<MapTab />} />
+          <Route path="raporlar" element={<ReportsTab />} />
         </Route>
         <Route path="/sorgula" element={<TrackingPage />} />
         <Route
