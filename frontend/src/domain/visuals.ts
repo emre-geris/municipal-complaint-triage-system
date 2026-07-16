@@ -74,6 +74,29 @@ export const STATUS_VISUALS: Record<StatusSlug, StatusVisual> = {
 /** Rating stars — the prototype's `stars` table (filled/empty). */
 export const STAR_VISUALS = { on: '#C58A2A', off: '#CBD5CF' } as const
 
+/** Triage row selection (prototype `enrich()` selected branch). */
+export const ROW_SELECTED = {
+  bg: '#EEF4F0',
+  border: '#9DC3C2',
+  shadow: '0 4px 14px rgba(77,114,152,.14)',
+} as const
+
+export const ROW_SHADOW = '0 1px 2px rgba(38,49,59,.03)'
+
+/** Derived: rows whose AI analysis hasn't produced a priority yet.
+ * Neutral (dusuk) palette for pending, KPI-red tile palette for failed —
+ * pending user approval per CLAUDE.md. */
+export const ANALYSIS_BADGES = {
+  pending: { bg: '#E7ECEA', fg: '#566169', label: 'ANALİZ' },
+  failed: { bg: '#FBE3DF', fg: '#C0483B', label: 'HATA' },
+} as const
+
+export const UNCLASSIFIED_ROW = {
+  rowBg: '#fff',
+  rowBorder: '#EAEFEA',
+  edge: '#EAEFEA',
+} as const
+
 /** Kritik map pin halo (prototype `pins` table). */
 export const PIN_RING_COLOR = 'rgba(178,58,46,.28)'
 

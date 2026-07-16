@@ -1,18 +1,253 @@
-/**
- * Triyaj — filter chips, queue rows and the detail aside land in the
- * corresponding M5 task; this stub only keeps the route renderable.
- */
-export function TriageTab() {
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+
+import { useStaffQueue } from '../../api/staff'
+import type { StaffQueueItem } from '../../api/types'
+import { IconList } from '../../components/ui/icons'
+import {
+  CATEGORY_SLUGS,
+  PRIORITY_SLUGS,
+  STATUS_SLUGS,
+  categoryBySlug,
+  priorityBySlug,
+  statusBySlug,
+  type CategorySlug,
+  type PrioritySlug,
+  type StatusSlug,
+} from '../../domain/taxonomy'
+import {
+  ANALYSIS_BADGES,
+  ROW_SELECTED,
+  ROW_SHADOW,
+  STATUS_VISUALS,
+  UNCLASSIFIED_ROW,
+  URGENCY_VISUALS,
+} from '../../domain/visuals'
+import { fmtAgo } from '../../utils/dates'
+import { TriageDetail } from './TriageDetail'
+import styles from './TriageTab.module.css'
+
+function UrgencyBadge({ item }: { item: StaffQueueItem }) {
+  if (item.priority_slug) {
+    const visual = URGENCY_VISUALS[item.priority_slug]
+    const priority = priorityBySlug[item.priority_slug]
+    return (
+      <span
+        className={styles.urgBadge}
+        style={{ background: visual.badgeBg, color: visual.badgeFg }}
+      >
+        <span aria-hidden="true">{priority.icon}</span>
+        {priority.labelUpper}
+      </span>
+    )
+  }
+  const badge =
+    item.analysis_status === 'failed' ? ANALYSIS_BADGES.failed : ANALYSIS_BADGES.pending
+  return (
+    <span className={styles.urgBadge} style={{ background: badge.bg, color: badge.fg }}>
+      {badge.label}
+    </span>
+  )
+}
+
+function QueueRow({
+  item,
+  selected,
+  onSelect,
+}: {
+  item: StaffQueueItem
+  selected: boolean
+  onSelect: () => void
+}) {
+  const visual = item.priority_slug
+    ? URGENCY_VISUALS[item.priority_slug]
+    : UNCLASSIFIED_ROW
+  const status = STATUS_VISUALS[item.status]
   return (
     <div
+      role="button"
+      tabIndex={0}
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onSelect()
+        }
+      }}
+      className={styles.row}
       style={{
-        padding: '48px 32px',
-        textAlign: 'center',
-        color: 'var(--ink-muted)',
-        font: "500 14px 'Hanken Grotesk', sans-serif",
+        background: selected ? ROW_SELECTED.bg : visual.rowBg,
+        borderColor: selected ? ROW_SELECTED.border : visual.rowBorder,
+        borderLeftColor: visual.edge,
+        boxShadow: selected ? ROW_SELECTED.shadow : ROW_SHADOW,
       }}
     >
-      Triyaj hazırlanıyor…
+      <UrgencyBadge item={item} />
+      <span className={styles.rowText}>
+        <span className={styles.rowTitle}>{item.text}</span>
+        <span className={styles.rowMeta}>
+          <span className={styles.rowRef}>{item.reference}</span>
+          <span aria-hidden="true">·</span>
+          <span className={styles.rowLoc}>{item.address ?? 'Konum belirtilmedi'}</span>
+          {item.report_count > 1 && (
+            <span className={styles.tagReports}>+{item.report_count} bildirim</span>
+          )}
+          {item.duplicate_suggested && (
+            <span className={styles.tagSuggested}>mükerrer önerisi</span>
+          )}
+          {item.moderation_flagged && (
+            <span className={styles.tagModeration}>moderasyon</span>
+          )}
+        </span>
+      </span>
+      {item.category_slug ? (
+        <span className={styles.rowCat}>{categoryBySlug[item.category_slug].label}</span>
+      ) : (
+        <span className={styles.rowCatPending}>
+          {item.analysis_status === 'failed' ? 'Analiz başarısız' : 'AI analizi bekliyor'}
+        </span>
+      )}
+      <span
+        className={styles.statusPill}
+        style={{ background: status.bg, color: status.fg }}
+      >
+        <span
+          className={styles.statusDot}
+          style={{ background: status.dot }}
+          aria-hidden="true"
+        />
+        {statusBySlug[item.status].label}
+      </span>
+      <span className={styles.rowTime}>{fmtAgo(item.created_at)}</span>
+    </div>
+  )
+}
+
+/**
+ * Triyaj: server-filtered queue (urgency / status / category chips and
+ * the topbar ?q= search), urgency-edged rows with duplicate/moderation
+ * tags, and the 452px detail aside with staff actions. ?ac= deep-links
+ * a complaint (notifications bell, overview queue, density map).
+ */
+export function TriageTab() {
+  const [searchParams] = useSearchParams()
+  const q = searchParams.get('q') ?? ''
+  const ac = searchParams.get('ac')
+
+  const [fUrg, setFUrg] = useState<PrioritySlug | null>(null)
+  const [fStatus, setFStatus] = useState<StatusSlug | null>(null)
+  const [fCat, setFCat] = useState<CategorySlug | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(
+    ac ? Number(ac) : null,
+  )
+
+  useEffect(() => {
+    if (ac) setSelectedId(Number(ac))
+  }, [ac])
+
+  const { data: queue } = useStaffQueue({
+    priority: fUrg ?? undefined,
+    status: fStatus ?? undefined,
+    category: fCat ?? undefined,
+    q: q || undefined,
+  })
+  const items = queue?.items ?? []
+
+  const chipClass = (active: boolean) =>
+    active ? `${styles.chip} ${styles.chipActive}` : styles.chip
+
+  return (
+    <div className={`tabpane ${styles.root}`}>
+      <div className={styles.filters}>
+        <div className={styles.filterGroup}>
+          <span className={styles.filterLabel}>Aciliyet</span>
+          <div className={styles.chipRow}>
+            {PRIORITY_SLUGS.map((slug) => (
+              <button
+                key={slug}
+                className={chipClass(fUrg === slug)}
+                onClick={() => setFUrg(fUrg === slug ? null : slug)}
+              >
+                <span aria-hidden="true">{priorityBySlug[slug].icon}</span>
+                {priorityBySlug[slug].label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={styles.filterGroup}>
+          <span className={styles.filterLabel}>Durum</span>
+          <div className={styles.chipRow}>
+            {STATUS_SLUGS.map((slug) => (
+              <button
+                key={slug}
+                className={chipClass(fStatus === slug)}
+                onClick={() => setFStatus(fStatus === slug ? null : slug)}
+              >
+                {statusBySlug[slug].label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={styles.filterGroup}>
+          <span className={styles.filterLabel}>Kategori</span>
+          <div className={styles.chipRow}>
+            {CATEGORY_SLUGS.map((slug) => (
+              <button
+                key={slug}
+                className={chipClass(fCat === slug)}
+                onClick={() => setFCat(fCat === slug ? null : slug)}
+              >
+                {categoryBySlug[slug].label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <span className={styles.countLabel}>
+          {queue?.total ?? 0} şikayet · aciliyete göre
+        </span>
+      </div>
+
+      <div className={`triage-body ${styles.body}`}>
+        <div className={styles.list}>
+          <div className={styles.listInner}>
+            {items.map((item) => (
+              <QueueRow
+                key={item.id}
+                item={item}
+                selected={item.id === selectedId}
+                onSelect={() => setSelectedId(item.id)}
+              />
+            ))}
+            {items.length === 0 && (
+              <div className={styles.listEmpty}>
+                Filtrelere uyan şikayet bulunamadı.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside className={`triage-aside ${styles.aside}`}>
+          {selectedId !== null ? (
+            <TriageDetail
+              complaintId={selectedId}
+              onClose={() => setSelectedId(null)}
+            />
+          ) : (
+            <div className={styles.emptyWrap}>
+              <div className={styles.emptyInner}>
+                <div className={styles.emptyIcon}>
+                  <IconList size={24} strokeWidth={2} />
+                </div>
+                <div className={styles.emptyTitle}>Detay için bir şikayet seçin</div>
+                <div className={styles.emptySub}>
+                  LLM muhakemesi, iletişim bilgileri ve işlem aksiyonları burada
+                  görünür
+                </div>
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   )
 }

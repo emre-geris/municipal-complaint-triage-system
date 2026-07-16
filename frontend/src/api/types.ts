@@ -146,6 +146,59 @@ export interface StaffQueue {
   total: number
 }
 
+/** Masked by default; the audited reveal endpoint returns real values. */
+export interface StaffContact {
+  name: string
+  phone: string | null
+  email: string
+}
+
+export interface PhotoFinding {
+  description?: string
+  observations?: string[]
+  matches_text?: boolean
+}
+
+export interface StaffAI {
+  category_slug: CategorySlug | null
+  priority_slug: PrioritySlug | null
+  confidence: number | null
+  reasoning: string | null
+  signals: string[]
+  moderation_flagged: boolean
+  moderation_reason: string | null
+  photo_findings: PhotoFinding[]
+  model_name: string
+  analyzed_at: string
+}
+
+export interface StaffDuplicateMember {
+  id: number
+  reference: string
+  status: StatusSlug
+  created_at: string
+}
+
+export interface StaffDuplicate {
+  group_id: number
+  is_confirmed: boolean
+  members: StaffDuplicateMember[]
+}
+
+export interface StaffComplaintDetail extends StaffQueueItem {
+  masked_text: string | null
+  resolved_at: string | null
+  closed_at: string | null
+  rejection_reason: string | null
+  objection_used: boolean
+  objection_note: string | null
+  objection_at: string | null
+  rating: number | null
+  contact: StaffContact
+  ai: StaffAI | null
+  duplicate: StaffDuplicate | null
+}
+
 export interface DurationBucket {
   label: string
   count: number
