@@ -149,6 +149,9 @@ COMPLAINTS = [
     ),
 ]
 
+# Citizen ratings on the resolved demo complaints (Raporlar satisfaction card)
+SEED_RATINGS = {"ŞKT-2026-0173": 4, "ŞKT-2026-0165": 5}
+
 CATEGORY_DEPARTMENTS = {
     "guvenlik_ve_istismar": "sosyal_hizmetler",
     "yapi_ve_altyapi": "fen_isleri",
@@ -216,6 +219,8 @@ async def seed() -> None:
                 select(Complaint).where(Complaint.reference == reference)
             )
             if exists is not None:
+                if exists.rating is None and reference in SEED_RATINGS:
+                    exists.rating = SEED_RATINGS[reference]  # backfill older seeds
                 continue
             owner = await _ensure_user(
                 session, _slugify_email(reporter), reporter, UserRole.CITIZEN, phone
@@ -240,6 +245,7 @@ async def seed() -> None:
                 resolved_at=(now - timedelta(minutes=minutes_ago // 3))
                 if status == "cozuldu"
                 else None,
+                rating=SEED_RATINGS.get(reference),
             )
             session.add(complaint)
             await session.flush()
