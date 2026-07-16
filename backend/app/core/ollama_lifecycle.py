@@ -103,7 +103,7 @@ async def ensure_ollama_ready() -> OllamaStatus:
         unset = [env for env, value in configured.items() if not value.strip()]
         if unset:
             status.message = (
-                "Yapay zeka modelleri seçilmemiş: "
+                "Yapay zekâ modelleri seçilmemiş: "
                 + ", ".join(unset)
                 + " ortam değişkenlerini backend/.env dosyasında tanımlayın "
                 "(model karşılaştırması için scripts/model_bench.py)."
@@ -140,7 +140,7 @@ async def ensure_ollama_ready() -> OllamaStatus:
             return status
 
     status.ok = True
-    status.message = "Yapay zeka servisi hazır."
+    status.message = "Yapay zekâ servisi hazır."
     _publish(status)
     return status
 

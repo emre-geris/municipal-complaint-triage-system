@@ -39,14 +39,14 @@ async def preview(body: PreviewRequest, user: CurrentUser) -> PreviewOut:
     if not ollama_lifecycle.current_status.ok:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Yapay zeka servisi şu anda hazır değil.",
+            detail="Yapay zekâ servisi şu anda hazır değil.",
         )
     try:
         analysis = await get_provider().analyze_complaint(body.text)
     except AIProviderError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Yapay zeka analizi şu anda yanıt veremiyor.",
+            detail="Yapay zekâ analizi şu anda yanıt veremiyor.",
         )
     department = next(
         (
