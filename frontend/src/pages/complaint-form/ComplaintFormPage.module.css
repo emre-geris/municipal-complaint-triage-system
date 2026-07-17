@@ -635,6 +635,11 @@
   box-shadow: 0 8px 20px rgba(38, 49, 59, 0.08);
 }
 
+.quickConfirm {
+  composes: dupBox;
+  margin-top: 14px;
+}
+
 .quickDot {
   flex: none;
   width: 10px;

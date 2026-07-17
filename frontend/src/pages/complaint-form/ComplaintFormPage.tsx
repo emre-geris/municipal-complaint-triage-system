@@ -127,7 +127,9 @@ export function ComplaintFormPage() {
   const [error, setError] = useState<string | null>(null)
   const [dupWarning, setDupWarning] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [pendingPick, setPendingPick] = useState<(typeof QUICK_PICKS)[number] | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
   const previewUrlsRef = useRef<Map<File, string>>(new Map())
 
   useEffect(() => {
@@ -177,6 +179,24 @@ export function ComplaintFormPage() {
       previewUrlsRef.current.delete(file)
     }
     setPhotos((current) => current.filter((f) => f !== file))
+  }
+
+  const applyPick = (pick: (typeof QUICK_PICKS)[number]) => {
+    setText(pick.text)
+    setPendingPick(null)
+    const el = textareaRef.current
+    if (el) {
+      el.focus()
+      // Caret to the end once React has applied the new value
+      requestAnimationFrame(() => el.setSelectionRange(pick.text.length, pick.text.length))
+    }
+  }
+
+  const handlePick = (pick: (typeof QUICK_PICKS)[number]) => {
+    // Hand-typed text is never overwritten silently; templates are fair game
+    const handTyped = text.trim() !== '' && !QUICK_PICKS.some((p) => p.text === text)
+    if (handTyped) setPendingPick(pick)
+    else applyPick(pick)
   }
 
   const useMyLocation = () => {
@@ -262,9 +282,13 @@ export function ComplaintFormPage() {
               01 · Sorununuz <span className={styles.required}>*</span>
             </span>
             <textarea
+              ref={textareaRef}
               rows={4}
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => {
+                setText(event.target.value)
+                setPendingPick(null)
+              }}
               placeholder="Örn. Sokağımızdaki rögar kapağı açık, tehlike yaratıyor…"
               className={styles.textarea}
             />
@@ -504,12 +528,33 @@ export function ComplaintFormPage() {
             <div className={styles.sideEyebrow}>Hızlı başla</div>
             <div className={styles.sideTitle}>Sık bildirilen sorunlar</div>
             <p className={styles.sideSub}>Bir konu seçin, açıklama sizin için hazırlansın.</p>
+            {pendingPick && (
+              <div className={styles.quickConfirm} role="status">
+                Yazdığınız açıklama "{pendingPick.label}" şablonuyla değiştirilsin mi?
+                <div className={styles.dupActions}>
+                  <button
+                    type="button"
+                    className={styles.dupForce}
+                    onClick={() => applyPick(pendingPick)}
+                  >
+                    Değiştir
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.dupCancel}
+                    onClick={() => setPendingPick(null)}
+                  >
+                    Vazgeç
+                  </button>
+                </div>
+              </div>
+            )}
             <div className={styles.quickList}>
               {QUICK_PICKS.map((pick) => (
                 <button
                   key={pick.label}
                   type="button"
-                  onClick={() => setText(pick.text)}
+                  onClick={() => handlePick(pick)}
                   className={styles.quickBtn}
                 >
                   <span
