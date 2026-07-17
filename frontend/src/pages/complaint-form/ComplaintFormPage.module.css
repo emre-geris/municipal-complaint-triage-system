@@ -228,7 +228,9 @@
 }
 
 .mapCanvas {
-  height: 168px;
+  /* Deliberately taller than the prototype's 168px mock: the map is a real
+     picker here and needs room to navigate (user decision 2026-07-17) */
+  height: 320px;
   position: relative;
   background: #dceaea;
 }

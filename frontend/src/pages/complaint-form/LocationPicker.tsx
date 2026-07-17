@@ -1,7 +1,9 @@
 import L from 'leaflet'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+
+import styles from './LocationPicker.module.css'
 
 export interface LatLon {
   lat: number
@@ -30,27 +32,12 @@ function MapController({
 }) {
   const map = useMap()
 
+  // Pan/zoom are always live; pickMode only gates click-to-place
   useMapEvents({
     click: (event) => {
       if (pickMode) onPick({ lat: event.latlng.lat, lon: event.latlng.lng })
     },
   })
-
-  // The map is inert until "Haritadan seç" is toggled on (no scroll traps)
-  useEffect(() => {
-    const handlers = [
-      map.dragging,
-      map.scrollWheelZoom,
-      map.doubleClickZoom,
-      map.touchZoom,
-      map.boxZoom,
-      map.keyboard,
-    ]
-    for (const handler of handlers) {
-      if (pickMode) handler.enable()
-      else handler.disable()
-    }
-  }, [map, pickMode])
 
   useEffect(() => {
     if (value) map.panTo([value.lat, value.lon])
@@ -68,17 +55,43 @@ export function LocationPicker({
   pickMode: boolean
   onPick: (position: LatLon) => void
 }) {
+  const mapRef = useRef<L.Map | null>(null)
   return (
-    <MapContainer
-      center={value ? [value.lat, value.lon] : ISTANBUL}
-      zoom={12}
-      zoomControl={false}
-      attributionControl={false}
-      style={{ position: 'absolute', inset: 0, cursor: pickMode ? 'crosshair' : 'default' }}
-    >
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <MapController value={value} pickMode={pickMode} onPick={onPick} />
-      {value && <Marker position={[value.lat, value.lon]} icon={pinIcon} />}
-    </MapContainer>
+    <>
+      <MapContainer
+        ref={mapRef}
+        center={value ? [value.lat, value.lon] : ISTANBUL}
+        zoom={12}
+        zoomControl={false}
+        attributionControl={false}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          cursor: pickMode ? 'crosshair' : undefined,
+        }}
+      >
+        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <MapController value={value} pickMode={pickMode} onPick={onPick} />
+        {value && <Marker position={[value.lat, value.lon]} icon={pinIcon} />}
+      </MapContainer>
+      <div className={styles.zoom}>
+        <button
+          type="button"
+          className={`${styles.zoomBtn} ${styles.zoomBtnFirst}`}
+          aria-label="Yakınlaştır"
+          onClick={() => mapRef.current?.zoomIn()}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className={styles.zoomBtn}
+          aria-label="Uzaklaştır"
+          onClick={() => mapRef.current?.zoomOut()}
+        >
+          −
+        </button>
+      </div>
+    </>
   )
 }

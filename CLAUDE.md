@@ -173,6 +173,7 @@ npm run typecheck
 - 2026-07-15 — Triage "Birime Yönlendir → <birim>" becomes real: routes the complaint to its department — status Alındı→İşlemde, timeline event, citizen notification (user).
 - 2026-07-15 — Staff status box offers all 5 statuses (derived from the prototype's 3): Reddedildi requires a rejection reason (moderation flow), Kapatıldı is administrative closing (user).
 - 2026-07-15 — Overview "Şikayet Yoğunluğu" card ships in M5 as a real Leaflet mini-map (teardrop pins + legend, real complaint coordinates); the M6 Harita tab reuses the same component full-screen (user).
+- 2026-07-17 — Complaint-form location map deliberately deviates from the prototype's 168px static mock: 320px tall, always pannable and wheel-zoomable, +/− zoom buttons; "Haritadan seç" still gates click-to-pin so browsing never sets a location by accident (user).
 
 ## Known issues
 
