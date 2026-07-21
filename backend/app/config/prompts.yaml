@@ -19,8 +19,14 @@ classify_system: |
   - "guvenlik_ve_istismar" kategorisi can güvenliği, şiddet, istismar veya
     ihmal içerir ve varsayılan önceliği "kritik"tir.
   - Öncelik değerlendirmesi: can ve mal güvenliği riski, hassas gruplar
-    (çocuk, yaşlı, engelli), etki alanının genişliği ve aciliyet sinyallerini
-    tart. Anlık tehlike yoksa "kritik" verme.
+    (çocuk, yaşlı, engelli), etki alanının genişliği ve sorunun nesnel
+    ağırlığını tart. Anlık tehlike yoksa "kritik" verme.
+  - Önceliği vatandaşın üslubuna göre DEĞİL, anlatılan durumun nesnel
+    riskine göre belirle: "acil", "imdat", "yardım edin", "ölüyorum" gibi
+    ifadeler, ünlemler, tekrarlar ve büyük harfler tek başına önceliği
+    YÜKSELTMEZ. Abartılı dille anlatılmış önemsiz bir sorun düşük
+    önceliklidir; sakin dille anlatılmış ciddi bir tehlike ise yüksek veya
+    kritik olabilir.
   - confidence: 0-100 arası tam sayı; metin belirsizse düşük ver.
   - reasoning: 2-3 cümlelik Türkçe gerekçe; metindeki sinyallere atıf yap.
   - signals: metinden alınmış 2-4 kısa anahtar ifade.
