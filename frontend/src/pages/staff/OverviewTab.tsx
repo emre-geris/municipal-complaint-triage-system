@@ -233,7 +233,7 @@ export function OverviewTab() {
           <div className={`${styles.card} ${styles.chartCard}`}>
             <div className={styles.chartHead}>
               <div>
-                <div className={styles.eyebrow}>04 — ÇÖZÜM PERFORMANSI</div>
+                <div className={styles.eyebrow}>ÇÖZÜM PERFORMANSI</div>
                 <div className={styles.eyebrowTitle}>Çözüm Süresi Dağılımı</div>
               </div>
               <div className={styles.periodWrap} ref={periodRef}>
@@ -375,7 +375,7 @@ export function OverviewTab() {
           <div className={`anim in ${styles.card} ${styles.unitCard}`}>
             <div className={styles.chartHead}>
               <div>
-                <div className={styles.eyebrow}>05 — BİRİM PERFORMANSI</div>
+                <div className={styles.eyebrow}>BİRİM PERFORMANSI</div>
                 <div className={styles.eyebrowTitle}>Birimlere Göre Çözüm Oranı</div>
               </div>
               {departmentRates.length > TOP_DEPARTMENTS && (
