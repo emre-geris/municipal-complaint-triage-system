@@ -79,6 +79,53 @@ def test_staff_override_survives_reanalysis(client):
     assert fetched["ai_confidence"] == 90  # AI-only fields still refresh
 
 
+def test_judge_runs_on_critical_and_confirms(client, fake_provider):
+    register_citizen(client)
+    created = create_complaint(client)  # fake analysis returns kritik → judge runs
+    assert fake_provider.verify_calls == 1
+
+    make_staff(client)
+    detail = client.get(f"/api/v1/staff/complaints/{created['id']}").json()
+    assert detail["ai_needs_review"] is False
+    assert detail["ai"]["verification_verdict"] == "onaylandi"
+    assert detail["ai"]["verification_reason"]
+
+
+def test_judge_suspect_tags_for_review_until_staff_acts(client, fake_provider):
+    register_citizen(client)
+    fake_provider.verify_verdict = "supheli"
+    created = create_complaint(client)
+    cid = created["id"]
+
+    make_staff(client)
+    queue = client.get("/api/v1/staff/complaints").json()
+    row = next(item for item in queue["items"] if item["id"] == cid)
+    assert row["ai_needs_review"] is True
+
+    detail = client.get(f"/api/v1/staff/complaints/{cid}").json()
+    assert detail["ai"]["verification_verdict"] == "supheli"
+
+    # A staff category decision counts as the human review and clears the tag
+    response = client.patch(
+        f"/api/v1/staff/complaints/{cid}/category",
+        json={"category_slug": "genel_diger"},
+    )
+    assert response.status_code == 200
+    assert response.json()["ai_needs_review"] is False
+
+
+def test_judge_skipped_for_routine_results(client, fake_provider):
+    register_citizen(client)
+    fake_provider.priority = "orta"  # clean, confident, mid priority → no judge
+    created = create_complaint(client)
+    assert fake_provider.verify_calls == 0
+
+    make_staff(client)
+    detail = client.get(f"/api/v1/staff/complaints/{created['id']}").json()
+    assert detail["ai_needs_review"] is False
+    assert detail["ai"]["verification_verdict"] is None
+
+
 def test_preview_requires_ready_ai(client):
     register_citizen(client)
     response = client.post(

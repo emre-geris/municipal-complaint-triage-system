@@ -22,6 +22,8 @@ from sqlalchemy import select  # noqa: E402
 
 import app.models  # noqa: F401, E402
 from app.ai.provider import (  # noqa: E402
+    VERDICT_CONFIRMED,
+    AnalysisVerification,
     ComplaintAnalysis,
     ComplaintPreview,
     PhotoFinding,
@@ -47,6 +49,9 @@ class FakeProvider:
 
     def __init__(self) -> None:
         self.fail = False
+        self.priority = "kritik"
+        self.verify_verdict = VERDICT_CONFIRMED
+        self.verify_calls = 0
 
     async def analyze_complaint(self, text, photo_notes=None):
         if self.fail:
@@ -55,7 +60,7 @@ class FakeProvider:
             raise AIProviderError("fake failure")
         return ComplaintAnalysis(
             category_slug="su_ve_kanalizasyon",
-            priority_slug="kritik",
+            priority_slug=self.priority,
             confidence=90,
             reasoning="Test gerekçesi: boru patlağı sinyali.",
             signals=["boru patladı"],
@@ -73,6 +78,13 @@ class FakeProvider:
             confidence=analysis.confidence,
             reasoning=analysis.reasoning,
             signals=analysis.signals,
+        )
+
+    async def verify_analysis(self, text, analysis):
+        self.verify_calls += 1
+        return AnalysisVerification(
+            verdict=self.verify_verdict,
+            reason="Test hakem gerekçesi.",
         )
 
     async def analyze_photo(self, image_bytes, complaint_text):
