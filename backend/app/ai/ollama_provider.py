@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from app.ai import prompts
-from app.ai.provider import ComplaintAnalysis, PhotoFinding
+from app.ai.provider import ComplaintAnalysis, ComplaintPreview, PhotoFinding
 from app.core.settings import settings
 from app.core.taxonomy import load_taxonomy
 
@@ -107,6 +107,14 @@ class OllamaProvider:
                 f"Ollama returned non-JSON content from {model}: {content[:200]!r}"
             ) from exc
 
+    @staticmethod
+    def _validate_slugs(category_slug: str, priority_slug: str) -> None:
+        taxonomy = load_taxonomy()
+        if category_slug not in {c.slug for c in taxonomy.categories}:
+            raise AIProviderError(f"Unknown category: {category_slug!r}")
+        if priority_slug not in {p.slug for p in taxonomy.priorities}:
+            raise AIProviderError(f"Unknown priority: {priority_slug!r}")
+
     async def analyze_complaint(
         self, text: str, photo_notes: list[str] | None = None
     ) -> ComplaintAnalysis:
@@ -120,12 +128,24 @@ class OllamaProvider:
             analysis = ComplaintAnalysis.model_validate(data)
         except ValueError as exc:
             raise AIProviderError(f"Invalid analysis payload: {exc}") from exc
-        taxonomy = load_taxonomy()
-        if analysis.category_slug not in {c.slug for c in taxonomy.categories}:
-            raise AIProviderError(f"Unknown category: {analysis.category_slug!r}")
-        if analysis.priority_slug not in {p.slug for p in taxonomy.priorities}:
-            raise AIProviderError(f"Unknown priority: {analysis.priority_slug!r}")
+        self._validate_slugs(analysis.category_slug, analysis.priority_slug)
         return analysis
+
+    async def preview_complaint(self, text: str) -> ComplaintPreview:
+        """Classification-only call for the live form preview: same model and
+        shared prompt rules, but no masking/moderation fields to generate."""
+        data = await self._chat(
+            model=self.text_model,
+            system=prompts.preview_system_prompt(),
+            user=prompts.classify_user_prompt(text),
+            schema=_schema_with_enums(ComplaintPreview),
+        )
+        try:
+            preview = ComplaintPreview.model_validate(data)
+        except ValueError as exc:
+            raise AIProviderError(f"Invalid preview payload: {exc}") from exc
+        self._validate_slugs(preview.category_slug, preview.priority_slug)
+        return preview
 
     async def analyze_photo(
         self, image_bytes: bytes, complaint_text: str

@@ -50,10 +50,21 @@ def _priorities_block() -> str:
     return "\n".join(lines)
 
 
-def classify_system_prompt() -> str:
-    return _load()["classify_system"].format(
+def _classify_base() -> str:
+    return _load()["classify_base"].format(
         categories=_categories_block(), priorities=_priorities_block()
     )
+
+
+def classify_system_prompt() -> str:
+    """Full analysis: shared classification rules + masking/moderation rules."""
+    return _classify_base().rstrip() + "\n" + _load()["classify_full_rules"]
+
+
+def preview_system_prompt() -> str:
+    """Live preview: the shared classification rules only — same LLM, smaller
+    output, so the form feedback lands faster."""
+    return _classify_base()
 
 
 def classify_user_prompt(text: str, photo_notes: list[str] | None = None) -> str:

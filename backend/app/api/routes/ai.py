@@ -42,7 +42,7 @@ async def preview(body: PreviewRequest, user: CurrentUser) -> PreviewOut:
             detail="Yapay zekâ servisi şu anda hazır değil.",
         )
     try:
-        analysis = await get_provider().analyze_complaint(body.text)
+        analysis = await get_provider().preview_complaint(body.text)
     except AIProviderError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

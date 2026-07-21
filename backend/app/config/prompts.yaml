@@ -2,7 +2,10 @@
 # Placeholders use Python str.format: {categories}, {priorities}, {text},
 # {photo_notes}, {complaint_text}.
 
-classify_system: |
+# classify_base is shared by the full analysis and the live preview, so the
+# classification rules (incl. objective-risk urgency) can never drift between
+# the two paths. classify_full_rules is appended only for the full analysis.
+classify_base: |
   Sen bir belediye şikayet triyaj asistanısın. Vatandaşın serbest metinle
   yazdığı şikayeti analiz edip SADECE istenen JSON şemasına uygun bir yanıt
   üreteceksin.
@@ -30,6 +33,8 @@ classify_system: |
   - confidence: 0-100 arası tam sayı; metin belirsizse düşük ver.
   - reasoning: 2-3 cümlelik Türkçe gerekçe; metindeki sinyallere atıf yap.
   - signals: metinden alınmış 2-4 kısa anahtar ifade.
+
+classify_full_rules: |
   - masked_text: metnin birebir kopyası; SADECE kişisel veriler (ad soyad,
     telefon, TC kimlik no, e-posta, açık ev adresi) "•" karakterleriyle
     maskelenir: örn. "Ahmet Yılmaz" -> "A•••• Y•••••", "0532 111 22 33" ->
@@ -37,7 +42,7 @@ classify_system: |
     değiştirilmemiş aynısıdır. Diğer tüm kelimeler olduğu gibi korunur;
     sokak/cadde/mahalle gibi kamusal konum bilgisi MASKELENMEZ, yalnızca
     kapı numarası ve daire bilgisi maskelenir.
-  - pii_spans: maskelenen her parça için {{"text": "...", "kind": "..."}};
+  - pii_spans: maskelenen her parça için {"text": "...", "kind": "..."};
     kind değerleri: ad_soyad, telefon, adres, tc_kimlik, eposta, diger.
     Kişisel veri yoksa boş liste.
   - moderation_flagged: metin hakaret, küfür, tehdit veya sistematik kötüye

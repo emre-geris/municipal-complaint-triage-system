@@ -21,7 +21,11 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
 import app.models  # noqa: F401, E402
-from app.ai.provider import ComplaintAnalysis, PhotoFinding  # noqa: E402
+from app.ai.provider import (  # noqa: E402
+    ComplaintAnalysis,
+    ComplaintPreview,
+    PhotoFinding,
+)
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.core import ollama_lifecycle  # noqa: E402
 from app.core.tckn import complete_tckn  # noqa: E402
@@ -59,6 +63,16 @@ class FakeProvider:
             pii_spans=[],
             moderation_flagged="küfür" in text,
             moderation_reason="Hakaret içeriyor." if "küfür" in text else None,
+        )
+
+    async def preview_complaint(self, text):
+        analysis = await self.analyze_complaint(text)
+        return ComplaintPreview(
+            category_slug=analysis.category_slug,
+            priority_slug=analysis.priority_slug,
+            confidence=analysis.confidence,
+            reasoning=analysis.reasoning,
+            signals=analysis.signals,
         )
 
     async def analyze_photo(self, image_bytes, complaint_text):
