@@ -99,6 +99,9 @@ function QueueRow({
           {item.moderation_flagged && (
             <span className={styles.tagModeration}>moderasyon</span>
           )}
+          {item.ai_needs_review && (
+            <span className={styles.tagReview}>incele</span>
+          )}
         </span>
       </span>
       {item.category_slug ? (

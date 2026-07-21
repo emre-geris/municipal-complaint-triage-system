@@ -192,6 +192,19 @@
   white-space: nowrap;
 }
 
+/* Second-pass judge flagged the AI decision as suspect — amber "needs a
+   look" cue, distinct from the red moderation tag (which needs a decision) */
+.tagReview {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f4ead6;
+  border: 1px solid #e4d3a8;
+  color: #9a7326;
+  font: 700 10.5px var(--font-body);
+  white-space: nowrap;
+}
+
 .rowCat {
   font: 500 12.5px var(--font-body);
   color: var(--ink-soft);
@@ -507,6 +520,46 @@
   height: 7px;
   border-radius: 4px;
   background: var(--link);
+}
+
+/* Second-pass judge result. Suspect = amber "take a look"; confirmed = a
+   quiet reassurance that a second read agreed. */
+.judgeConfirmed,
+.judgeSuspect {
+  margin-top: 13px;
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+
+.judgeConfirmed {
+  background: #eef4ec;
+  border: 1px solid #d7e5d3;
+}
+
+.judgeSuspect {
+  background: #f4ead6;
+  border: 1px solid #e4d3a8;
+}
+
+.judgeHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 11.5px var(--font-body);
+}
+
+.judgeConfirmed .judgeHead {
+  color: #4a6b2e;
+}
+
+.judgeSuspect .judgeHead {
+  color: #9a7326;
+}
+
+.judgeReason {
+  margin: 6px 0 0;
+  font: 400 12.5px/1.55 var(--font-body);
+  color: #4a5560;
 }
 
 .aiPhotoTitle {

@@ -292,6 +292,27 @@ export function TriageDetail({
                 </div>
               </div>
             )}
+            {detail.ai.verification_verdict && (
+              <div
+                className={
+                  detail.ai.verification_verdict === 'supheli'
+                    ? styles.judgeSuspect
+                    : styles.judgeConfirmed
+                }
+              >
+                <div className={styles.judgeHead}>
+                  <span aria-hidden="true">
+                    {detail.ai.verification_verdict === 'supheli' ? '⚠' : '✓'}
+                  </span>
+                  {detail.ai.verification_verdict === 'supheli'
+                    ? 'İkinci değerlendirme: incelenmeli'
+                    : 'İkinci değerlendirme: onaylandı'}
+                </div>
+                {detail.ai.verification_reason && (
+                  <p className={styles.judgeReason}>{detail.ai.verification_reason}</p>
+                )}
+              </div>
+            )}
             {detail.ai.photo_findings.length > 0 && (
               <>
                 <div className={styles.aiPhotoTitle}>Fotoğraf Bulguları</div>

@@ -130,6 +130,8 @@ export interface StaffQueueItem {
   ai_confidence: number | null
   is_category_overridden: boolean
   moderation_flagged: boolean
+  /** Second-pass judge marked the latest analysis as suspect ("incele" tag) */
+  ai_needs_review: boolean
   address: string | null
   lat: number | null
   lon: number | null
@@ -168,6 +170,9 @@ export interface StaffAI {
   moderation_flagged: boolean
   moderation_reason: string | null
   photo_findings: PhotoFinding[]
+  /** Second-pass judge output (null when the judge didn't run) */
+  verification_verdict: 'onaylandi' | 'supheli' | null
+  verification_reason: string | null
   model_name: string
   analyzed_at: string
 }
