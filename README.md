@@ -79,6 +79,7 @@ All backend settings live in `backend/app/core/settings.py` and are overridable 
 | `MEDIA_MAX_FILES` / `MEDIA_MAX_SIZE_MB` | 3 / 5 | photo upload caps |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama server |
 | `OLLAMA_MODEL` / `OLLAMA_VISION_MODEL` / `OLLAMA_EMBED_MODEL` | — | model roles (required) |
+| `OLLAMA_KEEP_ALIVE` | `30m` | keep models loaded between requests (`-1` = forever); also preloaded at startup |
 | `DEDUP_SIMILARITY_THRESHOLD` / `DEDUP_RADIUS_M` / `DEDUP_TIME_WINDOW_HOURS` | 0.72 / 300 / 72 | duplicate grouping |
 | `SWEEP_INTERVAL_SECONDS` | 60 | analysis retry + auto-close sweep |
 

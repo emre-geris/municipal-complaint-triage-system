@@ -150,3 +150,35 @@ def _publish(status: OllamaStatus) -> None:
     current_status = status
     if not status.ok:
         logger.warning("Ollama not ready: %s", status.message)
+
+
+async def preload_models() -> None:
+    """Load the text and embedding models into memory ahead of the first
+    request, so citizens never pay the multi-second model load. Runs as a
+    fire-and-forget startup task; failures are logged, never fatal."""
+    if not current_status.ok:
+        return
+    async with httpx.AsyncClient(
+        base_url=settings.ollama_base_url,
+        timeout=float(settings.ollama_request_timeout),
+    ) as client:
+        try:
+            # /api/generate with no prompt is Ollama's documented preload call
+            await client.post(
+                "/api/generate",
+                json={
+                    "model": settings.ollama_model,
+                    "keep_alive": settings.ollama_keep_alive,
+                },
+            )
+            await client.post(
+                "/api/embed",
+                json={
+                    "model": settings.ollama_embed_model,
+                    "input": [""],
+                    "keep_alive": settings.ollama_keep_alive,
+                },
+            )
+            logger.info("Ollama models preloaded (text + embed)")
+        except httpx.HTTPError as exc:
+            logger.warning("Ollama model preload failed: %s", exc)

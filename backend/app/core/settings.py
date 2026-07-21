@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     ollama_autostart: bool = True
     ollama_startup_timeout: int = 60  # seconds to wait for `ollama serve`
     ollama_request_timeout: int = 180  # seconds per LLM call (local models are slow)
+    # Keep models loaded between requests so calls skip the multi-second
+    # model load ("-1" = never unload); models are also preloaded at startup
+    ollama_keep_alive: str = "30m"
 
     # Duplicate grouping (embeddings + same category + geo radius + time window).
     # Calibrated on bge-m3 via the model bench: hardest true-duplicate pair

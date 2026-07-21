@@ -85,6 +85,7 @@ class OllamaProvider:
                 ],
                 "stream": False,
                 "format": schema,
+                "keep_alive": settings.ollama_keep_alive,
                 # num_predict caps degenerate generation loops (they surface
                 # as a clean validation failure instead of a huge response)
                 "options": {"temperature": 0, "num_predict": 1500},
@@ -145,7 +146,12 @@ class OllamaProvider:
         async with self._client() as client:
             try:
                 response = await client.post(
-                    "/api/embed", json={"model": self.embed_model, "input": texts}
+                    "/api/embed",
+                    json={
+                        "model": self.embed_model,
+                        "input": texts,
+                        "keep_alive": settings.ollama_keep_alive,
+                    },
                 )
                 response.raise_for_status()
             except httpx.HTTPError as exc:
