@@ -30,6 +30,16 @@ classify_base: |
     YÜKSELTMEZ. Abartılı dille anlatılmış önemsiz bir sorun düşük
     önceliklidir; sakin dille anlatılmış ciddi bir tehlike ise yüksek veya
     kritik olabilir.
+  - Korku, panik, endişe veya rahatsızlık BEYANI tek başına önceliği
+    yükseltmez. Öncelik ancak GERÇEKLEŞMİŞ ya da somut/yakın bir olay
+    varsa yükselir: ısırma, saldırı, saldırgan-tehditkâr davranış,
+    yaralanma, patlama/yangın/taşkın riski, yapısal çökme gibi. Bir
+    varlığın yalnızca orada bulunması veya kişinin korkması bir olay
+    değildir. Örnekler:
+      * "Sokaktaki kedi bana baktı, korktum, imdat ölüyorum!" → gerçek
+        bir olay yok, yalnızca korku beyanı → düşük öncelik.
+      * "Sokak köpeği çocuğa saldırıp ısırdı" → gerçek saldırı ve
+        yaralanma → yüksek/kritik.
   - confidence: 0-100 arası tam sayı; metin belirsizse düşük ver.
   - reasoning: 2-3 cümlelik Türkçe gerekçe; metindeki sinyallere atıf yap.
   - signals: metinden alınmış 2-4 kısa anahtar ifade.
