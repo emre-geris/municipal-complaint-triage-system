@@ -9,7 +9,14 @@ from typing import Any
 import httpx
 
 from app.ai import prompts
-from app.ai.provider import ComplaintAnalysis, ComplaintPreview, PhotoFinding
+from app.ai.provider import (
+    VERDICT_CONFIRMED,
+    VERDICT_SUSPECT,
+    AnalysisVerification,
+    ComplaintAnalysis,
+    ComplaintPreview,
+    PhotoFinding,
+)
 from app.core.settings import settings
 from app.core.taxonomy import load_taxonomy
 
@@ -31,6 +38,8 @@ def _schema_with_enums(model_cls) -> dict[str, Any]:
         properties["category_slug"]["enum"] = [c.slug for c in taxonomy.categories]
     if "priority_slug" in properties:
         properties["priority_slug"]["enum"] = [p.slug for p in taxonomy.priorities]
+    if "verdict" in properties:
+        properties["verdict"]["enum"] = [VERDICT_CONFIRMED, VERDICT_SUSPECT]
     return schema
 
 
@@ -146,6 +155,25 @@ class OllamaProvider:
             raise AIProviderError(f"Invalid preview payload: {exc}") from exc
         self._validate_slugs(preview.category_slug, preview.priority_slug)
         return preview
+
+    async def verify_analysis(
+        self, text: str, analysis: ComplaintAnalysis
+    ) -> AnalysisVerification:
+        """Second-pass judge: independently re-reads the complaint against the
+        first decision. Only called for high-stakes results (see settings)."""
+        data = await self._chat(
+            model=self.text_model,
+            system=prompts.verify_system_prompt(),
+            user=prompts.verify_user_prompt(text, analysis),
+            schema=_schema_with_enums(AnalysisVerification),
+        )
+        try:
+            verification = AnalysisVerification.model_validate(data)
+        except ValueError as exc:
+            raise AIProviderError(f"Invalid verification payload: {exc}") from exc
+        if verification.verdict not in (VERDICT_CONFIRMED, VERDICT_SUSPECT):
+            raise AIProviderError(f"Unknown verdict: {verification.verdict!r}")
+        return verification
 
     async def analyze_photo(
         self, image_bytes: bytes, complaint_text: str

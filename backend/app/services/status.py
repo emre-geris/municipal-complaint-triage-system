@@ -102,6 +102,7 @@ async def update_status(
             continue
         previous = member.status
         _apply_status(member, target, rejection_reason)
+        member.ai_needs_review = False  # a human has acted on the complaint
         db.add(
             ComplaintEvent(
                 complaint_id=member.id,

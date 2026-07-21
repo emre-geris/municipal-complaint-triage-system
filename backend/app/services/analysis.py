@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.ollama_provider import AIProviderError, get_provider
+from app.ai.provider import VERDICT_SUSPECT, AnalysisVerification, ComplaintAnalysis
 from app.core import ollama_lifecycle
 from app.core.database import SessionLocal
 from app.core.settings import settings
@@ -32,6 +33,37 @@ def _department_for(category_slug: str) -> str | None:
         if category.slug == category_slug:
             return category.department
     return None
+
+
+# Judge triggers reference the LLM's own output, not the complaint text —
+# there is no keyword path here (taxonomy slugs are ASCII by design)
+_CRITICAL_PRIORITY = "kritik"
+_SAFETY_CATEGORY = "guvenlik_ve_istismar"
+
+
+def _needs_verification(analysis: ComplaintAnalysis) -> bool:
+    """High-stakes results get a second-pass judge read; the routine bulk
+    (mid/low priority, clean text, confident) skips the extra LLM cost."""
+    return (
+        analysis.priority_slug == _CRITICAL_PRIORITY
+        or analysis.category_slug == _SAFETY_CATEGORY
+        or analysis.moderation_flagged
+        or bool(analysis.pii_spans)
+        or analysis.confidence < settings.verify_confidence_threshold
+    )
+
+
+async def _verify(
+    complaint_id: int, text: str, analysis: ComplaintAnalysis
+) -> AnalysisVerification | None:
+    """Best-effort judge pass — a failure never blocks the analysis itself."""
+    if not (settings.verify_enabled and _needs_verification(analysis)):
+        return None
+    try:
+        return await get_provider().verify_analysis(text, analysis)
+    except AIProviderError as exc:
+        logger.warning("verification failed for complaint %s: %s", complaint_id, exc)
+        return None
 
 
 async def _photo_findings(
@@ -100,6 +132,8 @@ async def run_analysis(complaint_id: int) -> None:
             await db.commit()
             return
 
+        verification = await _verify(complaint_id, complaint.text, analysis)
+
         duration_ms = int((time.monotonic() - started) * 1000)
         department_slug = _department_for(analysis.category_slug)
         db.add(
@@ -118,6 +152,8 @@ async def run_analysis(complaint_id: int) -> None:
                 moderation_flagged=analysis.moderation_flagged,
                 moderation_reason=analysis.moderation_reason,
                 photo_findings=findings or None,
+                verification_verdict=verification.verdict if verification else None,
+                verification_reason=verification.reason if verification else None,
                 duration_ms=duration_ms,
             )
         )
@@ -130,6 +166,9 @@ async def run_analysis(complaint_id: int) -> None:
         complaint.ai_confidence = analysis.confidence
         complaint.masked_text = analysis.masked_text
         complaint.moderation_flagged = analysis.moderation_flagged
+        complaint.ai_needs_review = (
+            verification is not None and verification.verdict == VERDICT_SUSPECT
+        )
 
         # A rerun may have been requested while we were working (photo upload)
         await db.refresh(complaint, attribute_names=["analysis_status"])

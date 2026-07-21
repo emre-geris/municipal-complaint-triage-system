@@ -33,6 +33,17 @@ class ComplaintAnalysis(ComplaintPreview):
     moderation_reason: str | None = None
 
 
+VERDICT_CONFIRMED = "onaylandi"
+VERDICT_SUSPECT = "supheli"
+
+
+class AnalysisVerification(BaseModel):
+    """Second-pass judge output for a high-stakes analysis result."""
+
+    verdict: str  # onaylandi | supheli (schema-enum constrained)
+    reason: str
+
+
 class PhotoFinding(BaseModel):
     """Structured vision-model output for one uploaded photo."""
 
@@ -47,6 +58,10 @@ class AIProvider(Protocol):
     ) -> ComplaintAnalysis: ...
 
     async def preview_complaint(self, text: str) -> ComplaintPreview: ...
+
+    async def verify_analysis(
+        self, text: str, analysis: ComplaintAnalysis
+    ) -> AnalysisVerification: ...
 
     async def analyze_photo(
         self, image_bytes: bytes, complaint_text: str

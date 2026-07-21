@@ -2,10 +2,14 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
 from app.core.taxonomy import load_taxonomy
+
+if TYPE_CHECKING:
+    from app.ai.provider import ComplaintAnalysis
 
 PROMPTS_PATH = Path(__file__).resolve().parents[1] / "config" / "prompts.yaml"
 
@@ -74,6 +78,24 @@ def classify_user_prompt(text: str, photo_notes: list[str] | None = None) -> str
         joined = "\n".join(f"- {note}" for note in photo_notes)
         notes_block = f"\n{prefix}\n{joined}"
     return _load()["classify_user"].format(text=text, photo_notes=notes_block)
+
+
+def verify_system_prompt() -> str:
+    return _load()["verify_system"].format(
+        categories=_categories_block(), priorities=_priorities_block()
+    )
+
+
+def verify_user_prompt(text: str, analysis: "ComplaintAnalysis") -> str:
+    return _load()["verify_user"].format(
+        text=text,
+        category_slug=analysis.category_slug,
+        priority_slug=analysis.priority_slug,
+        confidence=analysis.confidence,
+        reasoning=analysis.reasoning,
+        moderation_flagged="evet" if analysis.moderation_flagged else "hayır",
+        masked_text=analysis.masked_text,
+    )
 
 
 def photo_system_prompt() -> str:

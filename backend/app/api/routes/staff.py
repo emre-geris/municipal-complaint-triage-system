@@ -179,6 +179,8 @@ async def _build_detail(db: DbSession, complaint: Complaint) -> StaffComplaintDe
             moderation_flagged=analysis.moderation_flagged,
             moderation_reason=analysis.moderation_reason,
             photo_findings=analysis.photo_findings or [],
+            verification_verdict=analysis.verification_verdict,
+            verification_reason=analysis.verification_reason,
             model_name=analysis.model_name,
             analyzed_at=analysis.created_at,
         )
@@ -270,6 +272,7 @@ async def override_category(
     complaint.category_slug = body.category_slug
     complaint.department_slug = category_department(body.category_slug)
     complaint.is_category_overridden = True
+    complaint.ai_needs_review = False  # a human has reviewed the AI decision
     db.add(
         ComplaintEvent(
             complaint_id=complaint.id,

@@ -22,6 +22,8 @@ class StaffQueueItemOut(BaseModel):
     ai_confidence: int | None
     is_category_overridden: bool
     moderation_flagged: bool
+    # Second-pass judge marked the latest analysis as suspect ("incele" tag)
+    ai_needs_review: bool
     address: str | None
     lat: float | None
     lon: float | None
@@ -63,6 +65,9 @@ class StaffAIOut(BaseModel):
     moderation_flagged: bool
     moderation_reason: str | None
     photo_findings: list[Any]
+    # Second-pass judge output (null when the judge didn't run)
+    verification_verdict: str | None
+    verification_reason: str | None
     model_name: str
     analyzed_at: UtcDateTime
 
