@@ -52,6 +52,10 @@ class Complaint(Base):
     # Moderation (AI flags, a human decides)
     moderation_flagged: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    # Second-pass judge marked the latest analysis as suspect; cleared by
+    # staff actions (override/status) and refreshed on every reanalysis
+    ai_needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
+
     # Citizen satisfaction (1-5 stars, one-shot, after resolution)
     rating: Mapped[int | None] = mapped_column(Integer)
 

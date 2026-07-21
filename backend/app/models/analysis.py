@@ -42,6 +42,10 @@ class AIAnalysis(Base):
     # Vision model findings for uploaded photos
     photo_findings: Mapped[list[Any] | None] = mapped_column(JSON)
 
+    # Second-pass judge output (only for high-stakes results; null otherwise)
+    verification_verdict: Mapped[str | None] = mapped_column(String(16))
+    verification_reason: Mapped[str | None] = mapped_column(Text)
+
     duration_ms: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)

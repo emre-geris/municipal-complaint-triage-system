@@ -46,6 +46,12 @@ class Settings(BaseSettings):
     # model load ("-1" = never unload); models are also preloaded at startup
     ollama_keep_alive: str = "30m"
 
+    # Second-pass judge on high-stakes analyses (critical priority, safety
+    # category, moderation flag, PII found, or confidence below threshold).
+    # A "supheli" verdict tags the complaint for staff review; never blocks.
+    verify_enabled: bool = True
+    verify_confidence_threshold: int = 60
+
     # Duplicate grouping (embeddings + same category + geo radius + time window).
     # Calibrated on bge-m3 via the model bench: hardest true-duplicate pair
     # (PII-prefixed paraphrase) scores 0.687, unrelated pairs stay <= 0.511.
