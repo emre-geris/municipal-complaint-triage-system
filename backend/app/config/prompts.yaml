@@ -31,14 +31,21 @@ classify_base: |
     önceliklidir; sakin dille anlatılmış ciddi bir tehlike ise yüksek veya
     kritik olabilir.
   - Korku, panik, endişe veya rahatsızlık BEYANI tek başına önceliği
-    yükseltmez. Öncelik ancak GERÇEKLEŞMİŞ ya da somut/yakın bir olay
-    varsa yükselir: ısırma, saldırı, saldırgan-tehditkâr davranış,
-    yaralanma, patlama/yangın/taşkın riski, yapısal çökme gibi. Bir
-    varlığın yalnızca orada bulunması veya kişinin korkması bir olay
-    değildir. Örnekler:
-      * "Sokaktaki kedi bana baktı, korktum, imdat ölüyorum!" → gerçek
-        bir olay yok, yalnızca korku beyanı → düşük öncelik.
-      * "Sokak köpeği çocuğa saldırıp ısırdı" → gerçek saldırı ve
+    yükseltmez; önceliği belirleyen, ortada NESNEL bir zarar riski olup
+    olmadığıdır. Bu risk hem gerçekleşmiş bir olayı (ısırma, saldırı,
+    yaralanma, taşkın, çökme) hem de HENÜZ gerçekleşmemiş ama somut bir
+    tehlikeyi kapsar: saldırgan/tehditkâr bir hayvan ya da kişi, çökme
+    riski taşıyan yapı, gaz kaçağı, sarkan elektrik teli gibi durumlar
+    gerçekleşmesi beklenmeden önlenmelidir ve önceliklidir. Önceliği
+    YÜKSELTMEYEN tek şey, somut bir tehlike dayanağı olmadan yalnızca
+    kişinin öznel korkusudur. Örnekler:
+      * "Sokaktaki kedi bana baktı, korktum, imdat ölüyorum!" → saldırı
+        yok, saldırgan davranış yok, somut tehlike dayanağı yok, yalnızca
+        öznel korku → düşük öncelik.
+      * "Mahallede saldırgan bir köpek var, çocuklara hırlıyor, henüz
+        ısırmadı" → gerçekleşmemiş ama somut saldırı riski, önleme
+        gerekli → yüksek.
+      * "Sokak köpeği çocuğa saldırıp ısırdı" → gerçekleşmiş saldırı ve
         yaralanma → yüksek/kritik.
   - confidence: 0-100 arası tam sayı; metin belirsizse düşük ver.
   - reasoning: 2-3 cümlelik Türkçe gerekçe; metindeki sinyallere atıf yap.
