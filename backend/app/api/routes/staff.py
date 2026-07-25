@@ -8,7 +8,6 @@ from app.core.pii import mask_email, mask_name, mask_phone
 from app.core.taxonomy import (
     category_department,
     category_slugs,
-    department_label,
     priority_order,
 )
 from app.models import Complaint, ComplaintEvent, DuplicateGroup, User
@@ -375,9 +374,10 @@ async def route_to_department(
             status_code=status.HTTP_409_CONFLICT,
             detail="Şikayet zaten yönlendirilmiş.",
         )
-    label = department_label(complaint.department_slug) or complaint.department_slug
+    # Department == category here (1:1), so the routed department is already
+    # implied by the complaint's category — don't repeat its name in the note.
     complaint = await status_service.update_status(
-        db, staff, complaint, STATUS_ISLEMDE, note=f"Birime yönlendirildi → {label}"
+        db, staff, complaint, STATUS_ISLEMDE, note="Birime yönlendirildi"
     )
     return await _build_detail(db, complaint)
 
