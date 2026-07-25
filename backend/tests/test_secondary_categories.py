@@ -2,7 +2,13 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.models import AIAnalysis
-from tests.conftest import create_complaint, make_staff, register_citizen, run_async
+from tests.conftest import (
+    create_complaint,
+    login,
+    make_staff,
+    register_citizen,
+    run_async,
+)
 
 
 def _detail(client, complaint_id):
@@ -120,6 +126,25 @@ def test_secondary_excludes_primary_and_caps(client):
         json={"category_slugs": ["yok_boyle_kategori"]},
     )
     assert response.status_code == 422
+
+
+def test_secondary_edit_hidden_from_citizen_timeline(client):
+    register_citizen(client)
+    created = create_complaint(client)
+    cid = created["id"]
+
+    make_staff(client)
+    response = client.patch(
+        f"/api/v1/staff/complaints/{cid}/secondary-categories",
+        json={"category_slugs": ["cevre_ve_temizlik"]},
+    )
+    assert response.status_code == 200
+
+    # Back to the owner: the internal edit must not surface in their timeline
+    login(client, "vatandas@test.tr")
+    events = client.get(f"/api/v1/complaints/{cid}/events").json()["items"]
+    types = {event["event_type"] for event in events}
+    assert "secondary_categories_edit" not in types
 
 
 def test_primary_override_drops_promoted_secondary(client, fake_provider):

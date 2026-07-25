@@ -7,7 +7,10 @@ from app.api.deps import CurrentUser, DbSession
 from app.core import ollama_lifecycle
 from app.models import Complaint, ComplaintEvent, UserRole
 from app.models.complaint import STATUS_COZULDU, STATUS_KAPATILDI
-from app.models.event import EVENT_RATED
+from app.models.event import EVENT_RATED, EVENT_SECONDARY_EDIT
+
+# Staff-internal audit events that never appear in the citizen timeline
+_INTERNAL_EVENT_TYPES = (EVENT_SECONDARY_EDIT,)
 from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintListOut,
@@ -104,7 +107,10 @@ async def complaint_events(
     events = (
         await db.scalars(
             select(ComplaintEvent)
-            .where(ComplaintEvent.complaint_id == complaint.id)
+            .where(
+                ComplaintEvent.complaint_id == complaint.id,
+                ComplaintEvent.event_type.not_in(_INTERNAL_EVENT_TYPES),
+            )
             .order_by(ComplaintEvent.created_at)
         )
     ).all()
