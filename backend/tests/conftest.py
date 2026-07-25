@@ -50,6 +50,7 @@ class FakeProvider:
     def __init__(self) -> None:
         self.fail = False
         self.priority = "kritik"
+        self.secondary_categories: list[str] = []
         self.verify_verdict = VERDICT_CONFIRMED
         self.verify_calls = 0
 
@@ -61,6 +62,7 @@ class FakeProvider:
         return ComplaintAnalysis(
             category_slug="su_ve_kanalizasyon",
             priority_slug=self.priority,
+            secondary_categories=list(self.secondary_categories),
             confidence=90,
             reasoning="Test gerekçesi: boru patlağı sinyali.",
             signals=["boru patladı"],
