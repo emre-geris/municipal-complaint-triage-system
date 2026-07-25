@@ -125,5 +125,13 @@ function bySlug<S extends string, T extends { slug: S }>(items: readonly T[]): R
 
 export const categoryBySlug = bySlug<CategorySlug, Category>(categories)
 export const departmentBySlug = bySlug<DepartmentSlug, Department>(departments)
+
+/**
+ * Department → its category. Category maps 1:1 to department, so this lets the
+ * UI speak in categories even where only a department_slug is available.
+ */
+export const categoryByDepartment = Object.fromEntries(
+  categories.map((category) => [category.department, category]),
+) as Record<DepartmentSlug, Category>
 export const priorityBySlug = bySlug<PrioritySlug, Priority>(priorities)
 export const statusBySlug = bySlug<StatusSlug, Status>(statuses)

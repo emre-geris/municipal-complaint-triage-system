@@ -9,7 +9,7 @@ import { AppShell } from '../../components/layout/AppShell'
 import { CountUp, formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import {
   categoryBySlug,
-  departmentBySlug,
+  categoryByDepartment,
   statusBySlug,
   type StatusSlug,
 } from '../../domain/taxonomy'
@@ -274,7 +274,9 @@ function RecentlyResolvedCard({ stats }: { stats: PublicStats | undefined }) {
                 <span className={styles.recentSub}>
                   {[
                     item.address,
-                    item.department_slug ? departmentBySlug[item.department_slug].label : null,
+                    item.department_slug
+                      ? categoryByDepartment[item.department_slug].label
+                      : null,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -513,10 +515,7 @@ export function TrackingPage() {
 
   const result = tracking.data
   const metaLine = result
-    ? [
-        result.category_slug ? categoryBySlug[result.category_slug].label : null,
-        result.department_slug ? departmentBySlug[result.department_slug].label : null,
-      ]
+    ? [result.category_slug ? categoryBySlug[result.category_slug].label : null]
         .filter(Boolean)
         .join(' · ')
     : ''
