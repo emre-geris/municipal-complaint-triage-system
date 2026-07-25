@@ -17,7 +17,7 @@ import {
   IconPlus,
   IconTrendUp,
 } from '../../components/ui/icons'
-import { departmentBySlug, priorityBySlug } from '../../domain/taxonomy'
+import { categoryByDepartment, priorityBySlug } from '../../domain/taxonomy'
 import {
   DURATION_BAR_GRADIENTS,
   UNIT_RATE_GRADIENTS,
@@ -371,13 +371,13 @@ export function OverviewTab() {
 
           <div className={`anim in ${styles.card} ${styles.unitCard}`}>
             <div className={styles.chartHead}>
-              <div className={styles.cardTitle}>Birimlere Göre Çözüm Oranı</div>
+              <div className={styles.cardTitle}>Kategorilere Göre Çözüm Oranı</div>
               {departmentRates.length > TOP_DEPARTMENTS && (
                 <button
                   className={styles.linkBtn}
                   onClick={() => setUnitsExpanded((value) => !value)}
                 >
-                  {unitsExpanded ? 'Daralt' : 'Tüm Birimler'}
+                  {unitsExpanded ? 'Daralt' : 'Tüm Kategoriler'}
                 </button>
               )}
             </div>
@@ -385,7 +385,7 @@ export function OverviewTab() {
               {visibleUnits.map((unit, index) => (
                 <div key={unit.department_slug} className={`perfrow ${styles.perfRow}`}>
                   <span className={styles.unitLabel}>
-                    {departmentBySlug[unit.department_slug].label}
+                    {categoryByDepartment[unit.department_slug].label}
                   </span>
                   <div className={styles.unitTrack}>
                     <div
