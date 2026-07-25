@@ -9,6 +9,7 @@ from app.core.database import Base
 EVENT_CREATED = "created"
 EVENT_STATUS_CHANGE = "status_change"
 EVENT_CATEGORY_OVERRIDE = "category_override"
+EVENT_SECONDARY_EDIT = "secondary_categories_edit"
 EVENT_KVKK_REVEAL = "kvkk_reveal"
 EVENT_REANALYSIS = "reanalysis"
 EVENT_OBJECTION = "objection"

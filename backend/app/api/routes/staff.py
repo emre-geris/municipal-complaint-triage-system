@@ -2,6 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 
+from app.ai.provider import MAX_SECONDARY_CATEGORIES
 from app.api.deps import DbSession, StaffUser
 from app.core.pii import mask_email, mask_name, mask_phone
 from app.core.taxonomy import (
@@ -19,6 +20,7 @@ from app.models.event import (
     EVENT_KVKK_REVEAL,
     EVENT_MODERATION_DECISION,
     EVENT_REANALYSIS,
+    EVENT_SECONDARY_EDIT,
 )
 from app.schemas.complaint import ComplaintOut
 from app.schemas.staff import (
@@ -45,6 +47,10 @@ class StatusUpdateRequest(BaseModel):
 
 class CategoryOverrideRequest(BaseModel):
     category_slug: str
+
+
+class SecondaryCategoriesRequest(BaseModel):
+    category_slugs: list[str]
 
 
 async def _get_complaint(db: DbSession, complaint_id: int) -> Complaint:
@@ -271,6 +277,12 @@ async def override_category(
     previous = complaint.category_slug
     complaint.category_slug = body.category_slug
     complaint.department_slug = category_department(body.category_slug)
+    # A category can't be both primary and secondary
+    if complaint.secondary_categories:
+        remaining = [
+            s for s in complaint.secondary_categories if s != body.category_slug
+        ]
+        complaint.secondary_categories = remaining or None
     complaint.is_category_overridden = True
     complaint.ai_needs_review = False  # a human has reviewed the AI decision
     db.add(
@@ -283,6 +295,63 @@ async def override_category(
                 "to": body.category_slug,
                 "ai_category": analysis.category_slug if analysis else None,
             },
+        )
+    )
+    await db.commit()
+    await db.refresh(complaint)
+    return await _build_detail(db, complaint)
+
+
+@router.patch(
+    "/complaints/{complaint_id}/secondary-categories",
+    response_model=StaffComplaintDetailOut,
+)
+async def set_secondary_categories(
+    complaint_id: int,
+    body: SecondaryCategoriesRequest,
+    staff: StaffUser,
+    db: DbSession,
+) -> StaffComplaintDetailOut:
+    """Staff curates the related-category tags (add or remove). Informational
+    only — never changes the primary routing or priority. The primary category
+    is excluded automatically; the list is capped and de-duplicated."""
+    complaint = await _get_complaint(db, complaint_id)
+    if complaint.status in TERMINAL_STATUSES:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Kapatılmış veya reddedilmiş şikayetin etiketleri değiştirilemez.",
+        )
+    if complaint.category_slug is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="İlgili kategori eklemek için önce şikayet sınıflandırılmalıdır.",
+        )
+    valid = category_slugs()
+    cleaned: list[str] = []
+    for slug in body.category_slugs:
+        if slug not in valid:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Geçersiz kategori.",
+            )
+        if slug == complaint.category_slug or slug in cleaned:
+            continue  # skip the primary and any duplicates
+        cleaned.append(slug)
+    if len(cleaned) > MAX_SECONDARY_CATEGORIES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"En fazla {MAX_SECONDARY_CATEGORIES} ilgili kategori eklenebilir.",
+        )
+    previous = list(complaint.secondary_categories or [])
+    if cleaned == previous:
+        return await _build_detail(db, complaint)
+    complaint.secondary_categories = cleaned or None
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_user_id=staff.id,
+            event_type=EVENT_SECONDARY_EDIT,
+            payload={"from": previous, "to": cleaned},
         )
     )
     await db.commit()

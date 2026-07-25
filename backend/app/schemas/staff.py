@@ -1,6 +1,6 @@
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from app.schemas.types import UtcDateTime
 
@@ -19,6 +19,13 @@ class StaffQueueItemOut(BaseModel):
     category_slug: str | None
     priority_slug: str | None
     department_slug: str | None
+    # Related (secondary) categories — informational, staff-editable
+    secondary_categories: list[str] = []
+
+    @field_validator("secondary_categories", mode="before")
+    @classmethod
+    def _default_secondary(cls, v: Any) -> Any:
+        return v or []
     ai_confidence: int | None
     is_category_overridden: bool
     moderation_flagged: bool
