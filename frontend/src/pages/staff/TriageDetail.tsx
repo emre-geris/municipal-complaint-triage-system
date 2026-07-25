@@ -20,7 +20,6 @@ import {
   CATEGORY_SLUGS,
   STATUS_SLUGS,
   categoryBySlug,
-  departmentBySlug,
   priorityBySlug,
   statusBySlug,
   type StatusSlug,
@@ -641,7 +640,7 @@ export function TriageDetail({
             onClick={() => route.mutate({ id: complaintId })}
             disabled={route.isPending}
           >
-            Birime Yönlendir → {departmentBySlug[detail.department_slug].label}
+            Birime Yönlendir
           </button>
         )}
       </div>
