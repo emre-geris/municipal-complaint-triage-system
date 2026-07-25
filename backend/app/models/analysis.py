@@ -27,6 +27,8 @@ class AIAnalysis(Base):
     category_slug: Mapped[str | None] = mapped_column(String(64))
     priority_slug: Mapped[str | None] = mapped_column(String(16))
     department_slug: Mapped[str | None] = mapped_column(String(64))
+    # Related categories the complaint also touches (informational only)
+    secondary_categories: Mapped[list[Any] | None] = mapped_column(JSON)
     confidence: Mapped[int | None] = mapped_column(Integer)
     reasoning: Mapped[str | None] = mapped_column(Text)
     signals: Mapped[list[Any] | None] = mapped_column(JSON)

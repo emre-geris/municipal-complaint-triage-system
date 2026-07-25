@@ -1,6 +1,16 @@
 from datetime import datetime, timezone
+from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -37,6 +47,10 @@ class Complaint(Base):
     category_slug: Mapped[str | None] = mapped_column(String(64), index=True)
     priority_slug: Mapped[str | None] = mapped_column(String(16), index=True)
     department_slug: Mapped[str | None] = mapped_column(String(64))
+    # Related (secondary) categories — informational, staff-editable; never
+    # affects routing or priority. Governed by is_category_overridden (a staff
+    # curated categorization is not overwritten by a later reanalysis).
+    secondary_categories: Mapped[list[Any] | None] = mapped_column(JSON)
     is_category_overridden: Mapped[bool] = mapped_column(Boolean, default=False)
     ai_confidence: Mapped[int | None] = mapped_column(Integer)
 

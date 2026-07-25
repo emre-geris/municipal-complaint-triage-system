@@ -144,6 +144,7 @@ async def run_analysis(complaint_id: int) -> None:
                 category_slug=analysis.category_slug,
                 priority_slug=analysis.priority_slug,
                 department_slug=department_slug,
+                secondary_categories=analysis.secondary_categories or None,
                 confidence=analysis.confidence,
                 reasoning=analysis.reasoning,
                 signals=analysis.signals,
@@ -163,6 +164,7 @@ async def run_analysis(complaint_id: int) -> None:
             complaint.category_slug = analysis.category_slug
             complaint.priority_slug = analysis.priority_slug
             complaint.department_slug = department_slug
+            complaint.secondary_categories = analysis.secondary_categories or None
         complaint.ai_confidence = analysis.confidence
         complaint.masked_text = analysis.masked_text
         complaint.moderation_flagged = analysis.moderation_flagged
