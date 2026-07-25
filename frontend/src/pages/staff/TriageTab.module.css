@@ -205,6 +205,18 @@
   white-space: nowrap;
 }
 
+/* Related (secondary) categories present — neutral, informational cue */
+.tagSecondary {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2ed;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-soft);
+  font: 700 10.5px var(--font-body);
+  white-space: nowrap;
+}
+
 .rowCat {
   font: 500 12.5px var(--font-body);
   color: var(--ink-soft);
@@ -595,6 +607,69 @@
   margin-top: 9px;
   font: 500 12px/1.5 var(--font-body);
   color: #8a5a1f;
+}
+
+/* Related (secondary) categories — editable department tags in the detail */
+.secondaryTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.secondaryTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: 600 12px var(--font-body);
+}
+
+.secondaryRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.secondaryRemove:hover:not(:disabled) {
+  background: var(--alert-error-bg);
+  color: var(--alert-error-ink);
+}
+
+.secondaryRemove:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.secondaryEmpty {
+  font: 400 12px/1.5 var(--font-body);
+  color: var(--ink-muted);
+}
+
+.secondaryAdd {
+  margin-top: 10px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: 600 12.5px var(--font-body);
+  cursor: pointer;
 }
 
 /* Derived: the prototype's 3-across status row becomes a 2-column grid

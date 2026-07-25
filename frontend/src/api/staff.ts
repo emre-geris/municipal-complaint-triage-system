@@ -88,6 +88,24 @@ export function useCategoryOverride() {
   })
 }
 
+export function useSetSecondaryCategories() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      category_slugs,
+    }: {
+      id: number
+      category_slugs: CategorySlug[]
+    }) =>
+      api.patch<StaffComplaintDetail>(
+        `/staff/complaints/${id}/secondary-categories`,
+        { category_slugs },
+      ),
+    onSuccess: (detail, { id }) => applyDetail(queryClient, id, detail),
+  })
+}
+
 export function useRouteToDepartment() {
   const queryClient = useQueryClient()
   return useMutation({

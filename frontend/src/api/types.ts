@@ -127,6 +127,8 @@ export interface StaffQueueItem {
   category_slug: CategorySlug | null
   priority_slug: PrioritySlug | null
   department_slug: DepartmentSlug | null
+  /** Related departments the complaint also touches — informational only */
+  secondary_categories: CategorySlug[]
   ai_confidence: number | null
   is_category_overridden: boolean
   moderation_flagged: boolean

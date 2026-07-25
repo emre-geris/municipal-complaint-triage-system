@@ -10,6 +10,7 @@ import {
   useReanalyzeComplaint,
   useRevealContact,
   useRouteToDepartment,
+  useSetSecondaryCategories,
   useSplitDuplicate,
   useStaffComplaint,
   useUpdateComplaintStatus,
@@ -37,6 +38,9 @@ function errorText(error: unknown): string | null {
   return error === null || error === undefined ? null : apiErrorMessage(error)
 }
 
+/** Mirrors backend MAX_SECONDARY_CATEGORIES — the add control hides at the cap. */
+const MAX_SECONDARY = 2
+
 /**
  * Triage detail aside: complaint header + badges, original text and
  * photos, KVKK-audited contact reveal, the AI assessment panel, and the
@@ -60,6 +64,7 @@ export function TriageDetail({
   const [rejectionReason, setRejectionReason] = useState('')
 
   const override = useCategoryOverride()
+  const setSecondary = useSetSecondaryCategories()
   const statusUpdate = useUpdateComplaintStatus()
   const route = useRouteToDepartment()
   const reveal = useRevealContact()
@@ -474,6 +479,76 @@ export function TriageDetail({
           </div>
         )}
       </div>
+
+      {detail.category_slug && (
+        <div className={styles.cardBox}>
+          <div className={styles.cardBoxTitle}>İlgili Birimler</div>
+          <p className={styles.actionHint}>
+            Şikayetin ilgili olduğu diğer müdürlükler — bilgi amaçlıdır, birincil
+            yönlendirmeyi ve önceliği değiştirmez.
+          </p>
+          <div className={styles.secondaryTags}>
+            {detail.secondary_categories.length === 0 && (
+              <span className={styles.secondaryEmpty}>İlgili birim eklenmemiş.</span>
+            )}
+            {detail.secondary_categories.map((slug) => (
+              <span key={slug} className={styles.secondaryTag}>
+                {categoryBySlug[slug].label}
+                {!terminal && (
+                  <button
+                    className={styles.secondaryRemove}
+                    aria-label={`${categoryBySlug[slug].label} etiketini kaldır`}
+                    disabled={setSecondary.isPending}
+                    onClick={() =>
+                      setSecondary.mutate({
+                        id: complaintId,
+                        category_slugs: detail.secondary_categories.filter(
+                          (s) => s !== slug,
+                        ),
+                      })
+                    }
+                  >
+                    ✕
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          {!terminal && detail.secondary_categories.length < MAX_SECONDARY && (
+            <select
+              className={styles.secondaryAdd}
+              value=""
+              disabled={setSecondary.isPending}
+              aria-label="İlgili birim ekle"
+              onChange={(event) => {
+                const slug = event.target.value
+                if (!slug) return
+                setSecondary.mutate({
+                  id: complaintId,
+                  category_slugs: [
+                    ...detail.secondary_categories,
+                    slug as (typeof detail.secondary_categories)[number],
+                  ],
+                })
+              }}
+            >
+              <option value="">+ İlgili birim ekle…</option>
+              {CATEGORY_SLUGS.filter(
+                (slug) =>
+                  slug !== detail.category_slug &&
+                  !detail.secondary_categories.includes(slug),
+              ).map((slug) => (
+                <option key={slug} value={slug}>
+                  {categoryBySlug[slug].label}
+                </option>
+              ))}
+            </select>
+          )}
+          {errorText(setSecondary.error) && (
+            <div className={styles.actionError}>{errorText(setSecondary.error)}</div>
+          )}
+        </div>
+      )}
 
       <div className={styles.cardBox}>
         <div className={styles.cardBoxTitle}>Durumu Güncelle</div>

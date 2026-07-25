@@ -102,6 +102,11 @@ function QueueRow({
           {item.ai_needs_review && (
             <span className={styles.tagReview}>incele</span>
           )}
+          {item.secondary_categories.length > 0 && (
+            <span className={styles.tagSecondary}>
+              +{item.secondary_categories.length} ilgili birim
+            </span>
+          )}
         </span>
       </span>
       {item.category_slug ? (
