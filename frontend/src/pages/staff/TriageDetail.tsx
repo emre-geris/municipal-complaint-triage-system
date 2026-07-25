@@ -482,14 +482,14 @@ export function TriageDetail({
 
       {detail.category_slug && (
         <div className={styles.cardBox}>
-          <div className={styles.cardBoxTitle}>İlgili Birimler</div>
+          <div className={styles.cardBoxTitle}>İlgili Kategoriler</div>
           <p className={styles.actionHint}>
-            Şikayetin ilgili olduğu diğer müdürlükler — bilgi amaçlıdır, birincil
+            Şikayetin ayrıca girdiği diğer kategoriler — bilgi amaçlıdır,
             yönlendirmeyi ve önceliği değiştirmez.
           </p>
           <div className={styles.secondaryTags}>
             {detail.secondary_categories.length === 0 && (
-              <span className={styles.secondaryEmpty}>İlgili birim eklenmemiş.</span>
+              <span className={styles.secondaryEmpty}>İlgili kategori eklenmemiş.</span>
             )}
             {detail.secondary_categories.map((slug) => (
               <span key={slug} className={styles.secondaryTag}>
@@ -519,7 +519,7 @@ export function TriageDetail({
               className={styles.secondaryAdd}
               value=""
               disabled={setSecondary.isPending}
-              aria-label="İlgili birim ekle"
+              aria-label="İlgili kategori ekle"
               onChange={(event) => {
                 const slug = event.target.value
                 if (!slug) return
@@ -532,7 +532,7 @@ export function TriageDetail({
                 })
               }}
             >
-              <option value="">+ İlgili birim ekle…</option>
+              <option value="">+ İlgili kategori ekle…</option>
               {CATEGORY_SLUGS.filter(
                 (slug) =>
                   slug !== detail.category_slug &&

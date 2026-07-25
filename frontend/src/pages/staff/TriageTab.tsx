@@ -104,7 +104,7 @@ function QueueRow({
           )}
           {item.secondary_categories.length > 0 && (
             <span className={styles.tagSecondary}>
-              +{item.secondary_categories.length} ilgili birim
+              +{item.secondary_categories.length} ilgili kategori
             </span>
           )}
         </span>
