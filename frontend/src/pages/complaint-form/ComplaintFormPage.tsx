@@ -7,7 +7,7 @@ import { ApiError } from '../../api/client'
 import { uploadPhotos, useCreateComplaint } from '../../api/complaints'
 import { AppShell } from '../../components/layout/AppShell'
 import { appConfig } from '../../config/appConfig'
-import { categoryBySlug, departmentBySlug, priorityBySlug } from '../../domain/taxonomy'
+import { categoryBySlug, priorityBySlug } from '../../domain/taxonomy'
 import { URGENCY_VISUALS } from '../../domain/visuals'
 import styles from './ComplaintFormPage.module.css'
 import { LocationPicker, type LatLon } from './LocationPicker'
@@ -84,12 +84,6 @@ function AiPreviewPanel({ text }: { text: string }) {
             >
               <span aria-hidden="true">{priorityBySlug[result.priority_slug].icon}</span>
               {priorityBySlug[result.priority_slug].labelUpper}
-            </span>
-            <span className={styles.aiChip}>
-              <span className={styles.aiChipTag}>BİRİM</span>
-              {result.department_slug
-                ? departmentBySlug[result.department_slug].label
-                : '—'}
             </span>
           </div>
           <div style={{ marginTop: 12 }}>

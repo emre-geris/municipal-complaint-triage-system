@@ -15,7 +15,6 @@ import { StatusBadge } from '../../components/ui/badges'
 import { IconList } from '../../components/ui/icons'
 import {
   categoryBySlug,
-  departmentBySlug,
   statusBySlug,
   type CategorySlug,
   type StatusSlug,
@@ -206,11 +205,6 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
         {complaint.category_slug && (
           <span className={styles.metaChip}>
             {categoryBySlug[complaint.category_slug].label}
-          </span>
-        )}
-        {complaint.department_slug && (
-          <span className={styles.metaChip}>
-            {departmentBySlug[complaint.department_slug].label}
           </span>
         )}
         {analysisPending && (
