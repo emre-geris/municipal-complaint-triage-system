@@ -152,6 +152,11 @@ COMPLAINTS = [
 # Citizen ratings on the resolved demo complaints (Raporlar satisfaction card)
 SEED_RATINGS = {"ŞKT-2026-0173": 4, "ŞKT-2026-0165": 5}
 
+# Related (secondary) departments for genuinely multi-department demo rows.
+# The burst-main complaint also damages the road (Yapı/Altyapı) and blocks
+# traffic (Ulaşım/Trafik) — informational tags, primary routing stays Su/Kanal.
+SEED_SECONDARY = {"ŞKT-2026-0188": ["yapi_ve_altyapi", "ulasim_ve_trafik"]}
+
 CATEGORY_DEPARTMENTS = {
     "guvenlik_ve_istismar": "sosyal_hizmetler",
     "yapi_ve_altyapi": "fen_isleri",
@@ -221,6 +226,8 @@ async def seed() -> None:
             if exists is not None:
                 if exists.rating is None and reference in SEED_RATINGS:
                     exists.rating = SEED_RATINGS[reference]  # backfill older seeds
+                if exists.secondary_categories is None and reference in SEED_SECONDARY:
+                    exists.secondary_categories = SEED_SECONDARY[reference]
                 continue
             owner = await _ensure_user(
                 session, _slugify_email(reporter), reporter, UserRole.CITIZEN, phone
@@ -235,6 +242,7 @@ async def seed() -> None:
                 category_slug=category,
                 priority_slug=priority,
                 department_slug=CATEGORY_DEPARTMENTS[category],
+                secondary_categories=SEED_SECONDARY.get(reference),
                 ai_confidence=confidence,
                 analysis_status="completed",
                 lat=lat,
@@ -256,6 +264,7 @@ async def seed() -> None:
                     category_slug=category,
                     priority_slug=priority,
                     department_slug=CATEGORY_DEPARTMENTS[category],
+                    secondary_categories=SEED_SECONDARY.get(reference),
                     confidence=confidence,
                     reasoning=reasoning,
                     signals=signals,
