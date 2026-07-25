@@ -34,10 +34,16 @@ def _schema_with_enums(model_cls) -> dict[str, Any]:
     schema = model_cls.model_json_schema()
     taxonomy = load_taxonomy()
     properties = schema.get("properties", {})
+    category_enum = [c.slug for c in taxonomy.categories]
     if "category_slug" in properties:
-        properties["category_slug"]["enum"] = [c.slug for c in taxonomy.categories]
+        properties["category_slug"]["enum"] = category_enum
     if "priority_slug" in properties:
         properties["priority_slug"]["enum"] = [p.slug for p in taxonomy.priorities]
+    if "secondary_categories" in properties:
+        # Constrain each related-category item to a real taxonomy slug
+        properties["secondary_categories"].setdefault("items", {})["enum"] = (
+            category_enum
+        )
     if "verdict" in properties:
         properties["verdict"]["enum"] = [VERDICT_CONFIRMED, VERDICT_SUSPECT]
     return schema
@@ -124,6 +130,16 @@ class OllamaProvider:
         if priority_slug not in {p.slug for p in taxonomy.priorities}:
             raise AIProviderError(f"Unknown priority: {priority_slug!r}")
 
+    @staticmethod
+    def _clean_secondary(primary: str, secondary: list[str]) -> list[str]:
+        """Drop the primary, unknown slugs and duplicates; keep declared order."""
+        known = {c.slug for c in load_taxonomy().categories}
+        out: list[str] = []
+        for slug in secondary:
+            if slug in known and slug != primary and slug not in out:
+                out.append(slug)
+        return out
+
     async def analyze_complaint(
         self, text: str, photo_notes: list[str] | None = None
     ) -> ComplaintAnalysis:
@@ -138,6 +154,9 @@ class OllamaProvider:
         except ValueError as exc:
             raise AIProviderError(f"Invalid analysis payload: {exc}") from exc
         self._validate_slugs(analysis.category_slug, analysis.priority_slug)
+        analysis.secondary_categories = self._clean_secondary(
+            analysis.category_slug, analysis.secondary_categories
+        )
         return analysis
 
     async def preview_complaint(self, text: str) -> ComplaintPreview:

@@ -52,6 +52,14 @@ classify_base: |
   - signals: metinden alınmış 2-4 kısa anahtar ifade.
 
 classify_full_rules: |
+  - secondary_categories: Şikayetin BİRİNCİL kategorisi category_slug'dır.
+    Anlatılan sorun gerçekten ve önemli ölçüde BAŞKA bir müdürlüğün de görev
+    alanına giriyorsa, en fazla 2 EK kategori slug'ı listele; birincil
+    kategoriyi tekrar yazma ve slug'ları benzersiz tut. Örnek: "sokak köpeği
+    saldırıp ısırdı" → birincil "veterinerlik", ikincil
+    ["guvenlik_ve_istismar"]. Sorun tek konuluysa boş liste ver; yalnızca
+    doldurmak için ilgisiz kategori EKLEME. Bu alan yalnızca bilgi amaçlıdır;
+    önceliği ve birincil yönlendirmeyi DEĞİŞTİRMEZ.
   - masked_text: metnin birebir kopyası; SADECE kişisel veriler (ad soyad,
     telefon, TC kimlik no, e-posta, açık ev adresi) "•" karakterleriyle
     maskelenir: örn. "Ahmet Yılmaz" -> "A•••• Y•••••", "0532 111 22 33" ->

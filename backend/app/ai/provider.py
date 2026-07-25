@@ -6,6 +6,9 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field
 
+# At most this many related (secondary) categories may accompany the primary.
+MAX_SECONDARY_CATEGORIES = 2
+
 
 class PIISpan(BaseModel):
     text: str
@@ -25,8 +28,14 @@ class ComplaintPreview(BaseModel):
 
 class ComplaintAnalysis(ComplaintPreview):
     """Structured LLM output for the full analysis (schema-constrained):
-    classification plus PII masking and moderation."""
+    classification plus related categories, PII masking and moderation."""
 
+    # Additional departments the complaint also touches (informational only —
+    # never changes the primary routing or priority). Empty for single-subject
+    # complaints. Kept off ComplaintPreview so the live preview stays lean.
+    secondary_categories: list[str] = Field(
+        default_factory=list, max_length=MAX_SECONDARY_CATEGORIES
+    )
     masked_text: str
     pii_spans: list[PIISpan]
     moderation_flagged: bool
