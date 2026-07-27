@@ -11,7 +11,7 @@ import {
 } from '../../api/complaints'
 import type { Complaint, ComplaintEvent } from '../../api/types'
 import { AppShell } from '../../components/layout/AppShell'
-import { StatusBadge } from '../../components/ui/badges'
+import { CategoryTag, StatusBadge } from '../../components/ui/badges'
 import { IconList } from '../../components/ui/icons'
 import {
   categoryBySlug,
@@ -198,11 +198,7 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
       <p className={styles.fullText}>{complaint.text}</p>
 
       <div className={styles.chipRow}>
-        {complaint.category_slug && (
-          <span className={styles.metaChip}>
-            {categoryBySlug[complaint.category_slug].label}
-          </span>
-        )}
+        {complaint.category_slug && <CategoryTag category={complaint.category_slug} />}
         {analysisPending && (
           <span className={styles.aiPendingChip}>Yapay zekâ analizi bekleniyor</span>
         )}
@@ -310,9 +306,7 @@ function ComplaintCard({
           <span className={styles.headRef}>{complaint.reference}</span>
           <span aria-hidden="true">·</span>
           {complaint.category_slug ? (
-            <span className={styles.headCat}>
-              {categoryBySlug[complaint.category_slug].label}
-            </span>
+            <CategoryTag category={complaint.category_slug} variant="plain" />
           ) : analysisPending ? (
             <span className={styles.headPending}>AI analizi bekleniyor</span>
           ) : null}

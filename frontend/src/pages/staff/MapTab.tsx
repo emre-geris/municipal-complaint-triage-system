@@ -13,7 +13,7 @@ import {
   priorityBySlug,
   type PrioritySlug,
 } from '../../domain/taxonomy'
-import { ANALYSIS_BADGES, URGENCY_VISUALS } from '../../domain/visuals'
+import { ANALYSIS_BADGES, CATEGORY_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
 import { fmtAgo } from '../../utils/dates'
 import styles from './MapTab.module.css'
 
@@ -131,9 +131,18 @@ export function MapTab() {
             </div>
             <div className={styles.cardText}>{selected.text}</div>
             <div className={styles.cardMeta}>
-              {selected.category_slug
-                ? categoryBySlug[selected.category_slug].label
-                : 'AI analizi bekliyor'}{' '}
+              {selected.category_slug ? (
+                <span
+                  style={{
+                    color: CATEGORY_VISUALS[selected.category_slug].ink,
+                    fontWeight: 600,
+                  }}
+                >
+                  {categoryBySlug[selected.category_slug].label}
+                </span>
+              ) : (
+                'AI analizi bekliyor'
+              )}{' '}
               · {selected.address ?? 'Konum belirtilmedi'}
             </div>
             <div className={styles.cardRef}>

@@ -8,7 +8,7 @@ import { uploadPhotos, useCreateComplaint } from '../../api/complaints'
 import { AppShell } from '../../components/layout/AppShell'
 import { appConfig } from '../../config/appConfig'
 import { categoryBySlug, priorityBySlug } from '../../domain/taxonomy'
-import { URGENCY_VISUALS } from '../../domain/visuals'
+import { CATEGORY_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
 import styles from './ComplaintFormPage.module.css'
 import { LocationPicker, type LatLon } from './LocationPicker'
 
@@ -74,9 +74,14 @@ function AiPreviewPanel({ text }: { text: string }) {
       {result && urgency && (
         <>
           <div className={styles.aiChips} style={{ opacity: preview.status === 'loading' ? 0.55 : 1 }}>
-            <span className={styles.aiChip}>
+            <span
+              className={styles.aiChip}
+              style={{ background: CATEGORY_VISUALS[result.category_slug].bg }}
+            >
               <span className={styles.aiChipTag}>KATEGORİ</span>
-              {categoryBySlug[result.category_slug].label}
+              <span style={{ color: CATEGORY_VISUALS[result.category_slug].ink }}>
+                {categoryBySlug[result.category_slug].label}
+              </span>
             </span>
             <span
               className={styles.aiUrgBadge}

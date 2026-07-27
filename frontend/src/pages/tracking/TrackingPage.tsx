@@ -13,6 +13,7 @@ import {
   statusBySlug,
   type StatusSlug,
 } from '../../domain/taxonomy'
+import { CATEGORY_VISUALS } from '../../domain/visuals'
 import { fmtDayTime } from '../../utils/dates'
 import styles from './TrackingPage.module.css'
 
@@ -272,14 +273,21 @@ function RecentlyResolvedCard({ stats }: { stats: PublicStats | undefined }) {
               <span className={styles.recentMain}>
                 <span className={styles.recentTitle}>{item.masked_text}</span>
                 <span className={styles.recentSub}>
-                  {[
-                    item.address,
-                    item.department_slug
-                      ? categoryByDepartment[item.department_slug].label
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  {item.address}
+                  {item.address && item.department_slug ? ' · ' : ''}
+                  {item.department_slug && (
+                    <span
+                      style={{
+                        color:
+                          CATEGORY_VISUALS[
+                            categoryByDepartment[item.department_slug].slug
+                          ].ink,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {categoryByDepartment[item.department_slug].label}
+                    </span>
+                  )}
                 </span>
               </span>
               <span className={styles.recentDays}>{fmtDurationDays(item.duration_days)}</span>
@@ -615,7 +623,18 @@ export function TrackingPage() {
           <section className={`pop ${styles.historyCard}`}>
             <div className={styles.cardEyebrow}>Durum geçmişi</div>
             <div className={styles.cardHeading}>{result.reference}</div>
-            {metaLine && <div className={styles.historyMeta}>{metaLine}</div>}
+            {metaLine && (
+              <div
+                className={styles.historyMeta}
+                style={
+                  result.category_slug
+                    ? { color: CATEGORY_VISUALS[result.category_slug].ink }
+                    : undefined
+                }
+              >
+                {metaLine}
+              </div>
+            )}
             <p className={styles.historyText}>
               {result.masked_text ??
                 'Şikayetiniz değerlendiriliyor; özet, yapay zekâ analizi tamamlandığında burada görünecek.'}
