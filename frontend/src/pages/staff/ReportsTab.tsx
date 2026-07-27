@@ -20,6 +20,7 @@ import {
 import { fmtDay } from '../../utils/dates'
 import { PERIOD_LABELS, PrintableSummary } from './PrintableSummary'
 import { ReportsTrend } from './ReportsTrend'
+import { buildReportCsv, downloadCsv } from './reportCsv'
 import {
   durationDeltaCopy,
   openDeltaCopy,
@@ -216,9 +217,23 @@ export function ReportsTab() {
           ))}
           <span className={styles.updated}>Güncelleme: {updatedAt}</span>
         </div>
-        <button type="button" className={styles.pdfBtn} onClick={() => window.print()}>
-          PDF olarak indir
-        </button>
+        <div className={styles.toolbarActions}>
+          <button
+            type="button"
+            className={styles.csvBtn}
+            onClick={() =>
+              downloadCsv(
+                `sehir-masasi-rapor-${period}.csv`,
+                buildReportCsv(stats, pub, period),
+              )
+            }
+          >
+            CSV indir
+          </button>
+          <button type="button" className={styles.pdfBtn} onClick={() => window.print()}>
+            PDF olarak indir
+          </button>
+        </div>
       </div>
       <PrintableSummary period={period} />
 
