@@ -204,6 +204,7 @@
 .trendSvg {
   width: 100%;
   height: auto;
+  max-height: 300px;
   display: block;
   margin-top: 6px;
 }

@@ -1,9 +1,10 @@
 import { formatOneDecimal } from '../../components/ui/CountUp'
 import styles from './ReportsTab.module.css'
 
-const W = 820
-const H = 250
-const PAD = { top: 16, right: 46, bottom: 40, left: 36 }
+// Wide, flat viewBox so the full-width chart renders at a comfortable height
+const W = 1000
+const H = 210
+const PAD = { top: 14, right: 46, bottom: 36, left: 36 }
 
 const INCOMING = '#77A6B6'
 const RESOLVED = '#6E9E45'
