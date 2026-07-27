@@ -7,10 +7,22 @@ from app.api.deps import CurrentUser, DbSession
 from app.core import ollama_lifecycle
 from app.models import Complaint, ComplaintEvent, UserRole
 from app.models.complaint import STATUS_COZULDU, STATUS_KAPATILDI
-from app.models.event import EVENT_RATED, EVENT_SECONDARY_EDIT
+from app.models.event import (
+    EVENT_MODERATION_DECISION,
+    EVENT_RATED,
+    EVENT_REANALYSIS,
+    EVENT_SECONDARY_EDIT,
+)
 
-# Staff-internal audit events that never appear in the citizen timeline
-_INTERNAL_EVENT_TYPES = (EVENT_SECONDARY_EDIT,)
+# Staff-internal audit events that never surface in the citizen timeline:
+# secondary-category edits, AI reanalysis runs, and moderation decisions. The
+# citizen still learns any meaningful outcome through the status change and,
+# on rejection, the rejection reason — these events are internal audit noise.
+_INTERNAL_EVENT_TYPES = (
+    EVENT_SECONDARY_EDIT,
+    EVENT_REANALYSIS,
+    EVENT_MODERATION_DECISION,
+)
 from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintListOut,

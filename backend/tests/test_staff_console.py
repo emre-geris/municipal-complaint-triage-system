@@ -141,6 +141,23 @@ def test_moderation_flag_and_clear(client):
     )
 
 
+def test_internal_events_hidden_from_citizen_timeline(client):
+    register_citizen(client)
+    cid = create_complaint(client, text="Bu metin küfür içeriyor, yetkili uyusun.")[
+        "id"
+    ]
+    make_staff(client)
+    # Both actions write audit events that are staff-internal only
+    assert client.post(f"/api/v1/staff/complaints/{cid}/moderation-clear").status_code == 200
+    assert client.post(f"/api/v1/staff/complaints/{cid}/reanalyze").status_code == 202
+
+    login(client, "vatandas@test.tr")
+    events = client.get(f"/api/v1/complaints/{cid}/events").json()["items"]
+    types = {event["event_type"] for event in events}
+    assert "reanalysis" not in types
+    assert "moderation_decision" not in types
+
+
 def _grouped_pair(client):
     """Two different-user complaints that auto-group (unconfirmed)."""
     register_citizen(client, email="b@test.tr", name="B Vatandaş")
