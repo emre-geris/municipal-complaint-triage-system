@@ -141,3 +141,10 @@ a:hover{color:var(--link-hover);text-decoration:underline}
   .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(18,34,28,.44);backdrop-filter:blur(2px);z-index:65;opacity:0;pointer-events:none;transition:opacity .32s ease}
   .sidebar-backdrop.is-open{opacity:1;pointer-events:auto}
 }
+/* ---- printable period summary (Raporlar → "PDF olarak indir") ---- */
+.report-print{display:none}
+@media print{
+  body>*:not(.report-print){display:none!important}
+  .report-print{display:block!important}
+  @page{margin:14mm}
+}

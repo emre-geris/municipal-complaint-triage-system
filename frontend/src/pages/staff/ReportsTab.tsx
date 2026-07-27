@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
+import type { StaffStats } from '../../api/types'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { categoryBySlug, priorityBySlug } from '../../domain/taxonomy'
 import { CATEGORY_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
+import { PERIOD_LABELS, PrintableSummary } from './PrintableSummary'
 import {
   durationDeltaCopy,
   openDeltaCopy,
@@ -65,8 +67,35 @@ export function ReportsTab() {
   const rating = pub?.satisfaction_avg ?? null
   const starCount = rating !== null ? Math.round(rating) : 0
 
+  const [summaryPeriod, setSummaryPeriod] = useState<StaffStats['period']>('30d')
+
   return (
     <main className={`tabpane ${styles.root}`}>
+      <div className={styles.summaryBar}>
+        <span className={styles.summaryTitle}>Dönemsel özet</span>
+        <select
+          className={styles.summarySelect}
+          value={summaryPeriod}
+          onChange={(event) =>
+            setSummaryPeriod(event.target.value as StaffStats['period'])
+          }
+          aria-label="Özet dönemi"
+        >
+          {(['30d', '90d', 'all'] as const).map((value) => (
+            <option key={value} value={value}>
+              {PERIOD_LABELS[value]}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className={styles.pdfBtn}
+          onClick={() => window.print()}
+        >
+          PDF olarak indir
+        </button>
+      </div>
+      <PrintableSummary period={summaryPeriod} />
       {(statsError || pubError) && (
         <p className={styles.loadError} role="alert">
           Rapor verileri yüklenemedi. Bağlantınızı kontrol edin; sayfa otomatik
