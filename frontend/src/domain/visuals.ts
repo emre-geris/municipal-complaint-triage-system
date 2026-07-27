@@ -5,7 +5,7 @@
  * values, mirrored here for dynamic/inline contexts (badges, rows,
  * Leaflet pins) that tokens.css cannot reach.
  */
-import type { PrioritySlug, StatusSlug } from './taxonomy'
+import type { CategorySlug, PrioritySlug, StatusSlug } from './taxonomy'
 
 export interface UrgencyVisual {
   badgeBg: string
@@ -49,6 +49,34 @@ export const URGENCY_VISUALS: Record<PrioritySlug, UrgencyVisual> = {
     rowBg: '#fff',
     rowBorder: '#EAEFEA',
   },
+}
+
+export interface CategoryVisual {
+  /** Vivid hue — dots, left-edge accents, chart bars, map swatches. */
+  accent: string
+  /** Soft tint — chip background. */
+  bg: string
+  /** Darkened hue — chip/label text (AA-legible on `bg` and on white). */
+  ink: string
+}
+
+/**
+ * Evocative per-category colors (user decision 2026-07-27): each category
+ * carries one memorable hue used consistently everywhere (Su=blue,
+ * Çevre=green, …). Hues are chosen to stay distinct from the priority
+ * palette (red/amber/gold/gray) so a row's category and urgency never
+ * read as the same signal. This is the sanctioned inline-color home for
+ * dynamic category contexts (chips, rows, bars, pins).
+ */
+export const CATEGORY_VISUALS: Record<CategorySlug, CategoryVisual> = {
+  guvenlik_ve_istismar: { accent: '#8257A8', bg: '#EFEAF6', ink: '#5E3D86' },
+  yapi_ve_altyapi: { accent: '#C06B45', bg: '#F6E9E2', ink: '#9A4E2C' },
+  su_ve_kanalizasyon: { accent: '#2E77B5', bg: '#E3EDF6', ink: '#235C8C' },
+  cevre_ve_temizlik: { accent: '#3E9E5B', bg: '#E3F1E8', ink: '#2E7A45' },
+  ulasim_ve_trafik: { accent: '#C79A3A', bg: '#F5EEDB', ink: '#8A6A1E' },
+  zabita_ve_kamu_duzeni: { accent: '#4C5560', bg: '#E9EBEE', ink: '#3A424C' },
+  veterinerlik: { accent: '#2E9C9C', bg: '#E1F0F0', ink: '#1F7A7A' },
+  genel_diger: { accent: '#7C8A92', bg: '#EBEEEF', ink: '#55636B' },
 }
 
 export interface StatusVisual {
