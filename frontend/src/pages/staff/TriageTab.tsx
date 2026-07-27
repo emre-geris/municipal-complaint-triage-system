@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import { apiErrorMessage } from '../../api/client'
 import { useStaffQueue } from '../../api/staff'
 import type { StaffQueueItem } from '../../api/types'
+import { CategoryTag } from '../../components/ui/badges'
 import { IconList } from '../../components/ui/icons'
 import {
   CATEGORY_SLUGS,
@@ -110,7 +111,9 @@ function QueueRow({
         </span>
       </span>
       {item.category_slug ? (
-        <span className={styles.rowCat}>{categoryBySlug[item.category_slug].label}</span>
+        <span className={styles.rowCat}>
+          <CategoryTag category={item.category_slug} variant="plain" />
+        </span>
       ) : (
         <span className={styles.rowCatPending}>
           {item.analysis_status === 'failed' ? 'Analiz başarısız' : 'AI analizi bekliyor'}

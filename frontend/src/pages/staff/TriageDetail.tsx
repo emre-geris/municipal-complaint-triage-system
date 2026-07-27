@@ -16,6 +16,7 @@ import {
   useUpdateComplaintStatus,
 } from '../../api/staff'
 import type { StaffContact } from '../../api/types'
+import { CategoryTag } from '../../components/ui/badges'
 import {
   CATEGORY_SLUGS,
   STATUS_SLUGS,
@@ -191,76 +192,13 @@ export function TriageDetail({
           />
           {statusBySlug[detail.status].label}
         </span>
-        {detail.category_slug && (
-          <span className={styles.detailCat}>
-            {categoryBySlug[detail.category_slug].label}
-          </span>
-        )}
+        {detail.category_slug && <CategoryTag category={detail.category_slug} />}
         {detail.report_count > 1 && (
           <span className={styles.tagReports}>+{detail.report_count} bildirim</span>
         )}
         {detail.moderation_flagged && (
           <span className={styles.tagModeration}>moderasyon</span>
         )}
-      </div>
-
-      <p className={styles.fullText}>{detail.text}</p>
-
-      {photoItems.length > 0 && (
-        <div className={styles.photoGrid}>
-          {photoItems.map((photo) => (
-            <a
-              key={photo.id}
-              href={mediaUrl(photo.id)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <img
-                className={styles.photoThumb}
-                src={mediaUrl(photo.id)}
-                alt={photo.original_name}
-              />
-            </a>
-          ))}
-        </div>
-      )}
-
-      <div className={styles.locRow}>
-        <span aria-hidden="true" className={styles.locPin}>
-          📍
-        </span>
-        {detail.address ?? 'Konum belirtilmedi'}
-        {detail.lat !== null && detail.lon !== null && (
-          <button
-            className={styles.mapLink}
-            onClick={() => navigate(`/personel/harita?ac=${detail.id}`)}
-          >
-            Haritada gör
-          </button>
-        )}
-      </div>
-
-      <div className={styles.cardBox}>
-        <div className={styles.cardBoxHead}>
-          <span className={styles.cardBoxTitle}>İletişim Bilgileri</span>
-          <button
-            className={styles.revealBtn}
-            onClick={handleReveal}
-            disabled={reveal.isPending}
-          >
-            {contactVisible ? 'Maskele' : 'Bilgileri Gör'}
-          </button>
-        </div>
-        <div className={styles.contactLine}>{contact.name}</div>
-        <div className={styles.contactLine}>{contact.phone ?? '—'}</div>
-        <div className={styles.contactLine}>{contact.email}</div>
-        {errorText(reveal.error) && (
-          <div className={styles.actionError}>{errorText(reveal.error)}</div>
-        )}
-        <div className={styles.kvkkNote}>
-          Kişisel veriler varsayılan olarak maskelidir. Görüntüleme işlemi kayıt
-          altına alınır (KVKK).
-        </div>
       </div>
 
       <div className={styles.aiPanel}>
@@ -349,6 +287,65 @@ export function TriageDetail({
         {errorText(reanalyze.error) && (
           <div className={styles.actionError}>{errorText(reanalyze.error)}</div>
         )}
+      </div>
+
+      <p className={styles.fullText}>{detail.text}</p>
+
+      {photoItems.length > 0 && (
+        <div className={styles.photoGrid}>
+          {photoItems.map((photo) => (
+            <a
+              key={photo.id}
+              href={mediaUrl(photo.id)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <img
+                className={styles.photoThumb}
+                src={mediaUrl(photo.id)}
+                alt={photo.original_name}
+              />
+            </a>
+          ))}
+        </div>
+      )}
+
+      <div className={styles.locRow}>
+        <span aria-hidden="true" className={styles.locPin}>
+          📍
+        </span>
+        {detail.address ?? 'Konum belirtilmedi'}
+        {detail.lat !== null && detail.lon !== null && (
+          <button
+            className={styles.mapLink}
+            onClick={() => navigate(`/personel/harita?ac=${detail.id}`)}
+          >
+            Haritada gör
+          </button>
+        )}
+      </div>
+
+      <div className={styles.cardBox}>
+        <div className={styles.cardBoxHead}>
+          <span className={styles.cardBoxTitle}>İletişim Bilgileri</span>
+          <button
+            className={styles.revealBtn}
+            onClick={handleReveal}
+            disabled={reveal.isPending}
+          >
+            {contactVisible ? 'Maskele' : 'Bilgileri Gör'}
+          </button>
+        </div>
+        <div className={styles.contactLine}>{contact.name}</div>
+        <div className={styles.contactLine}>{contact.phone ?? '—'}</div>
+        <div className={styles.contactLine}>{contact.email}</div>
+        {errorText(reveal.error) && (
+          <div className={styles.actionError}>{errorText(reveal.error)}</div>
+        )}
+        <div className={styles.kvkkNote}>
+          Kişisel veriler varsayılan olarak maskelidir. Görüntüleme işlemi kayıt
+          altına alınır (KVKK).
+        </div>
       </div>
 
       {detail.moderation_flagged && (
