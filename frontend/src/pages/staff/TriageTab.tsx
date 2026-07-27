@@ -19,6 +19,7 @@ import {
 } from '../../domain/taxonomy'
 import {
   ANALYSIS_BADGES,
+  CATEGORY_VISUALS,
   ROW_SELECTED,
   ROW_SHADOW,
   STATUS_VISUALS,
@@ -170,53 +171,89 @@ export function TriageTab() {
   })
   const items = queue?.items ?? []
 
-  const chipClass = (active: boolean) =>
-    active ? `${styles.chip} ${styles.chipActive}` : styles.chip
-
   return (
     <div className={`tabpane ${styles.root}`}>
       <div className={styles.filters}>
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Aciliyet</span>
           <div className={styles.chipRow}>
-            {PRIORITY_SLUGS.map((slug) => (
-              <button
-                key={slug}
-                className={chipClass(fUrg === slug)}
-                onClick={() => setFUrg(fUrg === slug ? null : slug)}
-              >
-                <span aria-hidden="true">{priorityBySlug[slug].icon}</span>
-                {priorityBySlug[slug].label}
-              </button>
-            ))}
+            {PRIORITY_SLUGS.map((slug) => {
+              const active = fUrg === slug
+              const v = URGENCY_VISUALS[slug]
+              return (
+                <button
+                  key={slug}
+                  className={styles.chip}
+                  style={
+                    active
+                      ? { background: v.badgeBg, borderColor: v.badgeBg, color: v.badgeFg }
+                      : undefined
+                  }
+                  onClick={() => setFUrg(active ? null : slug)}
+                >
+                  <span aria-hidden="true" style={active ? undefined : { color: v.pin }}>
+                    {priorityBySlug[slug].icon}
+                  </span>
+                  {priorityBySlug[slug].label}
+                </button>
+              )
+            })}
           </div>
         </div>
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Durum</span>
           <div className={styles.chipRow}>
-            {STATUS_SLUGS.map((slug) => (
-              <button
-                key={slug}
-                className={chipClass(fStatus === slug)}
-                onClick={() => setFStatus(fStatus === slug ? null : slug)}
-              >
-                {statusBySlug[slug].label}
-              </button>
-            ))}
+            {STATUS_SLUGS.map((slug) => {
+              const active = fStatus === slug
+              const v = STATUS_VISUALS[slug]
+              return (
+                <button
+                  key={slug}
+                  className={styles.chip}
+                  style={
+                    active
+                      ? { background: v.bg, borderColor: v.dot, color: v.fg }
+                      : undefined
+                  }
+                  onClick={() => setFStatus(active ? null : slug)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={styles.filterDot}
+                    style={{ background: v.dot }}
+                  />
+                  {statusBySlug[slug].label}
+                </button>
+              )
+            })}
           </div>
         </div>
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Kategori</span>
           <div className={styles.chipRow}>
-            {CATEGORY_SLUGS.map((slug) => (
-              <button
-                key={slug}
-                className={chipClass(fCat === slug)}
-                onClick={() => setFCat(fCat === slug ? null : slug)}
-              >
-                {categoryBySlug[slug].label}
-              </button>
-            ))}
+            {CATEGORY_SLUGS.map((slug) => {
+              const active = fCat === slug
+              const v = CATEGORY_VISUALS[slug]
+              return (
+                <button
+                  key={slug}
+                  className={styles.chip}
+                  style={
+                    active
+                      ? { background: v.ink, borderColor: v.ink, color: '#fff' }
+                      : undefined
+                  }
+                  onClick={() => setFCat(active ? null : slug)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={styles.filterDot}
+                    style={{ background: active ? '#fff' : v.accent }}
+                  />
+                  {categoryBySlug[slug].label}
+                </button>
+              )
+            })}
           </div>
         </div>
         <span className={styles.countLabel}>

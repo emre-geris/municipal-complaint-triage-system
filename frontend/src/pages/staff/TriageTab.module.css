@@ -67,6 +67,15 @@
   color: #fff;
 }
 
+/* Domain-color dot on the category/status filter chips */
+.filterDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
 .countLabel {
   margin-left: auto;
   font: 500 12.5px var(--font-body);
