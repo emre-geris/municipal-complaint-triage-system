@@ -228,6 +228,21 @@
   cursor: pointer;
 }
 
+/* "Raporlarda gör →" — summary→source link on the analytical cards */
+.reportLink {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--link);
+  font: 600 12px var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.reportLink:hover {
+  text-decoration: underline;
+}
+
 /* ---- density map card ---- */
 
 .mapCard {

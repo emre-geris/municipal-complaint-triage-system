@@ -78,7 +78,7 @@ export function StaffShell() {
   const pageTitle = TITLES[tab][0]
   const pageSub =
     tab === 'raporlar'
-      ? `${new Date().toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })} · son 30 gün`
+      ? `${new Date().toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })} · dönemsel rapor`
       : TITLES[tab][1]
   const navIndex = NAV_ITEMS.findIndex((item) => item.key === tab)
   const openCount = stats?.open_count ?? 0

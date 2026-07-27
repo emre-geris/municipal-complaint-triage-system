@@ -234,6 +234,12 @@ export function OverviewTab() {
           <div className={`${styles.card} ${styles.chartCard}`}>
             <div className={styles.chartHead}>
               <div className={styles.cardTitle}>Çözüm Süresi Dağılımı</div>
+              <button
+                className={styles.reportLink}
+                onClick={() => navigate('/personel/raporlar')}
+              >
+                Raporlarda gör →
+              </button>
               <div className={styles.periodWrap} ref={periodRef}>
                 <button
                   className={styles.periodBtn}
@@ -373,6 +379,12 @@ export function OverviewTab() {
           <div className={`anim in ${styles.card} ${styles.unitCard}`}>
             <div className={styles.chartHead}>
               <div className={styles.cardTitle}>Kategorilere Göre Çözüm Oranı</div>
+              <button
+                className={styles.reportLink}
+                onClick={() => navigate('/personel/raporlar')}
+              >
+                Raporlarda gör →
+              </button>
               {departmentRates.length > TOP_DEPARTMENTS && (
                 <button
                   className={styles.linkBtn}
