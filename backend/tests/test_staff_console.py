@@ -273,4 +273,25 @@ def test_staff_stats_shape(client):
     assert split["kritik"] == {"priority_slug": "kritik", "count": 1, "pct": 100}
     assert split["dusuk"]["count"] == 0 and split["dusuk"]["pct"] == 0
 
+    # Durum dağılımı: one resolved (first) + one open (second)
+    assert [row["status_slug"] for row in stats["status_counts"]] == [
+        "alindi",
+        "islemde",
+        "cozuldu",
+        "kapatildi",
+        "reddedildi",
+    ]
+    status_counts = {row["status_slug"]: row["count"] for row in stats["status_counts"]}
+    assert status_counts["cozuldu"] == 1
+    assert status_counts["alindi"] == 1
+
+    # Puan dağılımı: resolved complaint is unrated → all five buckets zero
+    assert stats["rating_distribution"] == [
+        {"rating": r, "count": 0} for r in range(1, 6)
+    ]
+
+    # Haftalık gelen: both complaints created just now → total 2 across 8 weeks
+    assert len(stats["weekly_incoming"]) == 8
+    assert sum(stats["weekly_incoming"]) == 2
+
     assert client.get("/api/v1/stats/staff?period=hafta").status_code == 422

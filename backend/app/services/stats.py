@@ -17,6 +17,16 @@ from app.models.complaint import (
     STATUS_COZULDU,
     STATUS_ISLEMDE,
     STATUS_KAPATILDI,
+    STATUS_REDDEDILDI,
+)
+
+# Canonical status order for the reports "durum dağılımı"
+STATUS_ORDER = (
+    STATUS_ALINDI,
+    STATUS_ISLEMDE,
+    STATUS_COZULDU,
+    STATUS_KAPATILDI,
+    STATUS_REDDEDILDI,
 )
 
 RESOLVED_STATUSES = (STATUS_COZULDU, STATUS_KAPATILDI)
@@ -265,6 +275,27 @@ async def staff_stats(db: AsyncSession, period: str) -> dict:
         for slug, _ in sorted(priority_order().items(), key=lambda item: item[1])
     ]
 
+    # Durum dağılımı: every complaint's current status (snapshot funnel)
+    status_counts = [
+        {"status_slug": slug, "count": sum(1 for c in complaints if c.status == slug)}
+        for slug in STATUS_ORDER
+    ]
+
+    # Puan dağılımı: 1–5 star counts among this period's resolved complaints
+    rating_distribution = [
+        {"rating": r, "count": sum(1 for c in current if c.rating == r)}
+        for r in range(1, 6)
+    ]
+
+    # Haftalık gelen (created_at) — pairs with public_stats.weekly_resolved
+    weekly_incoming: list[int] = []
+    for i in range(WEEKLY_BUCKETS - 1, -1, -1):
+        start = now - timedelta(weeks=i + 1)
+        end = now - timedelta(weeks=i)
+        weekly_incoming.append(
+            sum(1 for c in complaints if start <= ensure_utc(c.created_at) < end)
+        )
+
     return {
         "period": period,
         "open_count": open_count,
@@ -278,4 +309,7 @@ async def staff_stats(db: AsyncSession, period: str) -> dict:
         "department_rates": department_rates,
         "category_counts": category_counts,
         "priority_split": priority_split,
+        "status_counts": status_counts,
+        "rating_distribution": rating_distribution,
+        "weekly_incoming": weekly_incoming,
     }
