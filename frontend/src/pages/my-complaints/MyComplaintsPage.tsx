@@ -54,15 +54,11 @@ function eventLine(event: ComplaintEvent): { text: string; dot: string } {
         text: 'İletişim bilgileriniz yetkili personel tarafından görüntülendi (KVKK kaydı).',
         dot: STATUS_VISUALS.islemde.dot,
       }
-    case 'reanalysis':
-      return { text: 'Yapay zekâ analizi yenilendi.', dot: STATUS_VISUALS.islemde.dot }
     case 'objection':
       return {
         text: 'İtirazınız kaydedildi; şikayetiniz yeniden işleme alındı.',
         dot: URGENCY_VISUALS.kritik.badgeBg,
       }
-    case 'moderation_decision':
-      return { text: 'Moderasyon değerlendirmesi sonuçlandı.', dot: STATUS_VISUALS.alindi.dot }
     case 'duplicate_grouped':
       return { text: 'Benzer bildirimlerle gruplandı.', dot: STATUS_VISUALS.alindi.dot }
     case 'rated': {
