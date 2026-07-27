@@ -4,9 +4,22 @@ import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import type { StaffStats } from '../../api/types'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
-import { categoryBySlug, priorityBySlug } from '../../domain/taxonomy'
-import { CATEGORY_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
+import {
+  categoryByDepartment,
+  categoryBySlug,
+  priorityBySlug,
+  statusBySlug,
+} from '../../domain/taxonomy'
+import {
+  CATEGORY_VISUALS,
+  DURATION_BAR_GRADIENTS,
+  STAR_VISUALS,
+  STATUS_VISUALS,
+  URGENCY_VISUALS,
+} from '../../domain/visuals'
+import { fmtDay } from '../../utils/dates'
 import { PERIOD_LABELS, PrintableSummary } from './PrintableSummary'
+import { ReportsTrend } from './ReportsTrend'
 import {
   durationDeltaCopy,
   openDeltaCopy,
@@ -15,6 +28,8 @@ import {
   type DeltaTone,
 } from './deltaCopy'
 import styles from './ReportsTab.module.css'
+
+const PERIODS: StaffStats['period'][] = ['30d', '90d', 'all']
 
 const DELTA_CLASS: Record<DeltaTone, string> = {
   good: styles.deltaGood,
@@ -45,164 +60,304 @@ function KpiCard({
   )
 }
 
+function SectionHeader({
+  eyebrow,
+  title,
+  note,
+}: {
+  eyebrow: string
+  title: string
+  note?: string
+}) {
+  return (
+    <div className={styles.sectionHead}>
+      <span className={styles.sectionEyebrow}>{eyebrow}</span>
+      <h2 className={styles.sectionTitle}>
+        {title}
+        {note && <span className={styles.sectionNote}> — {note}</span>}
+      </h2>
+    </div>
+  )
+}
+
+interface BarRow {
+  key: string
+  label: ReactNode
+  color: string
+  value: number
+}
+
+function BarList({ rows, empty }: { rows: BarRow[]; empty: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  if (rows.length === 0) return <div className={styles.emptyNote}>{empty}</div>
+  return (
+    <div className={styles.barList}>
+      {rows.map((row) => (
+        <div key={row.key} className={styles.barRow}>
+          <span className={styles.barLabel}>{row.label}</span>
+          <div className={styles.barTrack}>
+            <div
+              className={styles.barFill}
+              style={{
+                width: `${Math.round((row.value / max) * 100)}%`,
+                background: row.color,
+              }}
+            />
+          </div>
+          <span className={styles.barValue}>{row.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function DistCard({
+  title,
+  note,
+  children,
+}: {
+  title: string
+  note?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={styles.card}>
+      <div className={styles.cardTitle}>
+        {title}
+        {note && <span className={styles.cardTitleNote}> — {note}</span>}
+      </div>
+      {children}
+    </div>
+  )
+}
+
 /**
- * Raporlar: 30-day KPI cards, open-complaint category bars, the urgency
- * split stacked bar and the citizen satisfaction card — all from the
- * staff/public stats endpoints (real ratings per the 2026-07-13 decision).
+ * Raporlar: the analytical reporting suite. A period selector drives the
+ * whole page (staff + public stats); sections cover a KPI band, the weekly
+ * trend, distributions, category performance, satisfaction and a recent-
+ * resolutions log, plus PDF/CSV export. Genel Bakış is the curated summary
+ * of this page.
  */
 export function ReportsTab() {
-  const { data: stats, isLoading: statsLoading, isError: statsError } = useStaffStats('30d')
-  const { data: pub, isLoading: pubLoading, isError: pubError } = usePublicStats('30d')
-  const loading = statsLoading || pubLoading
+  const [period, setPeriod] = useState<StaffStats['period']>('30d')
+  const { data: stats, isError: statsError } = useStaffStats(period)
+  const { data: pub, isError: pubError } = usePublicStats(period)
+  const error = statsError || pubError
 
-  const categories = stats?.category_counts ?? []
-  const maxCount = Math.max(1, ...categories.map((row) => row.count))
-
-  const split = stats?.priority_split ?? []
-  const splitTotal = split.reduce((sum, row) => sum + row.count, 0)
-  const splitAria = `Aciliyet dağılımı: ${split
-    .map((row) => `${priorityBySlug[row.priority_slug].label} %${row.pct}`)
-    .join(', ')}`
+  const rates = stats?.department_rates ?? []
+  const totalAll = rates.reduce((sum, r) => sum + r.total, 0)
+  const resolvedAll = rates.reduce((sum, r) => sum + r.resolved, 0)
+  const overallRate = totalAll > 0 ? Math.round((resolvedAll / totalAll) * 100) : null
 
   const rating = pub?.satisfaction_avg ?? null
   const starCount = rating !== null ? Math.round(rating) : 0
+  const ratingDist = stats?.rating_distribution ?? []
+  const maxRating = Math.max(1, ...ratingDist.map((r) => r.count))
 
-  const [summaryPeriod, setSummaryPeriod] = useState<StaffStats['period']>('30d')
+  const updatedAt = new Date().toLocaleString('tr-TR', {
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  const categoryRows: BarRow[] = (stats?.category_counts ?? []).map((row) => ({
+    key: row.category_slug,
+    label: (
+      <span style={{ color: CATEGORY_VISUALS[row.category_slug].ink }}>
+        {categoryBySlug[row.category_slug].label}
+      </span>
+    ),
+    color: CATEGORY_VISUALS[row.category_slug].accent,
+    value: row.count,
+  }))
+
+  const priorityRows: BarRow[] = (stats?.priority_split ?? [])
+    .filter((row) => row.count > 0)
+    .map((row) => ({
+      key: row.priority_slug,
+      label: priorityBySlug[row.priority_slug].label,
+      color: URGENCY_VISUALS[row.priority_slug].pin,
+      value: row.count,
+    }))
+
+  const statusRows: BarRow[] = (stats?.status_counts ?? []).map((row) => ({
+    key: row.status_slug,
+    label: statusBySlug[row.status_slug].label,
+    color: STATUS_VISUALS[row.status_slug].dot,
+    value: row.count,
+  }))
+
+  const durationRows: BarRow[] = (stats?.duration_histogram ?? []).map((row, index) => ({
+    key: row.label,
+    label: row.label,
+    color: DURATION_BAR_GRADIENTS[index] ?? DURATION_BAR_GRADIENTS[DURATION_BAR_GRADIENTS.length - 1],
+    value: row.count,
+  }))
+
+  const recent = pub?.recently_resolved ?? []
 
   return (
     <main className={`tabpane ${styles.root}`}>
-      <div className={styles.summaryBar}>
-        <span className={styles.summaryTitle}>Dönemsel özet</span>
-        <select
-          className={styles.summarySelect}
-          value={summaryPeriod}
-          onChange={(event) =>
-            setSummaryPeriod(event.target.value as StaffStats['period'])
-          }
-          aria-label="Özet dönemi"
-        >
-          {(['30d', '90d', 'all'] as const).map((value) => (
-            <option key={value} value={value}>
+      <div className={styles.toolbar}>
+        <div className={styles.periodTabs} role="group" aria-label="Rapor dönemi">
+          {PERIODS.map((value) => (
+            <button
+              key={value}
+              className={
+                period === value
+                  ? `${styles.periodTab} ${styles.periodTabActive}`
+                  : styles.periodTab
+              }
+              onClick={() => setPeriod(value)}
+            >
               {PERIOD_LABELS[value]}
-            </option>
+            </button>
           ))}
-        </select>
-        <button
-          type="button"
-          className={styles.pdfBtn}
-          onClick={() => window.print()}
-        >
+          <span className={styles.updated}>Güncelleme: {updatedAt}</span>
+        </div>
+        <button type="button" className={styles.pdfBtn} onClick={() => window.print()}>
           PDF olarak indir
         </button>
       </div>
-      <PrintableSummary period={summaryPeriod} />
-      {(statsError || pubError) && (
+      <PrintableSummary period={period} />
+
+      {error && (
         <p className={styles.loadError} role="alert">
-          Rapor verileri yüklenemedi. Bağlantınızı kontrol edin; sayfa otomatik
-          olarak yeniden dener.
+          Rapor verileri yüklenemedi. Bağlantınızı kontrol edin; sayfa otomatik olarak
+          yeniden dener.
         </p>
       )}
-      <div className={`rg4 ${styles.kpiGrid}`}>
-        <KpiCard
-          label="Açık şikayet"
-          value={stats ? formatInt(stats.open_count) : '—'}
-          delta={openDeltaCopy(stats?.open_delta_pct ?? null)}
-        />
-        <KpiCard
-          label="Ort. çözüm süresi"
-          value={
-            stats?.avg_resolution_days != null
-              ? formatOneDecimal(stats.avg_resolution_days)
-              : '—'
-          }
-          unit="gün"
-          delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null)}
-        />
-        <KpiCard
-          label="Bu ay çözülen"
-          value={stats ? formatInt(stats.resolved_count) : '—'}
-          delta={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null)}
-        />
-        <KpiCard
-          label="Kritik bekleyen"
-          value={stats ? formatInt(stats.critical_pending) : '—'}
-          delta={{ tone: 'bad', text: 'Hedef: 0 — anlık takip' }}
-        />
-      </div>
 
-      <div className={`rg2 ${styles.grid}`}>
-        <div className={styles.card}>
-          <div className={styles.cardTitle}>
-            Kategori dağılımı <span className={styles.cardTitleNote}>— açık şikayetler</span>
-          </div>
-          <div className={styles.catRows}>
-            {categories.map((row) => (
-              <div key={row.category_slug} className={styles.catRow}>
-                <span
-                  className={styles.catLabel}
-                  style={{ color: CATEGORY_VISUALS[row.category_slug].ink }}
-                >
-                  {categoryBySlug[row.category_slug].label}
-                </span>
-                <div className={styles.catTrack}>
-                  <div
-                    className={styles.catFill}
-                    style={{
-                      width: `${Math.round((row.count / maxCount) * 100)}%`,
-                      background: CATEGORY_VISUALS[row.category_slug].accent,
-                    }}
-                  />
-                </div>
-                <span className={styles.catCount}>{row.count}</span>
-              </div>
-            ))}
-            {categories.length === 0 && (
-              <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
-                {loading ? 'Yükleniyor…' : 'Sınıflandırılmış açık şikayet bulunmuyor.'}
-              </div>
-            )}
-          </div>
+      <section className={styles.section}>
+        <div className={styles.kpiGrid}>
+          <KpiCard
+            label="Açık şikayet"
+            value={stats ? formatInt(stats.open_count) : '—'}
+            delta={openDeltaCopy(stats?.open_delta_pct ?? null)}
+          />
+          <KpiCard
+            label="Bu dönem çözülen"
+            value={stats ? formatInt(stats.resolved_count) : '—'}
+            delta={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null)}
+          />
+          <KpiCard
+            label="Ort. çözüm süresi"
+            value={
+              stats?.avg_resolution_days != null
+                ? formatOneDecimal(stats.avg_resolution_days)
+                : '—'
+            }
+            unit="gün"
+            delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null)}
+          />
+          <KpiCard
+            label="Çözüm oranı"
+            value={overallRate != null ? `%${overallRate}` : '—'}
+            delta={{ tone: 'muted', text: 'toplam çözülen / toplam' }}
+          />
+          <KpiCard
+            label="Kritik bekleyen"
+            value={stats ? formatInt(stats.critical_pending) : '—'}
+            delta={{ tone: 'bad', text: 'Hedef: 0 — anlık takip' }}
+          />
+          <KpiCard
+            label="Memnuniyet"
+            value={rating !== null ? formatOneDecimal(rating) : '—'}
+            unit={rating !== null ? '/5' : undefined}
+            delta={{
+              tone: 'muted',
+              text: pub ? `${pub.satisfaction_count} geri bildirim` : '—',
+            }}
+          />
         </div>
+      </section>
 
-        <div className={styles.sideColumn}>
-          <div className={styles.card}>
-            <div className={styles.cardTitle}>Aciliyet dağılımı</div>
-            {splitTotal > 0 ? (
-              <>
-                <div className={styles.splitBar} role="img" aria-label={splitAria}>
-                  {split.map((row) => (
-                    <div
-                      key={row.priority_slug}
-                      style={{
-                        width: `${row.pct}%`,
-                        background: URGENCY_VISUALS[row.priority_slug].pin,
-                      }}
-                      title={priorityBySlug[row.priority_slug].label}
-                    />
-                  ))}
-                </div>
-                <div className={styles.splitLegend}>
-                  {split.map((row) => (
-                    <span key={row.priority_slug} className={styles.splitLegendItem}>
-                      <span
-                        className={styles.splitSwatch}
-                        style={{ background: URGENCY_VISUALS[row.priority_slug].pin }}
-                        aria-hidden="true"
-                      />
-                      {priorityBySlug[row.priority_slug].label} %{row.pct}
-                    </span>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
-                {loading ? 'Yükleniyor…' : 'Sınıflandırılmış açık şikayet bulunmuyor.'}
-              </div>
-            )}
-          </div>
+      <section className={styles.section}>
+        <SectionHeader eyebrow="EĞİLİM" title="Haftalık Gelen ve Çözülen" note="son 8 hafta" />
+        <div className={styles.card}>
+          <ReportsTrend
+            incoming={stats?.weekly_incoming ?? []}
+            resolved={pub?.weekly_resolved ?? []}
+            avgDays={pub?.weekly_avg_days ?? []}
+            loading={!stats || !pub}
+          />
+        </div>
+      </section>
 
-          <div className={styles.card}>
-            <div className={styles.cardTitle}>Vatandaş memnuniyeti</div>
+      <section className={styles.section}>
+        <SectionHeader eyebrow="DAĞILIMLAR" title="Dağılımlar" />
+        <div className={styles.distGrid}>
+          <DistCard title="Kategori" note="açık şikayetler">
+            <BarList rows={categoryRows} empty="Sınıflandırılmış açık şikayet yok." />
+          </DistCard>
+          <DistCard title="Aciliyet" note="açık şikayetler">
+            <BarList rows={priorityRows} empty="Sınıflandırılmış açık şikayet yok." />
+          </DistCard>
+          <DistCard title="Durum" note="tüm şikayetler">
+            <BarList rows={statusRows} empty="Şikayet bulunmuyor." />
+          </DistCard>
+          <DistCard title="Çözüm Süresi" note="bu dönem çözülenler">
+            <BarList rows={durationRows} empty="Bu dönemde çözülen şikayet yok." />
+          </DistCard>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <SectionHeader eyebrow="PERFORMANS" title="Kategori Performansı" />
+        <div className={styles.card}>
+          {rates.length > 0 ? (
+            <table className={styles.perfTable}>
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th className={styles.numCol}>Toplam</th>
+                  <th className={styles.numCol}>Çözülen</th>
+                  <th className={styles.rateCol}>Çözüm oranı</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rates.map((row) => {
+                  const category = categoryByDepartment[row.department_slug]
+                  return (
+                    <tr key={row.department_slug}>
+                      <td>
+                        <span
+                          className={styles.perfDot}
+                          style={{ background: CATEGORY_VISUALS[category.slug].accent }}
+                        />
+                        {category.label}
+                      </td>
+                      <td className={styles.numCol}>{row.total}</td>
+                      <td className={styles.numCol}>{row.resolved}</td>
+                      <td className={styles.rateCol}>
+                        <div className={styles.rateBarWrap}>
+                          <div className={styles.rateTrack}>
+                            <div
+                              className={styles.rateFill}
+                              style={{
+                                width: `${row.rate_pct}%`,
+                                background: CATEGORY_VISUALS[category.slug].accent,
+                              }}
+                            />
+                          </div>
+                          <span className={styles.ratePct}>%{row.rate_pct}</span>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <div className={styles.emptyNote}>Kategori performans verisi bulunmuyor.</div>
+          )}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.rg2col}>
+          <DistCard title="Vatandaş Memnuniyeti">
             {rating !== null ? (
               <>
                 <div className={styles.satRow}>
@@ -219,15 +374,70 @@ export function ReportsTab() {
                   {pub!.satisfaction_count} geri bildirim · çözülenlerin %
                   {pub!.rated_share_pct ?? 0}'i puanlandı
                 </div>
+                <div className={styles.ratingDist}>
+                  {[5, 4, 3, 2, 1].map((star) => {
+                    const count = ratingDist.find((r) => r.rating === star)?.count ?? 0
+                    return (
+                      <div key={star} className={styles.ratingRow}>
+                        <span className={styles.ratingStar} style={{ color: STAR_VISUALS.on }}>
+                          {star}★
+                        </span>
+                        <div className={styles.barTrack}>
+                          <div
+                            className={styles.barFill}
+                            style={{
+                              width: `${Math.round((count / maxRating) * 100)}%`,
+                              background: STAR_VISUALS.on,
+                            }}
+                          />
+                        </div>
+                        <span className={styles.barValue}>{count}</span>
+                      </div>
+                    )
+                  })}
+                </div>
               </>
             ) : (
-              <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
-                {loading ? 'Yükleniyor…' : 'Son 30 günde puanlanan çözüm yok.'}
-              </div>
+              <div className={styles.emptyNote}>Bu dönemde puanlanan çözüm yok.</div>
             )}
-          </div>
+          </DistCard>
+
+          <DistCard title="Son Çözülen Şikayetler">
+            {recent.length > 0 ? (
+              <table className={styles.recentTable}>
+                <tbody>
+                  {recent.map((row, index) => (
+                    <tr key={index}>
+                      <td className={styles.recentText}>{row.masked_text}</td>
+                      <td className={styles.recentCat}>
+                        {row.department_slug ? (
+                          <span
+                            style={{
+                              color:
+                                CATEGORY_VISUALS[categoryByDepartment[row.department_slug].slug]
+                                  .ink,
+                            }}
+                          >
+                            {categoryByDepartment[row.department_slug].label}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className={styles.recentDays}>
+                        {formatOneDecimal(row.duration_days)} gün
+                      </td>
+                      <td className={styles.recentDate}>{fmtDay(row.resolved_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className={styles.emptyNote}>Bu dönemde çözülen şikayet yok.</div>
+            )}
+          </DistCard>
         </div>
-      </div>
+      </section>
     </main>
   )
 }

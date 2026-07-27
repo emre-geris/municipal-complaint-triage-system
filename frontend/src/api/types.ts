@@ -229,6 +229,16 @@ export interface PrioritySplit {
   pct: number
 }
 
+export interface StatusCount {
+  status_slug: StatusSlug
+  count: number
+}
+
+export interface RatingCount {
+  rating: number
+  count: number
+}
+
 export interface StaffStats {
   period: '30d' | '90d' | 'all'
   open_count: number
@@ -242,6 +252,9 @@ export interface StaffStats {
   department_rates: DepartmentRate[]
   category_counts: CategoryCount[]
   priority_split: PrioritySplit[]
+  status_counts: StatusCount[]
+  rating_distribution: RatingCount[]
+  weekly_incoming: number[]
 }
 
 export interface RecentlyResolved {
