@@ -19,6 +19,7 @@ import {
 } from '../../components/ui/icons'
 import { categoryByDepartment, priorityBySlug } from '../../domain/taxonomy'
 import {
+  CATEGORY_VISUALS,
   DURATION_BAR_GRADIENTS,
   UNIT_RATE_GRADIENTS,
   URGENCY_VISUALS,
@@ -384,7 +385,14 @@ export function OverviewTab() {
             <div className={styles.unitRows}>
               {visibleUnits.map((unit, index) => (
                 <div key={unit.department_slug} className={`perfrow ${styles.perfRow}`}>
-                  <span className={styles.unitLabel}>
+                  <span
+                    className={styles.unitLabel}
+                    style={{
+                      color:
+                        CATEGORY_VISUALS[categoryByDepartment[unit.department_slug].slug]
+                          .ink,
+                    }}
+                  >
                     {categoryByDepartment[unit.department_slug].label}
                   </span>
                   <div className={styles.unitTrack}>

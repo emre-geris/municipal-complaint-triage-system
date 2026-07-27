@@ -4,7 +4,7 @@ import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { categoryBySlug, priorityBySlug } from '../../domain/taxonomy'
-import { URGENCY_VISUALS } from '../../domain/visuals'
+import { CATEGORY_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
 import {
   durationDeltaCopy,
   openDeltaCopy,
@@ -109,13 +109,19 @@ export function ReportsTab() {
           <div className={styles.catRows}>
             {categories.map((row) => (
               <div key={row.category_slug} className={styles.catRow}>
-                <span className={styles.catLabel}>
+                <span
+                  className={styles.catLabel}
+                  style={{ color: CATEGORY_VISUALS[row.category_slug].ink }}
+                >
                   {categoryBySlug[row.category_slug].label}
                 </span>
                 <div className={styles.catTrack}>
                   <div
                     className={styles.catFill}
-                    style={{ width: `${Math.round((row.count / maxCount) * 100)}%` }}
+                    style={{
+                      width: `${Math.round((row.count / maxCount) * 100)}%`,
+                      background: CATEGORY_VISUALS[row.category_slug].accent,
+                    }}
                   />
                 </div>
                 <span className={styles.catCount}>{row.count}</span>
