@@ -2,6 +2,7 @@ import L from 'leaflet'
 import { useEffect, useRef } from 'react'
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import 'leaflet.heat'
 
 import {
   PRIORITY_SLUGS,
@@ -66,6 +67,34 @@ function teardropIcon(priority: PrioritySlug, variant: Variant): L.DivIcon {
   return icon
 }
 
+/* Density gradient: sparse = muted gray, dense = deep red. Keep in sync with
+   the `.heatBar` legend gradient in ComplaintDensityMap.module.css. */
+const HEAT_GRADIENT: Record<number, string> = {
+  0.0: 'rgba(122,140,150,0.45)',
+  0.4: '#77A6B6',
+  0.65: '#C79A3A',
+  0.85: '#C06B45',
+  1.0: '#B23A2E',
+}
+
+/** Complaint-density heat layer (leaflet.heat) — one unit of heat per report. */
+function HeatLayer({ points }: { points: DensityPoint[] }) {
+  const map = useMap()
+  useEffect(() => {
+    if (points.length === 0) return
+    const heat = L.heatLayer(
+      points.map((p) => [p.lat, p.lon, 1] as [number, number, number]),
+      // max:2 → a lone report reads warm (amber), overlapping reports climb to
+      // red, so the layer shows genuine concentration on sparse demo data.
+      { radius: 48, blur: 30, max: 2, maxZoom: 15, minOpacity: 0.35, gradient: HEAT_GRADIENT },
+    ).addTo(map)
+    return () => {
+      map.removeLayer(heat)
+    }
+  }, [map, points])
+  return null
+}
+
 /** Frame all pins once when data first arrives; later polls keep the view. */
 function FitOnce({ points }: { points: DensityPoint[] }) {
   const map = useMap()
@@ -93,12 +122,15 @@ export function ComplaintDensityMap({
   onSelect,
   variant = 'mini',
   loading = false,
+  heat = false,
 }: {
   points: DensityPoint[]
   onSelect?: (complaintId: number) => void
   variant?: Variant
   /** Data still on its way — keeps the "no pins" copy from flashing. */
   loading?: boolean
+  /** Render the density heat layer instead of the teardrop pins. */
+  heat?: boolean
 }) {
   const mapRef = useRef<L.Map | null>(null)
   const full = variant === 'full'
@@ -115,17 +147,19 @@ export function ComplaintDensityMap({
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitOnce points={points} />
-        {points.map((point) => (
-          <Marker
-            key={point.id}
-            position={[point.lat, point.lon]}
-            icon={teardropIcon(point.priority_slug, variant)}
-            alt={point.label}
-            title={point.label}
-            zIndexOffset={PIN_Z[point.priority_slug] * 100}
-            eventHandlers={onSelect ? { click: () => onSelect(point.id) } : undefined}
-          />
-        ))}
+        {heat
+          ? <HeatLayer points={points} />
+          : points.map((point) => (
+              <Marker
+                key={point.id}
+                position={[point.lat, point.lon]}
+                icon={teardropIcon(point.priority_slug, variant)}
+                alt={point.label}
+                title={point.label}
+                zIndexOffset={PIN_Z[point.priority_slug] * 100}
+                eventHandlers={onSelect ? { click: () => onSelect(point.id) } : undefined}
+              />
+            ))}
       </MapContainer>
       {points.length === 0 && (
         <div className={styles.empty} role={loading ? 'status' : undefined}>
@@ -150,7 +184,16 @@ export function ComplaintDensityMap({
           </button>
         </div>
       )}
-      {full ? (
+      {full && heat ? (
+        <div className={styles.legendFull} aria-hidden="true">
+          <div className={styles.legendFullTitle}>YOĞUNLUK</div>
+          <div className={styles.heatScaleBar} />
+          <div className={styles.heatScaleLabels}>
+            <span>az</span>
+            <span>çok</span>
+          </div>
+        </div>
+      ) : full ? (
         <div className={styles.legendFull} aria-hidden="true">
           <div className={styles.legendFullTitle}>ACİLİYET</div>
           {PRIORITY_SLUGS.map((slug) => (

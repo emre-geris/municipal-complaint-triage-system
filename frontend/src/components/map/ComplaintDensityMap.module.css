@@ -115,3 +115,28 @@
   transform: rotate(45deg);
   display: inline-block;
 }
+
+/* Density-scale legend (heat mode). Gradient mirrors HEAT_GRADIENT in
+   ComplaintDensityMap.tsx. */
+.heatScaleBar {
+  width: 132px;
+  height: 10px;
+  border-radius: 6px;
+  margin-top: 9px;
+  background: linear-gradient(
+    90deg,
+    rgba(122, 140, 150, 0.45),
+    #77a6b6 40%,
+    #c79a3a 65%,
+    #c06b45 85%,
+    #b23a2e
+  );
+}
+
+.heatScaleLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font: 600 11px var(--font-body);
+  color: var(--ink-muted);
+}

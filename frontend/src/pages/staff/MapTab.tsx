@@ -52,6 +52,7 @@ export function MapTab() {
   const ac = searchParams.get('ac')
 
   const [fUrg, setFUrg] = useState<PrioritySlug | null>(null)
+  const [mode, setMode] = useState<'pins' | 'heat'>('pins')
   const [selectedId, setSelectedId] = useState<number | null>(
     ac ? Number(ac) : null,
   )
@@ -84,6 +85,24 @@ export function MapTab() {
   return (
     <div className={`tabpane ${styles.root}`}>
       <div className={styles.filterBar}>
+        <div className={styles.modeToggle} role="group" aria-label="Harita görünümü">
+          <button
+            className={
+              mode === 'pins' ? `${styles.modeBtn} ${styles.modeBtnActive}` : styles.modeBtn
+            }
+            onClick={() => setMode('pins')}
+          >
+            Pinler
+          </button>
+          <button
+            className={
+              mode === 'heat' ? `${styles.modeBtn} ${styles.modeBtnActive}` : styles.modeBtn
+            }
+            onClick={() => setMode('heat')}
+          >
+            Isı Haritası
+          </button>
+        </div>
         <div className={styles.chipRow}>
           {PRIORITY_SLUGS.map((slug) => (
             <button
@@ -116,8 +135,9 @@ export function MapTab() {
           onSelect={setSelectedId}
           variant="full"
           loading={isLoading}
+          heat={mode === 'heat'}
         />
-        {selected && (
+        {mode === 'pins' && selected && (
           <div className={`pop ${styles.card}`}>
             <div className={styles.cardHead}>
               <SelectedBadge item={selected} />
