@@ -13,6 +13,12 @@ node_modules/
 dist/
 .vite/
 
+# Playwright E2E
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/.playwright/
+
 # Environment
 .env
 .env.*
