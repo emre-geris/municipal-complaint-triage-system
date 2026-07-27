@@ -17,6 +17,19 @@ AI-powered municipal complaint platform (production-quality MVP). Citizens regis
 
 ## Setup
 
+### Run with Docker (one command)
+
+Requires only Docker. Ollama, the API and the nginx-served frontend come up as three services:
+
+```bash
+docker compose up --build                              # → http://localhost:8080
+docker compose --profile setup run --rm ollama-pull    # one-time: pull the AI models (several GB)
+```
+
+Until the models are pulled, `GET /health` reports `degraded` and complaints are accepted but stay "AI analizi bekliyor" until the pending sweep classifies them. The SQLite database and uploaded media persist on named volumes.
+
+### Manual setup
+
 Prerequisites: Python 3.13, Node 22+, [Ollama](https://ollama.com).
 
 ```powershell
@@ -62,6 +75,10 @@ npm run build
 
 # Tests (from backend/)
 .venv\Scripts\python.exe -m pytest
+
+# End-to-end smoke tests (from frontend/) — auto-starts backend + frontend
+npx playwright install chromium   # once
+npm run e2e
 ```
 
 Demo accounts (seeded, password `SehirMasasi1!`): `vatandas@demo.tr` (citizen), `personel@demo.tr` (staff), `admin@demo.tr` (admin).
@@ -74,6 +91,7 @@ All backend settings live in `backend/app/core/settings.py` and are overridable 
 |---|---|---|
 | `DATABASE_URL` | SQLite in `backend/` | swap to PostgreSQL here |
 | `SECRET_KEY` | dev value | **change in production** |
+| `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` | 5 / 15 | login brute-force lockout window |
 | `DAILY_COMPLAINT_CAP` | 10 | per-citizen daily submission cap |
 | `OBJECTION_WINDOW_DAYS` | 7 | citizen objection window after "Çözüldü" |
 | `MEDIA_MAX_FILES` / `MEDIA_MAX_SIZE_MB` | 3 / 5 | photo upload caps |
