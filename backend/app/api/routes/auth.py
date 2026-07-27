@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
+from app.core.login_guard import login_rate_limiter
 from app.core.security import create_access_token, hash_password, verify_password
 from app.core.settings import settings
 from app.models import User
@@ -66,16 +67,29 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
 @router.post("/login", response_model=UserOut)
 async def login(body: LoginRequest, response: Response, db: DbSession) -> User:
     identifier = body.identifier.strip()
+    retry_after = login_rate_limiter.retry_after(identifier)
+    if retry_after is not None:
+        minutes = max(1, round(retry_after / 60))
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                "Çok fazla başarısız giriş denemesi. "
+                f"Lütfen {minutes} dakika sonra tekrar deneyin."
+            ),
+            headers={"Retry-After": str(retry_after)},
+        )
     if "@" in identifier:
         lookup = User.email == identifier
     else:
         lookup = User.tc_kimlik_no == identifier
     user = await db.scalar(select(User).where(lookup))
     if user is None or not verify_password(user.password_hash, body.password):
+        login_rate_limiter.record_failure(identifier)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-posta/TC kimlik no veya şifre hatalı.",
         )
+    login_rate_limiter.record_success(identifier)
     _set_session_cookie(response, user, remember=body.remember)
     return user
 

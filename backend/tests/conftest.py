@@ -115,6 +115,16 @@ def fake_provider(monkeypatch):
     return provider
 
 
+@pytest.fixture(autouse=True)
+def reset_login_guard():
+    """The login rate limiter holds process-global state; isolate each test."""
+    from app.core.login_guard import login_rate_limiter
+
+    login_rate_limiter.reset()
+    yield
+    login_rate_limiter.reset()
+
+
 @pytest.fixture()
 def ai_ready(monkeypatch):
     """Flip the Ollama status gate to 'ready' for AI-path tests."""

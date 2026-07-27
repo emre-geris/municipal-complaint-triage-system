@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     remember_expires_days: int = 30  # "Beni hatırla" session length
     auth_cookie_name: str = "sehir_masasi_oturum"
     cookie_secure: bool = False  # set true behind HTTPS in production
+    # Login brute-force guard: lock an identifier after N failed attempts
+    # within the window (in-memory sliding window, see core/login_guard.py)
+    login_max_attempts: int = 5
+    login_lockout_minutes: int = 15
 
     # Complaints
     daily_complaint_cap: int = 10
