@@ -1,0 +1,77 @@
+name: sehir-masasi
+
+# One-command local run:  docker compose up --build
+# Then open http://localhost:8080
+#
+# The AI models are NOT bundled (they are several GB). After the stack is up,
+# pull them once into the ollama volume:
+#   docker compose --profile setup run --rm ollama-pull
+# Until they exist, /health reports "degraded" and complaints are accepted but
+# stay "AI analizi bekliyor" — the pending sweep classifies them once ready.
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "11434:11434" # exposed so `ollama pull` can reach it from the host
+    restart: unless-stopped
+    # NVIDIA GPU acceleration — uncomment if the host has the container toolkit:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # One-shot helper (opt-in via the "setup" profile) that pulls the bench-
+  # selected models into the shared ollama volume.
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["setup"]
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "ollama pull gemma3:12b && ollama pull bge-m3"]
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      - ollama
+    environment:
+      # Ollama runs as its own service on the compose network.
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_AUTOSTART: "false"
+      # Bench-selected defaults (mirror backend/.env); models live in env only.
+      OLLAMA_MODEL: gemma3:12b
+      OLLAMA_VISION_MODEL: gemma3:12b
+      OLLAMA_EMBED_MODEL: bge-m3
+      # Persistent SQLite db + uploaded media on a named volume.
+      DATABASE_URL: sqlite+aiosqlite:////data/app.db
+      MEDIA_ROOT: /data/media
+      # CHANGE THIS in any real deployment (>= 32 bytes, HS256 minimum):
+      SECRET_KEY: change-me-in-production-0123456789abcdef0123456789
+      COOKIE_SECURE: "false" # set true behind HTTPS
+    volumes:
+      - backend-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  ollama-models:
+  backend-data:

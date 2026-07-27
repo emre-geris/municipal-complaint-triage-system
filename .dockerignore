@@ -1,0 +1,16 @@
+# Shared by both image builds (build context is the repo root).
+**/node_modules/
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/dist/
+**/.vite/
+**/*.db
+**/*.db-journal
+backend/media/
+backend/tests/
+**/.pytest_cache/
+**/.env
+.git/
+*.md
+ClaudeDesignOutput.html
