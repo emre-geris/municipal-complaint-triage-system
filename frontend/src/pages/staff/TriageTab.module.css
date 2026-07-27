@@ -92,14 +92,14 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 680px;
+  min-width: 620px;
 }
 
 /* Compact rows: the queue is the index, the detail/AI pane is the focus. */
 .row {
   display: grid;
-  grid-template-columns: 104px minmax(170px, 1fr) 156px 118px 88px;
-  gap: 12px;
+  grid-template-columns: 100px minmax(150px, 1fr) 150px 112px 80px;
+  gap: 10px;
   align-items: center;
   padding: 11px 14px;
   border-radius: 12px;
