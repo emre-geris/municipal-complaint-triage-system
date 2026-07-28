@@ -55,7 +55,7 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
 
   const coverStats: { value: string; label: string }[] = [
     { value: stats ? formatInt(stats.open_count) : '—', label: 'Açık şikayet' },
-    { value: overallRate != null ? `%${overallRate}` : '—', label: 'Çözüm oranı' },
+    { value: overallRate != null ? `%${overallRate}` : '—', label: 'Toplam çözüm oranı' },
     {
       value: rating != null ? `${formatOneDecimal(rating)}/5` : '—',
       label: 'Vatandaş memnuniyeti',
@@ -328,7 +328,8 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
 
       <section style={{ marginBottom: 22 }}>
         <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-          Kategori Performansı
+          Kategori Performansı{' '}
+          <span style={{ fontWeight: 400, color: '#5b6870' }}>— tüm zamanlar</span>
         </h2>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>

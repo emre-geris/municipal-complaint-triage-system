@@ -271,7 +271,7 @@ export function ReportsTab() {
                   <div className={styles.heroRingVal}>
                     {overallRate != null ? `%${overallRate}` : '—'}
                   </div>
-                  <div className={styles.heroRingLabel}>çözüm oranı</div>
+                  <div className={styles.heroRingLabel}>toplam çözüm oranı</div>
                 </div>
               }
             />
@@ -327,7 +327,7 @@ export function ReportsTab() {
           <KpiCard
             label="Çözüm oranı"
             value={overallRate != null ? `%${overallRate}` : '—'}
-            delta={{ tone: 'muted', text: 'toplam çözülen / toplam' }}
+            delta={{ tone: 'muted', text: 'tüm zamanlar · kümülatif' }}
           />
           <KpiCard
             label="Kritik bekleyen"
@@ -382,7 +382,12 @@ export function ReportsTab() {
       </RevealSection>
 
       <RevealSection>
-        <SectionHeader index="03" eyebrow="PERFORMANS" title="Kategori Performansı" />
+        <SectionHeader
+          index="03"
+          eyebrow="PERFORMANS"
+          title="Kategori Performansı"
+          note="tüm zamanlar"
+        />
         <div className={styles.card}>
           {rates.length > 0 ? (
             <table className={styles.perfTable}>
