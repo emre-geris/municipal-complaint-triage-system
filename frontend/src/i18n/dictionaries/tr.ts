@@ -117,6 +117,75 @@ export const tr = {
   'auth.citizen.footer': 'KVKK kapsamında korunur · İBB Şehir Masası',
   'auth.citizen.staffPrompt': 'Personel misiniz?',
   'auth.citizen.invalidTckn': 'Geçerli bir TC kimlik numarası giriniz.',
+
+  // citizen shell navigation
+  'nav.report': 'Şikayet Bildir',
+  'nav.myComplaints': 'Şikayetlerim',
+  'nav.track': 'Şikayet Sorgula',
+
+  // complaint form
+  'form.pageSub':
+    'Sorununuzu birkaç cümleyle anlatın; yapay zekâ kategoriyi ve aciliyeti anında değerlendirsin, doğru müdürlüğe iletsin.',
+  'form.section.problem': 'Sorununuz',
+  'form.section.location': 'Konum',
+  'form.textarea.placeholder': 'Örn. Sokağımızdaki rögar kapağı açık, tehlike yaratıyor…',
+  'form.ai.hint': 'Yazmaya başlayın; kategori ve aciliyet anında burada tahmin edilecek.',
+  'form.ai.unavailable':
+    'Anlık değerlendirme şu anda kullanılamıyor; şikayetinizi yine de gönderebilirsiniz.',
+  'form.ai.title': 'ANLIK DEĞERLENDİRME',
+  'form.ai.live': 'canlı',
+  'form.ai.loading': 'Yapay zekâ değerlendiriyor…',
+  'form.ai.category': 'KATEGORİ',
+  'form.ai.confidence': 'tahmin güveni',
+  'form.ai.disclaimer':
+    'Bu ön değerlendirme personel tarafından doğrulanır; gönderdikten sonra değişebilir.',
+  'form.map.notMarked': 'Konum işaretlenmedi',
+  'form.map.gotLocation': 'Konum alındı',
+  'form.map.useMyLocation': 'Konumumu kullan',
+  'form.map.marking': 'Haritaya dokunarak işaretleyin',
+  'form.map.pickFromMap': 'Haritadan seç',
+  'form.photo.add': 'Fotoğraf ekle (isteğe bağlı)',
+  'form.photo.remove': '{name} fotoğrafını kaldır',
+  'form.contact.toggle': 'İletişim bilgisi bırak',
+  'form.contact.hint': '(isteğe bağlı · durum bildirimleri için)',
+  'form.contact.phonePlaceholder': 'Telefon (05__ ___ __ __)',
+  'form.contact.note':
+    'Bilgileriniz yalnızca bu şikayetin takibi için kullanılır ve personel ekranında maskeli görünür.',
+  'form.dup.force': 'Yine de Gönder',
+  'form.submit': 'Şikayeti Gönder',
+  'form.submitting': 'Gönderiliyor…',
+  'form.side.eyebrow153': '7/24 Çözüm Merkezi',
+  'form.side.text153':
+    'Yazmakta zorlanıyorsanız telefonla bildirin; bizim ekibimiz sizin için kaydeder.',
+  'form.process.eyebrow': 'Süreç',
+  'form.process.title': 'Gönderdikten sonra ne oluyor?',
+  'form.process.1.title': 'Kaydedilir',
+  'form.process.1.desc': 'Bildiriminiz anında sisteme düşer ve takip numarası oluşturulur.',
+  'form.process.2.title': 'Önceliklendirilir',
+  'form.process.2.desc':
+    'Yapay zekâ kategoriyi ve aciliyeti belirler, doğru birime yönlendirir.',
+  'form.process.3.title': 'Çözülür',
+  'form.process.3.desc':
+    'Saha ekibi müdahale eder; her aşamada bildirimle bilgilendirilirsiniz.',
+  'form.quick.eyebrow': 'Hızlı başla',
+  'form.quick.title': 'Sık bildirilen sorunlar',
+  'form.quick.sub': 'Bir konu seçin, açıklama sizin için hazırlansın.',
+  'form.quick.confirm': 'Yazdığınız açıklama "{label}" şablonuyla değiştirilsin mi?',
+  'form.quick.replace': 'Değiştir',
+  'form.err.maxPhotos': 'En fazla {n} fotoğraf ekleyebilirsiniz.',
+  'form.err.photoTooBig': '"{name}" çok büyük; her fotoğraf en fazla {mb} MB olabilir.',
+  'form.err.geoUnsupported':
+    'Tarayıcınız konum servisini desteklemiyor; haritadan seçebilirsiniz.',
+  'form.err.geoFailed': 'Konumunuza erişilemedi; haritadan seçerek işaretleyebilirsiniz.',
+  'form.err.tooShort': 'Şikayet metni en az 10 karakter olmalıdır.',
+  'form.err.noLocation':
+    'Lütfen konumu işaretleyin; ekiplerin doğru adrese gitmesi için gerekli.',
+
+  // citizen shell chrome
+  'shell.guest': 'Misafir',
+  'shell.backHome': 'Ana sayfaya dön',
+  'shell.home': 'Ana Sayfa',
+  'shell.kvkkFootnote': 'Kişisel veriler KVKK kapsamında korunur · İBB Şehir Masası',
 } as const
 
 export type TranslationKey = keyof typeof tr

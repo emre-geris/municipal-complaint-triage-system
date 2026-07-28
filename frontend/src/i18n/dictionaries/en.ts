@@ -118,4 +118,73 @@ export const en: Record<TranslationKey, string> = {
   'auth.citizen.footer': 'Protected under KVKK · İBB Şehir Masası',
   'auth.citizen.staffPrompt': 'Are you staff?',
   'auth.citizen.invalidTckn': 'Please enter a valid national ID (TC).',
+
+  // citizen shell navigation
+  'nav.report': 'Submit a Complaint',
+  'nav.myComplaints': 'My Complaints',
+  'nav.track': 'Track a Complaint',
+
+  // complaint form
+  'form.pageSub':
+    'Describe your issue in a few sentences; AI assesses the category and urgency instantly and routes it to the right department.',
+  'form.section.problem': 'Your issue',
+  'form.section.location': 'Location',
+  'form.textarea.placeholder': 'e.g. The manhole cover on our street is open and dangerous…',
+  'form.ai.hint': 'Start typing; category and urgency will be predicted here instantly.',
+  'form.ai.unavailable':
+    'Live assessment is currently unavailable; you can still submit your complaint.',
+  'form.ai.title': 'LIVE ASSESSMENT',
+  'form.ai.live': 'live',
+  'form.ai.loading': 'AI is assessing…',
+  'form.ai.category': 'CATEGORY',
+  'form.ai.confidence': 'prediction confidence',
+  'form.ai.disclaimer':
+    'This preliminary assessment is verified by staff and may change after submission.',
+  'form.map.notMarked': 'Location not marked',
+  'form.map.gotLocation': 'Location captured',
+  'form.map.useMyLocation': 'Use my location',
+  'form.map.marking': 'Tap the map to mark',
+  'form.map.pickFromMap': 'Pick from map',
+  'form.photo.add': 'Add a photo (optional)',
+  'form.photo.remove': 'Remove photo {name}',
+  'form.contact.toggle': 'Leave contact info',
+  'form.contact.hint': '(optional · for status notifications)',
+  'form.contact.phonePlaceholder': 'Phone (05__ ___ __ __)',
+  'form.contact.note':
+    'Your info is used only to track this complaint and appears masked on the staff screen.',
+  'form.dup.force': 'Submit anyway',
+  'form.submit': 'Submit Complaint',
+  'form.submitting': 'Submitting…',
+  'form.side.eyebrow153': '24/7 Resolution Center',
+  'form.side.text153':
+    'If typing is hard, report by phone; our team logs it for you.',
+  'form.process.eyebrow': 'Process',
+  'form.process.title': 'What happens after you submit?',
+  'form.process.1.title': 'Logged',
+  'form.process.1.desc': 'Your report enters the system instantly and a reference number is created.',
+  'form.process.2.title': 'Prioritized',
+  'form.process.2.desc':
+    'AI determines the category and urgency and routes it to the right unit.',
+  'form.process.3.title': 'Resolved',
+  'form.process.3.desc':
+    'The field team responds; you are notified at every step.',
+  'form.quick.eyebrow': 'Quick start',
+  'form.quick.title': 'Common issues',
+  'form.quick.sub': 'Pick a topic and a description is prepared for you.',
+  'form.quick.confirm': 'Replace what you wrote with the "{label}" template?',
+  'form.quick.replace': 'Replace',
+  'form.err.maxPhotos': 'You can add at most {n} photos.',
+  'form.err.photoTooBig': '"{name}" is too large; each photo can be at most {mb} MB.',
+  'form.err.geoUnsupported':
+    'Your browser does not support location services; you can pick from the map.',
+  'form.err.geoFailed': 'Could not access your location; you can mark it from the map.',
+  'form.err.tooShort': 'The complaint text must be at least 10 characters.',
+  'form.err.noLocation':
+    'Please mark the location; teams need it to reach the right address.',
+
+  // citizen shell chrome
+  'shell.guest': 'Guest',
+  'shell.backHome': 'Back to home',
+  'shell.home': 'Home',
+  'shell.kvkkFootnote': 'Personal data protected under KVKK · İBB Şehir Masası',
 }
