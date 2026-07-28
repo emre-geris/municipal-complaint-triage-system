@@ -5,6 +5,8 @@
  */
 import domain from '@shared/domain.json'
 
+import type { Locale } from '../i18n/locale'
+
 export const CATEGORY_SLUGS = [
   'guvenlik_ve_istismar',
   'yapi_ve_altyapi',
@@ -39,6 +41,7 @@ export type StatusSlug = (typeof STATUS_SLUGS)[number]
 export interface Category {
   slug: CategorySlug
   label: string
+  labelEn: string
   department: DepartmentSlug
   defaultPriority: PrioritySlug | null
 }
@@ -46,12 +49,15 @@ export interface Category {
 export interface Department {
   slug: DepartmentSlug
   label: string
+  labelEn: string
 }
 
 export interface Priority {
   slug: PrioritySlug
   label: string
+  labelEn: string
   labelUpper: string
+  labelUpperEn: string
   icon: string
   order: number
 }
@@ -59,6 +65,7 @@ export interface Priority {
 export interface Status {
   slug: StatusSlug
   label: string
+  labelEn: string
   order: number
   terminal: boolean
 }
@@ -92,6 +99,7 @@ assertSlugs('statuses', domain.statuses.map((s) => s.slug), STATUS_SLUGS)
 export const categories: readonly Category[] = domain.categories.map((c) => ({
   slug: asMember(c.slug, CATEGORY_SLUGS, `category ${c.slug}`),
   label: c.label,
+  labelEn: c.label_en,
   department: asMember(c.department, DEPARTMENT_SLUGS, `category ${c.slug}`),
   defaultPriority:
     c.default_priority === null
@@ -102,12 +110,15 @@ export const categories: readonly Category[] = domain.categories.map((c) => ({
 export const departments: readonly Department[] = domain.departments.map((d) => ({
   slug: asMember(d.slug, DEPARTMENT_SLUGS, `department ${d.slug}`),
   label: d.label,
+  labelEn: d.label_en,
 }))
 
 export const priorities: readonly Priority[] = domain.priorities.map((p) => ({
   slug: asMember(p.slug, PRIORITY_SLUGS, `priority ${p.slug}`),
   label: p.label,
+  labelEn: p.label_en,
   labelUpper: p.label_upper,
+  labelUpperEn: p.label_upper_en,
   icon: p.icon,
   order: p.order,
 }))
@@ -115,6 +126,7 @@ export const priorities: readonly Priority[] = domain.priorities.map((p) => ({
 export const statuses: readonly Status[] = domain.statuses.map((s) => ({
   slug: asMember(s.slug, STATUS_SLUGS, `status ${s.slug}`),
   label: s.label,
+  labelEn: s.label_en,
   order: s.order,
   terminal: s.terminal,
 }))
@@ -135,3 +147,25 @@ export const categoryByDepartment = Object.fromEntries(
 ) as Record<DepartmentSlug, Category>
 export const priorityBySlug = bySlug<PrioritySlug, Priority>(priorities)
 export const statusBySlug = bySlug<StatusSlug, Status>(statuses)
+
+// ---- locale-aware label helpers (English label lives alongside the Turkish
+// source in shared/domain.json) ----
+
+export const categoryLabel = (slug: CategorySlug, locale: Locale): string =>
+  locale === 'en' ? categoryBySlug[slug].labelEn : categoryBySlug[slug].label
+
+export const departmentLabel = (slug: DepartmentSlug, locale: Locale): string =>
+  locale === 'en' ? departmentBySlug[slug].labelEn : departmentBySlug[slug].label
+
+export const priorityLabel = (slug: PrioritySlug, locale: Locale): string =>
+  locale === 'en' ? priorityBySlug[slug].labelEn : priorityBySlug[slug].label
+
+export const priorityLabelUpper = (slug: PrioritySlug, locale: Locale): string =>
+  locale === 'en' ? priorityBySlug[slug].labelUpperEn : priorityBySlug[slug].labelUpper
+
+export const statusLabel = (slug: StatusSlug, locale: Locale): string =>
+  locale === 'en' ? statusBySlug[slug].labelEn : statusBySlug[slug].label
+
+/** Department slug → its category's localized label (category↔department 1:1). */
+export const categoryLabelByDepartment = (slug: DepartmentSlug, locale: Locale): string =>
+  categoryLabel(categoryByDepartment[slug].slug, locale)

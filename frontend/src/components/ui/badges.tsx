@@ -4,10 +4,12 @@
  * the sanctioned inline-color mirror for dynamic contexts.
  */
 import type { CategorySlug, StatusSlug } from '../../domain/taxonomy'
-import { categoryBySlug, statusBySlug } from '../../domain/taxonomy'
+import { categoryLabel, statusLabel } from '../../domain/taxonomy'
 import { CATEGORY_VISUALS, STATUS_VISUALS } from '../../domain/visuals'
+import { useLocale } from '../../i18n/LocaleContext'
 
 export function StatusBadge({ status }: { status: StatusSlug }) {
+  const { locale } = useLocale()
   const visual = STATUS_VISUALS[status]
   return (
     <span
@@ -33,7 +35,7 @@ export function StatusBadge({ status }: { status: StatusSlug }) {
           flex: 'none',
         }}
       />
-      {statusBySlug[status].label}
+      {statusLabel(status, locale)}
     </span>
   )
 }
@@ -50,8 +52,9 @@ export function CategoryTag({
   category: CategorySlug
   variant?: 'chip' | 'plain'
 }) {
+  const { locale } = useLocale()
   const visual = CATEGORY_VISUALS[category]
-  const label = categoryBySlug[category].label
+  const label = categoryLabel(category, locale)
   const dot = (
     <span
       aria-hidden="true"
