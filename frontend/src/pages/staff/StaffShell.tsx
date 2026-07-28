@@ -10,12 +10,7 @@ import {
 import { useLogout, useMe } from '../../api/auth'
 import { useStaffStats } from '../../api/staff'
 import { NotificationsBell } from '../../components/layout/NotificationsBell'
-import {
-  Clock,
-  initials,
-  ROLE_LABELS,
-  WeatherChip,
-} from '../../components/layout/TopbarWidgets'
+import { Clock, initials, WeatherChip } from '../../components/layout/TopbarWidgets'
 import {
   IconBarChart,
   IconDashboard,
@@ -25,32 +20,48 @@ import {
   IconMenu,
   IconSearch,
 } from '../../components/ui/icons'
+import { LocaleSwitcher } from '../../components/layout/LocaleSwitcher'
 import { RouteFallback } from '../../components/ui/RouteFallback'
 import { SidebarSkyline } from '../../components/ui/SidebarSkyline'
+import type { TranslationKey } from '../../i18n/dictionaries/tr'
+import { useLocale } from '../../i18n/LocaleContext'
 import shell from '../../components/layout/AppShell.module.css'
 import styles from './StaffShell.module.css'
 
 const NAV_ITEMS = [
-  { key: 'ozet', to: '/personel', end: true, label: 'Genel Bakış', icon: IconDashboard },
-  { key: 'triyaj', to: '/personel/triyaj', end: false, label: 'Triyaj', icon: IconFlag },
-  { key: 'harita', to: '/personel/harita', end: false, label: 'Harita', icon: IconMapPin },
+  { key: 'ozet', to: '/personel', end: true, labelKey: 'staff.nav.overview', icon: IconDashboard },
+  { key: 'triyaj', to: '/personel/triyaj', end: false, labelKey: 'staff.nav.triage', icon: IconFlag },
+  { key: 'harita', to: '/personel/harita', end: false, labelKey: 'staff.nav.map', icon: IconMapPin },
   {
     key: 'raporlar',
     to: '/personel/raporlar',
     end: false,
-    label: 'Raporlar',
+    labelKey: 'staff.nav.reports',
     icon: IconBarChart,
   },
-] as const
+] as const satisfies readonly { labelKey: TranslationKey; [k: string]: unknown }[]
 
 type TabKey = (typeof NAV_ITEMS)[number]['key']
 
-/* The Raporlar sub is computed live: "<current month> · son 30 gün". */
-const TITLES: Record<TabKey, [title: string, sub: string]> = {
-  ozet: ['Genel Bakış', 'Bugün · tüm birimler'],
-  triyaj: ['Triyaj', 'Şikayetleri değerlendirin ve yönlendirin'],
-  harita: ['Harita', 'İstanbul geneli şikayet dağılımı'],
-  raporlar: ['Raporlar', ''],
+const TAB_TITLE_KEY: Record<TabKey, TranslationKey> = {
+  ozet: 'staff.nav.overview',
+  triyaj: 'staff.nav.triage',
+  harita: 'staff.nav.map',
+  raporlar: 'staff.nav.reports',
+}
+
+/* The Raporlar sub is computed live: "<current month> · dönemsel rapor". */
+const TAB_SUB_KEY: Record<TabKey, TranslationKey> = {
+  ozet: 'staff.sub.overview',
+  triyaj: 'staff.sub.triage',
+  harita: 'staff.sub.map',
+  raporlar: 'staff.sub.reports',
+}
+
+const ROLE_KEY: Record<string, TranslationKey> = {
+  staff: 'staff.role.staff',
+  admin: 'staff.role.admin',
+  citizen: 'staff.role.citizen',
 }
 
 /**
@@ -68,6 +79,7 @@ export function StaffShell() {
   const logout = useLogout()
   const { data: stats } = useStaffStats()
   const searchRef = useRef<HTMLInputElement>(null)
+  const { t, locale } = useLocale()
 
   const tab: TabKey = location.pathname.startsWith('/personel/triyaj')
     ? 'triyaj'
@@ -76,11 +88,14 @@ export function StaffShell() {
       : location.pathname.startsWith('/personel/raporlar')
         ? 'raporlar'
         : 'ozet'
-  const pageTitle = TITLES[tab][0]
+  const pageTitle = t(TAB_TITLE_KEY[tab])
   const pageSub =
     tab === 'raporlar'
-      ? `${new Date().toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })} · dönemsel rapor`
-      : TITLES[tab][1]
+      ? `${new Date().toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-US', {
+          month: 'long',
+          year: 'numeric',
+        })} · ${t('staff.sub.reports')}`
+      : t(TAB_SUB_KEY[tab])
   const navIndex = NAV_ITEMS.findIndex((item) => item.key === tab)
   const openCount = stats?.open_count ?? 0
 
@@ -135,13 +150,13 @@ export function StaffShell() {
           <button
             className={`app-collapse ${shell.collapseBtn}`}
             onClick={() => setCollapsed((value) => !value)}
-            aria-label={collapsed ? 'Menüyü genişlet' : 'Menüyü daralt'}
+            aria-label={collapsed ? t('staff.nav.expand') : t('staff.nav.collapse')}
           >
             {collapsed ? '»' : '«'}
           </button>
         </div>
 
-        <div className={shell.menuLabel}>MENÜ</div>
+        <div className={shell.menuLabel}>{t('staff.nav.menu')}</div>
 
         <nav className={styles.nav}>
           <div
@@ -149,7 +164,7 @@ export function StaffShell() {
             className={styles.navIndicator}
             style={{ transform: `translateY(${navIndex * 50}px)` }}
           />
-          {NAV_ITEMS.map(({ key, to, end, label, icon: Icon }) => (
+          {NAV_ITEMS.map(({ key, to, end, labelKey, icon: Icon }) => (
             <NavLink
               key={key}
               to={to}
@@ -160,7 +175,7 @@ export function StaffShell() {
               }
             >
               <Icon size={18} />
-              <span className={shell.label}>{label}</span>
+              <span className={shell.label}>{t(labelKey)}</span>
               {key === 'triyaj' && openCount > 0 && (
                 <span className={`${shell.label} ${styles.navBadge}`}>{openCount}</span>
               )}
@@ -175,15 +190,15 @@ export function StaffShell() {
           <div className={shell.userCard}>
             <div className={shell.avatar}>{user ? initials(user.full_name) : '•'}</div>
             <div className={`${shell.label} ${shell.userMeta}`}>
-              <div className={shell.userName}>{user?.full_name ?? 'Personel'}</div>
+              <div className={shell.userName}>{user?.full_name ?? t('staff.user.role')}</div>
               <div className={shell.userRole}>
-                {user ? (ROLE_LABELS[user.role] ?? user.role) : 'Oturum yok'}
+                {user ? t(ROLE_KEY[user.role] ?? 'staff.role.staff') : t('staff.user.nosession')}
               </div>
             </div>
             {user && (
               <button
                 onClick={handleLogout}
-                aria-label="Çıkış"
+                aria-label={t('staff.logout')}
                 className={shell.logoutBtn}
               >
                 <IconLogout size={15} />
@@ -198,7 +213,7 @@ export function StaffShell() {
           <button
             className={`app-hamburger ${shell.hamburger}`}
             onClick={() => setNavOpen((value) => !value)}
-            aria-label="Menüyü aç"
+            aria-label={t('staff.nav.open')}
           >
             <IconMenu size={20} />
           </button>
@@ -217,14 +232,15 @@ export function StaffShell() {
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') submitSearch()
                 }}
-                placeholder="Ara: Şikayet, adres, birim…"
-                aria-label="Şikayet ara"
+                placeholder={t('staff.search.placeholder')}
+                aria-label={t('staff.search.aria')}
               />
               <span className={styles.searchKbd}>⌘K</span>
             </label>
             <NotificationsBell
               complaintHref={(id) => `/personel/triyaj?ac=${id}`}
             />
+            <LocaleSwitcher />
             <div className={`topbar-meta ${shell.divider}`} />
             <Clock />
             <WeatherChip />

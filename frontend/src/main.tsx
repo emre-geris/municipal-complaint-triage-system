@@ -18,14 +18,17 @@ import './styles/base.css'
 import './domain/taxonomy.ts'
 import { queryClient } from './api/queryClient.ts'
 import { ErrorBoundary } from './components/layout/ErrorBoundary.tsx'
+import { LocaleProvider } from './i18n/LocaleContext.tsx'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <App />
-      </QueryClientProvider>
+      <LocaleProvider>
+        <QueryClientProvider client={queryClient}>
+          <App />
+        </QueryClientProvider>
+      </LocaleProvider>
     </ErrorBoundary>
   </StrictMode>,
 )

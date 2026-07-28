@@ -1,0 +1,58 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.btn {
+  min-width: 34px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 700 11.5px var(--font-mono);
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  color: var(--ink-soft);
+}
+
+.active {
+  background: var(--link);
+  color: #fff;
+}
+
+.active:hover {
+  color: #fff;
+}
+
+/* Dark variant for immersive/teal top bars */
+.dark {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dark .btn {
+  color: rgba(244, 247, 245, 0.75);
+}
+
+.dark .btn:hover {
+  color: #fff;
+}
+
+.dark .active {
+  background: #fff;
+  color: #2e5462;
+}
+
+.dark .active:hover {
+  color: #2e5462;
+}
