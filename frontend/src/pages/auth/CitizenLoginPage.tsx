@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import { useLogin, useRegister } from '../../api/auth'
 import { ApiError } from '../../api/client'
+import { useT } from '../../i18n/LocaleContext'
 import { isValidTckn } from '../../utils/tckn'
 import styles from './AuthPages.module.css'
 import { AuthScaffold } from './AuthScaffold'
@@ -11,6 +12,7 @@ type Mode = 'login' | 'register'
 
 export function CitizenLoginPage() {
   const navigate = useNavigate()
+  const t = useT()
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const [edevletNote, setEdevletNote] = useState(false)
@@ -45,7 +47,7 @@ export function CitizenLoginPage() {
       {
         onSuccess: () => navigate(next, { replace: true }),
         onError: (err) =>
-          setError(err instanceof ApiError ? err.message : 'Bağlantı hatası oluştu.'),
+          setError(err instanceof ApiError ? err.message : t('auth.connError')),
       },
     )
   }
@@ -56,7 +58,7 @@ export function CitizenLoginPage() {
     const data = new FormData(event.currentTarget)
     const tckn = String(data.get('tc_kimlik_no') ?? '').trim()
     if (!isValidTckn(tckn)) {
-      setError('Geçerli bir TC kimlik numarası giriniz.')
+      setError(t('auth.citizen.invalidTckn'))
       return
     }
     const phone = String(data.get('phone') ?? '').trim()
@@ -71,7 +73,7 @@ export function CitizenLoginPage() {
       {
         onSuccess: () => navigate(next, { replace: true }),
         onError: (err) =>
-          setError(err instanceof ApiError ? err.message : 'Bağlantı hatası oluştu.'),
+          setError(err instanceof ApiError ? err.message : t('auth.connError')),
       },
     )
   }
@@ -79,12 +81,10 @@ export function CitizenLoginPage() {
   return (
     <AuthScaffold variant="citizen">
       <h1 className={styles.heading}>
-        {mode === 'login' ? 'Hoş geldiniz' : 'Üye olun'}
+        {mode === 'login' ? t('auth.citizen.loginHeading') : t('auth.citizen.registerHeading')}
       </h1>
       <p className={styles.sub}>
-        {mode === 'login'
-          ? 'TC kimlik numaranız veya e-postanızla giriş yapın. Girişte şikayet geçmişiniz tek panelde toplanır.'
-          : 'Şikayet bildirmek ve süreçleri takip etmek için kısa bir kayıt yeterli. Bilgileriniz KVKK kapsamında korunur.'}
+        {mode === 'login' ? t('auth.citizen.loginSub') : t('auth.citizen.registerSub')}
       </p>
 
       {mode === 'login' && (
@@ -94,23 +94,23 @@ export function CitizenLoginPage() {
             onClick={() => setEdevletNote((value) => !value)}
             type="button"
           >
-            <span className={styles.edevletMark}>e</span>e-Devlet ile Giriş Yap
+            <span className={styles.edevletMark}>e</span>
+            {t('auth.citizen.edevlet')}
           </button>
           {edevletNote && (
             <div className={styles.infoNote} role="status">
-              Demo sürümünde e-Devlet entegrasyonu bulunmuyor. TC kimlik numaranız ve
-              parolanızla giriş yapabilirsiniz.
+              {t('auth.citizen.edevletNote')}
             </div>
           )}
           <div className={styles.divider}>
             <span className={styles.dividerLine} />
-            <span className={styles.dividerText}>VEYA</span>
+            <span className={styles.dividerText}>{t('auth.or')}</span>
             <span className={styles.dividerLine} />
           </div>
 
           <form onSubmit={handleLogin}>
             <label className={styles.field} style={{ marginTop: 0 }}>
-              <span className={styles.fieldLabel}>TC Kimlik No veya E-posta</span>
+              <span className={styles.fieldLabel}>{t('auth.citizen.identifierLabel')}</span>
               <input
                 name="identifier"
                 className={styles.input}
@@ -119,7 +119,7 @@ export function CitizenLoginPage() {
               />
             </label>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>Parola</span>
+              <span className={styles.fieldLabel}>{t('auth.password')}</span>
               <input
                 name="password"
                 type="password"
@@ -131,7 +131,7 @@ export function CitizenLoginPage() {
             </label>
             {error && <div className={styles.error}>{error}</div>}
             <button className={`spring ${styles.submitBtn}`} disabled={busy}>
-              {busy ? 'Giriş yapılıyor…' : 'Giriş Yap'}
+              {busy ? t('auth.signingIn') : t('auth.signIn')}
             </button>
           </form>
         </>
@@ -142,11 +142,11 @@ export function CitizenLoginPage() {
           {/* Wrapper collapses to a 2-column grid on short viewports */}
           <div className={styles.regFields}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>Ad Soyad</span>
+              <span className={styles.fieldLabel}>{t('auth.citizen.fullName')}</span>
               <input name="full_name" className={styles.input} autoComplete="name" required />
             </label>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>TC Kimlik No</span>
+              <span className={styles.fieldLabel}>{t('auth.citizen.tckn')}</span>
               <input
                 name="tc_kimlik_no"
                 className={styles.input}
@@ -157,7 +157,7 @@ export function CitizenLoginPage() {
               />
             </label>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>E-posta</span>
+              <span className={styles.fieldLabel}>{t('auth.citizen.email')}</span>
               <input
                 name="email"
                 type="email"
@@ -168,7 +168,8 @@ export function CitizenLoginPage() {
             </label>
             <label className={styles.field}>
               <span className={styles.fieldLabel}>
-                Telefon <span className={styles.fieldHint}>(isteğe bağlı)</span>
+                {t('auth.citizen.phone')}{' '}
+                <span className={styles.fieldHint}>{t('auth.optional')}</span>
               </span>
               <input
                 name="phone"
@@ -180,11 +181,11 @@ export function CitizenLoginPage() {
             </label>
           </div>
           <label className={styles.field}>
-            <span className={styles.fieldLabel}>Parola</span>
+            <span className={styles.fieldLabel}>{t('auth.password')}</span>
             <input
               name="password"
               type="password"
-              placeholder="En az 8 karakter"
+              placeholder={t('auth.citizen.passwordPlaceholder')}
               className={styles.input}
               autoComplete="new-password"
               minLength={8}
@@ -193,7 +194,7 @@ export function CitizenLoginPage() {
           </label>
           {error && <div className={styles.error}>{error}</div>}
           <button className={`spring ${styles.submitBtn}`} disabled={busy}>
-            {busy ? 'Kaydediliyor…' : 'Üye Ol'}
+            {busy ? t('auth.saving') : t('auth.citizen.register')}
           </button>
         </form>
       )}
@@ -201,21 +202,21 @@ export function CitizenLoginPage() {
       <div className={styles.linksBlock}>
         {mode === 'login' ? (
           <button className={styles.rowLink} onClick={() => switchMode('register')}>
-            <span>Üye değil misiniz? Hemen üye olun</span>
+            <span>{t('auth.citizen.toRegister')}</span>
             <span aria-hidden="true" className={styles.rowLinkArrow}>
               →
             </span>
           </button>
         ) : (
           <button className={styles.rowLink} onClick={() => switchMode('login')}>
-            <span>Zaten üye misiniz? Giriş yapın</span>
+            <span>{t('auth.citizen.toLogin')}</span>
             <span aria-hidden="true" className={styles.rowLinkArrow}>
               →
             </span>
           </button>
         )}
         <button className={styles.rowLink} onClick={() => navigate('/sorgula')}>
-          <span>Takip numarasıyla şikayet sorgula</span>
+          <span>{t('auth.citizen.track')}</span>
           <span aria-hidden="true" className={styles.rowLinkArrow}>
             →
           </span>
@@ -223,11 +224,11 @@ export function CitizenLoginPage() {
       </div>
 
       <div className={styles.footer}>
-        KVKK kapsamında korunur · İBB Şehir Masası
+        {t('auth.citizen.footer')}
         <br />
-        Personel misiniz?{' '}
+        {t('auth.citizen.staffPrompt')}{' '}
         <a className={styles.footerLink} onClick={() => navigate('/personel/giris')}>
-          Personel girişi
+          {t('auth.staffLogin')}
         </a>
       </div>
     </AuthScaffold>

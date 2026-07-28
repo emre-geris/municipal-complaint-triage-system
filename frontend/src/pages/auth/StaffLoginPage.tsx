@@ -5,6 +5,7 @@ import { useLogin, useLogout } from '../../api/auth'
 import { ApiError } from '../../api/client'
 import type { User } from '../../api/types'
 import { IconEye, IconLock } from '../../components/ui/icons'
+import { useT } from '../../i18n/LocaleContext'
 import styles from './AuthPages.module.css'
 import { AuthScaffold } from './AuthScaffold'
 
@@ -13,6 +14,7 @@ const DEMO_STAFF = { identifier: 'personel@demo.tr', password: 'SehirMasasi1!' }
 
 export function StaffLoginPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(false)
   const [resetNote, setResetNote] = useState(false)
@@ -25,7 +27,7 @@ export function StaffLoginPage() {
     if (user.role !== 'staff' && user.role !== 'admin') {
       // Citizens do not belong in the command center; drop the session
       logout.mutate()
-      setError('Bu alan yalnızca yetkili İBB personeline açıktır.')
+      setError(t('auth.staff.notAuthorized'))
       return
     }
     navigate('/personel', { replace: true })
@@ -38,7 +40,7 @@ export function StaffLoginPage() {
       {
         onSuccess: finishLogin,
         onError: (err) =>
-          setError(err instanceof ApiError ? err.message : 'Bağlantı hatası oluştu.'),
+          setError(err instanceof ApiError ? err.message : t('auth.connError')),
       },
     )
   }
@@ -51,15 +53,12 @@ export function StaffLoginPage() {
 
   return (
     <AuthScaffold variant="staff">
-      <h1 className={styles.heading}>Komuta merkezine giriş</h1>
-      <p className={styles.sub}>
-        Şikayetleri değerlendirin ve birimlere yönlendirin. Bu alan yalnızca yetkili İBB
-        personeline açıktır.
-      </p>
+      <h1 className={styles.heading}>{t('auth.staff.heading')}</h1>
+      <p className={styles.sub}>{t('auth.staff.sub')}</p>
 
       <form onSubmit={handleSubmit}>
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>Kurumsal e-posta</span>
+          <span className={styles.fieldLabel}>{t('auth.staff.emailLabel')}</span>
           <input
             name="email"
             type="email"
@@ -70,7 +69,7 @@ export function StaffLoginPage() {
           />
         </label>
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>Parola</span>
+          <span className={styles.fieldLabel}>{t('auth.password')}</span>
           <div className={styles.pwWrap}>
             <input
               name="password"
@@ -83,7 +82,7 @@ export function StaffLoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? 'Parolayı gizle' : 'Parolayı göster'}
+              aria-label={showPassword ? t('auth.pw.hide') : t('auth.pw.show')}
               className={styles.pwToggle}
             >
               <IconEye size={18} />
@@ -98,26 +97,25 @@ export function StaffLoginPage() {
               checked={remember}
               onChange={(event) => setRemember(event.target.checked)}
             />
-            Beni hatırla
+            {t('auth.remember')}
           </label>
           <button
             type="button"
             className={styles.linkBtn}
             onClick={() => setResetNote((value) => !value)}
           >
-            Şifremi unuttum
+            {t('auth.forgot')}
           </button>
         </div>
         {resetNote && (
           <div className={styles.infoNote} role="status">
-            Demo sürümünde parola sıfırlama bulunmuyor. Demo hesabıyla giriş
-            yapabilirsiniz.
+            {t('auth.staff.resetNote')}
           </div>
         )}
         {error && <div className={styles.error}>{error}</div>}
 
         <button className={`spring ${styles.submitBtn}`} disabled={login.isPending}>
-          {login.isPending ? 'Giriş yapılıyor…' : 'Giriş Yap'}{' '}
+          {login.isPending ? t('auth.signingIn') : t('auth.signIn')}{' '}
           <span aria-hidden="true">→</span>
         </button>
       </form>
@@ -127,19 +125,19 @@ export function StaffLoginPage() {
         onClick={() => submit(DEMO_STAFF.identifier, DEMO_STAFF.password)}
         disabled={login.isPending}
       >
-        Demo hesabıyla incele
+        {t('auth.demoBtn')}
       </button>
 
       <div className={styles.kvkkBlock}>
         <span className={styles.kvkkLock}>
           <IconLock size={15} />
         </span>
-        Tüm oturumlar KVKK kapsamında kayıt altına alınır.
+        {t('auth.kvkk')}
       </div>
       <div className={styles.footer}>
-        Vatandaş mısınız?{' '}
+        {t('auth.staff.citizenPrompt')}{' '}
         <a className={styles.footerLink} onClick={() => navigate('/giris')}>
-          Vatandaş girişi
+          {t('auth.citizenLogin')}
         </a>
       </div>
     </AuthScaffold>

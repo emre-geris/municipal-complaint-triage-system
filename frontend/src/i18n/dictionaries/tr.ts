@@ -65,6 +65,58 @@ export const tr = {
   'landing.stat.resolved': 'çözülen şikayet',
   'landing.stat.avg': 'ort. çözüm',
   'landing.stat.satisfaction': 'memnuniyet',
+
+  // auth — shared
+  'auth.back': 'Geri',
+  'auth.role.citizen': 'VATANDAŞ',
+  'auth.role.staff': 'PERSONEL',
+  'auth.password': 'Parola',
+  'auth.pw.show': 'Parolayı göster',
+  'auth.pw.hide': 'Parolayı gizle',
+  'auth.remember': 'Beni hatırla',
+  'auth.forgot': 'Şifremi unuttum',
+  'auth.signingIn': 'Giriş yapılıyor…',
+  'auth.signIn': 'Giriş Yap',
+  'auth.saving': 'Kaydediliyor…',
+  'auth.demoBtn': 'Demo hesabıyla incele',
+  'auth.kvkk': 'Tüm oturumlar KVKK kapsamında kayıt altına alınır.',
+  'auth.citizenLogin': 'Vatandaş girişi',
+  'auth.staffLogin': 'Personel girişi',
+  'auth.or': 'VEYA',
+  'auth.optional': '(isteğe bağlı)',
+  'auth.connError': 'Bağlantı hatası oluştu.',
+  // auth — staff login
+  'auth.staff.heading': 'Komuta merkezine giriş',
+  'auth.staff.sub':
+    'Şikayetleri değerlendirin ve birimlere yönlendirin. Bu alan yalnızca yetkili İBB personeline açıktır.',
+  'auth.staff.emailLabel': 'Kurumsal e-posta',
+  'auth.staff.resetNote':
+    'Demo sürümünde parola sıfırlama bulunmuyor. Demo hesabıyla giriş yapabilirsiniz.',
+  'auth.staff.citizenPrompt': 'Vatandaş mısınız?',
+  'auth.staff.notAuthorized': 'Bu alan yalnızca yetkili İBB personeline açıktır.',
+  // auth — citizen login/register
+  'auth.citizen.loginHeading': 'Hoş geldiniz',
+  'auth.citizen.registerHeading': 'Üye olun',
+  'auth.citizen.loginSub':
+    'TC kimlik numaranız veya e-postanızla giriş yapın. Girişte şikayet geçmişiniz tek panelde toplanır.',
+  'auth.citizen.registerSub':
+    'Şikayet bildirmek ve süreçleri takip etmek için kısa bir kayıt yeterli. Bilgileriniz KVKK kapsamında korunur.',
+  'auth.citizen.edevlet': 'e-Devlet ile Giriş Yap',
+  'auth.citizen.edevletNote':
+    'Demo sürümünde e-Devlet entegrasyonu bulunmuyor. TC kimlik numaranız ve parolanızla giriş yapabilirsiniz.',
+  'auth.citizen.identifierLabel': 'TC Kimlik No veya E-posta',
+  'auth.citizen.fullName': 'Ad Soyad',
+  'auth.citizen.tckn': 'TC Kimlik No',
+  'auth.citizen.email': 'E-posta',
+  'auth.citizen.phone': 'Telefon',
+  'auth.citizen.passwordPlaceholder': 'En az 8 karakter',
+  'auth.citizen.register': 'Üye Ol',
+  'auth.citizen.toRegister': 'Üye değil misiniz? Hemen üye olun',
+  'auth.citizen.toLogin': 'Zaten üye misiniz? Giriş yapın',
+  'auth.citizen.track': 'Takip numarasıyla şikayet sorgula',
+  'auth.citizen.footer': 'KVKK kapsamında korunur · İBB Şehir Masası',
+  'auth.citizen.staffPrompt': 'Personel misiniz?',
+  'auth.citizen.invalidTckn': 'Geçerli bir TC kimlik numarası giriniz.',
 } as const
 
 export type TranslationKey = keyof typeof tr

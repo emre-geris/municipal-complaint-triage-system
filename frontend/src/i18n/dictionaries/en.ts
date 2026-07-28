@@ -66,4 +66,56 @@ export const en: Record<TranslationKey, string> = {
   'landing.stat.resolved': 'complaints resolved',
   'landing.stat.avg': 'avg. resolution',
   'landing.stat.satisfaction': 'satisfaction',
+
+  // auth — shared
+  'auth.back': 'Back',
+  'auth.role.citizen': 'CITIZEN',
+  'auth.role.staff': 'STAFF',
+  'auth.password': 'Password',
+  'auth.pw.show': 'Show password',
+  'auth.pw.hide': 'Hide password',
+  'auth.remember': 'Remember me',
+  'auth.forgot': 'Forgot password',
+  'auth.signingIn': 'Signing in…',
+  'auth.signIn': 'Sign In',
+  'auth.saving': 'Saving…',
+  'auth.demoBtn': 'Explore with the demo account',
+  'auth.kvkk': 'All sessions are logged under KVKK (data protection).',
+  'auth.citizenLogin': 'Citizen login',
+  'auth.staffLogin': 'Staff login',
+  'auth.or': 'OR',
+  'auth.optional': '(optional)',
+  'auth.connError': 'A connection error occurred.',
+  // auth — staff login
+  'auth.staff.heading': 'Sign in to the command center',
+  'auth.staff.sub':
+    'Assess complaints and route them to units. This area is for authorized İBB staff only.',
+  'auth.staff.emailLabel': 'Corporate email',
+  'auth.staff.resetNote':
+    'Password reset is not available in the demo. You can sign in with the demo account.',
+  'auth.staff.citizenPrompt': 'Are you a citizen?',
+  'auth.staff.notAuthorized': 'This area is for authorized İBB staff only.',
+  // auth — citizen login/register
+  'auth.citizen.loginHeading': 'Welcome',
+  'auth.citizen.registerHeading': 'Create an account',
+  'auth.citizen.loginSub':
+    'Sign in with your national ID (TC) or email. Your complaint history is gathered in one place.',
+  'auth.citizen.registerSub':
+    'A short registration is enough to submit complaints and track them. Your data is protected under KVKK.',
+  'auth.citizen.edevlet': 'Sign in with e-Devlet',
+  'auth.citizen.edevletNote':
+    'e-Devlet integration is not available in the demo. You can sign in with your national ID (TC) and password.',
+  'auth.citizen.identifierLabel': 'National ID (TC) or Email',
+  'auth.citizen.fullName': 'Full Name',
+  'auth.citizen.tckn': 'National ID (TC)',
+  'auth.citizen.email': 'Email',
+  'auth.citizen.phone': 'Phone',
+  'auth.citizen.passwordPlaceholder': 'At least 8 characters',
+  'auth.citizen.register': 'Sign Up',
+  'auth.citizen.toRegister': 'No account? Create one now',
+  'auth.citizen.toLogin': 'Already have an account? Sign in',
+  'auth.citizen.track': 'Track a complaint by reference number',
+  'auth.citizen.footer': 'Protected under KVKK · İBB Şehir Masası',
+  'auth.citizen.staffPrompt': 'Are you staff?',
+  'auth.citizen.invalidTckn': 'Please enter a valid national ID (TC).',
 }
