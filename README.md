@@ -90,7 +90,8 @@ All backend settings live in `backend/app/core/settings.py` and are overridable 
 | Variable | Default | Purpose |
 |---|---|---|
 | `DATABASE_URL` | SQLite in `backend/` | swap to PostgreSQL here |
-| `SECRET_KEY` | dev value | **change in production** |
+| `SECRET_KEY` | dev value | **change in production** (sessions are forgeable otherwise) |
+| `COOKIE_SECURE` | `false` | set `true` behind HTTPS so the auth cookie is HTTPS-only |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` | 5 / 15 | login brute-force lockout window |
 | `DAILY_COMPLAINT_CAP` | 10 | per-citizen daily submission cap |
 | `OBJECTION_WINDOW_DAYS` | 7 | citizen objection window after "Çözüldü" |
@@ -101,6 +102,16 @@ All backend settings live in `backend/app/core/settings.py` and are overridable 
 | `VERIFY_ENABLED` / `VERIFY_CONFIDENCE_THRESHOLD` | `true` / `60` | second-pass judge on high-stakes analyses; "supheli" verdict tags a complaint for staff review |
 | `DEDUP_SIMILARITY_THRESHOLD` / `DEDUP_RADIUS_M` / `DEDUP_TIME_WINDOW_HOURS` | 0.72 / 300 / 72 | duplicate grouping |
 | `SWEEP_INTERVAL_SECONDS` | 60 | analysis retry + auto-close sweep |
+
+### Production hardening
+
+The defaults ship for local development. Before a real deployment, in `backend/.env`:
+
+- set a strong random `SECRET_KEY` (e.g. `python -c "import secrets; print(secrets.token_hex(32))"`) — the built-in dev value makes session cookies forgeable;
+- set `COOKIE_SECURE=true` and serve over HTTPS;
+- point `DATABASE_URL` at PostgreSQL for concurrent access.
+
+The backend logs a startup warning while the dev `SECRET_KEY` or `COOKIE_SECURE=false` are still in use.
 
 ## Repository layout
 

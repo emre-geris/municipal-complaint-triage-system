@@ -26,10 +26,24 @@ from app.core.taxonomy import load_taxonomy
 from app.services.sweep import sweep_loop
 
 
+DEV_SECRET_KEY = "dev-only-secret-change-me-0123456789abcdef"
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Fail fast if shared/domain.json is missing or drifted
     load_taxonomy()
+    # Production hardening reminders (safe defaults ship for local dev)
+    if settings.secret_key == DEV_SECRET_KEY:
+        logger.warning(
+            "SECRET_KEY is the built-in dev value — set a strong SECRET_KEY in "
+            ".env before any real deployment (sessions are forgeable otherwise)."
+        )
+    if not settings.cookie_secure:
+        logger.warning(
+            "COOKIE_SECURE is off — set it true when serving over HTTPS so the "
+            "auth cookie is not sent over plain HTTP."
+        )
     # Non-fatal: state lands in /health; analyses queue until Ollama is ready
     await ensure_ollama_ready()
     # Warm the models in the background so the first request is fast
