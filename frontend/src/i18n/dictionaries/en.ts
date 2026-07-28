@@ -44,4 +44,26 @@ export const en: Record<TranslationKey, string> = {
   'staff.role.admin': 'Administrator',
   'staff.role.citizen': 'Citizen',
   'staff.logout': 'Sign out',
+
+  // common (cont.)
+  'common.days': 'days',
+
+  // landing
+  'landing.citizenLogin': 'Citizen Login',
+  'landing.staffLogin': 'Staff Login',
+  'landing.hero.line1': 'One report to fix',
+  'landing.hero.line3': 'in your neighbourhood.',
+  'landing.hero.text':
+    'Describe your issue; AI determines its category and urgency in seconds and routes it to the right department. Sign in to get resolution updates instantly.',
+  'landing.cta.report': 'Submit a Complaint',
+  'landing.cta.track': 'Track a Complaint',
+  'landing.step1.title': 'Report',
+  'landing.step1.desc': 'Describe the issue, mark the location.',
+  'landing.step2.title': 'Routed',
+  'landing.step2.desc': 'AI assesses it, staff confirm.',
+  'landing.step3.title': 'Resolved',
+  'landing.step3.desc': 'The right unit resolves it; you are notified.',
+  'landing.stat.resolved': 'complaints resolved',
+  'landing.stat.avg': 'avg. resolution',
+  'landing.stat.satisfaction': 'satisfaction',
 }

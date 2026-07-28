@@ -43,6 +43,28 @@ export const tr = {
   'staff.role.admin': 'Yönetici',
   'staff.role.citizen': 'Vatandaş',
   'staff.logout': 'Çıkış',
+
+  // common (cont.)
+  'common.days': 'gün',
+
+  // landing
+  'landing.citizenLogin': 'Vatandaş Girişi',
+  'landing.staffLogin': 'Personel Girişi',
+  'landing.hero.line1': 'Bir bildirimle,',
+  'landing.hero.line3': 'sorunlarını çözelim.',
+  'landing.hero.text':
+    'Sorununuzu anlatın; yapay zekâ kategoriyi ve aciliyeti saniyeler içinde belirleyip doğru müdürlüğe iletsin. Girişinizle çözüm bildirimlerini anında alın.',
+  'landing.cta.report': 'Şikayet Bildir',
+  'landing.cta.track': 'Şikayet Sorgula',
+  'landing.step1.title': 'Bildirin',
+  'landing.step1.desc': 'Sorunu yazın, konumu işaretleyin.',
+  'landing.step2.title': 'Yönlendirilir',
+  'landing.step2.desc': 'Yapay zekâ değerlendirir, personel doğrular.',
+  'landing.step3.title': 'Çözülür',
+  'landing.step3.desc': 'İlgili birim çözer, bildirimle haberdar olursunuz.',
+  'landing.stat.resolved': 'çözülen şikayet',
+  'landing.stat.avg': 'ort. çözüm',
+  'landing.stat.satisfaction': 'memnuniyet',
 } as const
 
 export type TranslationKey = keyof typeof tr
