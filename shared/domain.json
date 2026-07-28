@@ -64,7 +64,7 @@
     { "slug": "su_ve_kanalizasyon_md", "label": "Su ve Kanalizasyon Md.", "label_en": "Water & Sewerage Directorate" },
     { "slug": "temizlik_isleri", "label": "Temizlik İşleri", "label_en": "Cleaning Services" },
     { "slug": "ulasim_hizmetleri", "label": "Ulaşım Hizmetleri", "label_en": "Transport Services" },
-    { "slug": "zabita", "label": "Zabıta", "label_en": "Municipal Police" },
+    { "slug": "zabita", "label": "Zabıta", "label_en": "Municipal Enforcement" },
     { "slug": "veteriner_isleri", "label": "Veteriner İşleri", "label_en": "Veterinary Services" },
     { "slug": "beyaz_masa", "label": "Beyaz Masa", "label_en": "Help Desk" }
   ],
