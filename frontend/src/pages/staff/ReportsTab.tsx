@@ -3,7 +3,9 @@ import { useState, type ReactNode } from 'react'
 import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import type { StaffStats } from '../../api/types'
+import { EditorialHero } from '../../components/layout/EditorialHero'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
+import { RingChart } from '../../components/ui/RingChart'
 import {
   categoryByDepartment,
   categoryBySlug,
@@ -200,41 +202,79 @@ export function ReportsTab() {
 
   return (
     <main className={`tabpane ${styles.root}`}>
-      <div className={styles.toolbar}>
-        <div className={styles.periodTabs} role="group" aria-label="Rapor dönemi">
-          {PERIODS.map((value) => (
+      <EditorialHero
+        eyebrow={`İBB · İSTANBUL · ${PERIOD_LABELS[period]}`}
+        title="Şikayet Raporu"
+        subtitle={`Şikayet operasyonunun dönemsel analizi · Güncelleme: ${updatedAt}`}
+        actions={
+          <>
+            <div className={styles.heroTabs} role="group" aria-label="Rapor dönemi">
+              {PERIODS.map((value) => (
+                <button
+                  key={value}
+                  className={
+                    period === value
+                      ? `${styles.heroTab} ${styles.heroTabActive}`
+                      : styles.heroTab
+                  }
+                  onClick={() => setPeriod(value)}
+                >
+                  {PERIOD_LABELS[value]}
+                </button>
+              ))}
+            </div>
             <button
-              key={value}
-              className={
-                period === value
-                  ? `${styles.periodTab} ${styles.periodTabActive}`
-                  : styles.periodTab
+              type="button"
+              className={styles.heroBtn}
+              onClick={() =>
+                downloadCsv(
+                  `sehir-masasi-rapor-${period}.csv`,
+                  buildReportCsv(stats, pub, period),
+                )
               }
-              onClick={() => setPeriod(value)}
             >
-              {PERIOD_LABELS[value]}
+              CSV indir
             </button>
-          ))}
-          <span className={styles.updated}>Güncelleme: {updatedAt}</span>
-        </div>
-        <div className={styles.toolbarActions}>
-          <button
-            type="button"
-            className={styles.csvBtn}
-            onClick={() =>
-              downloadCsv(
-                `sehir-masasi-rapor-${period}.csv`,
-                buildReportCsv(stats, pub, period),
-              )
-            }
-          >
-            CSV indir
-          </button>
-          <button type="button" className={styles.pdfBtn} onClick={() => window.print()}>
-            PDF olarak indir
-          </button>
-        </div>
-      </div>
+            <button type="button" className={styles.heroBtnPrimary} onClick={() => window.print()}>
+              PDF olarak indir
+            </button>
+          </>
+        }
+        aside={
+          <>
+            <RingChart
+              value={(overallRate ?? 0) / 100}
+              size={128}
+              color="var(--hero-accent)"
+              trackColor="rgba(255,255,255,0.16)"
+              ariaLabel={`Çözüm oranı %${overallRate ?? 0}`}
+              center={
+                <div>
+                  <div className={styles.heroRingVal}>
+                    {overallRate != null ? `%${overallRate}` : '—'}
+                  </div>
+                  <div className={styles.heroRingLabel}>çözüm oranı</div>
+                </div>
+              }
+            />
+            <div className={styles.heroStats}>
+              <div className={styles.heroStat}>
+                <div className={styles.heroStatVal}>
+                  {stats ? formatInt(stats.open_count) : '—'}
+                </div>
+                <div className={styles.heroStatLabel}>Açık şikayet</div>
+              </div>
+              <div className={styles.heroStat}>
+                <div className={styles.heroStatVal}>
+                  {rating !== null ? formatOneDecimal(rating) : '—'}
+                  {rating !== null && <span className={styles.heroStatUnit}>/5</span>}
+                </div>
+                <div className={styles.heroStatLabel}>Memnuniyet</div>
+              </div>
+            </div>
+          </>
+        }
+      />
       <PrintableSummary period={period} />
 
       {error && (
