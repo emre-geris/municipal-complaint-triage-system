@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import type { StaffStats } from '../../api/types'
+import { useReveal } from '../../components/hooks/useReveal'
 import { EditorialHero } from '../../components/layout/EditorialHero'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { RingChart } from '../../components/ui/RingChart'
@@ -63,18 +64,33 @@ function KpiCard({
   )
 }
 
+/** A report section that fades/rises in the first time it scrolls into view. */
+function RevealSection({ children }: { children: ReactNode }) {
+  const ref = useReveal<HTMLElement>()
+  return (
+    <section ref={ref} className={`reveal ${styles.section}`}>
+      {children}
+    </section>
+  )
+}
+
 function SectionHeader({
+  index,
   eyebrow,
   title,
   note,
 }: {
+  index: string
   eyebrow: string
   title: string
   note?: string
 }) {
   return (
     <div className={styles.sectionHead}>
-      <span className={styles.sectionEyebrow}>{eyebrow}</span>
+      <span className={styles.sectionEyebrow}>
+        <span className={styles.sectionNum}>{index}</span>
+        {eyebrow}
+      </span>
       <h2 className={styles.sectionTitle}>
         {title}
         {note && <span className={styles.sectionNote}> — {note}</span>}
@@ -284,7 +300,7 @@ export function ReportsTab() {
         </p>
       )}
 
-      <section className={styles.section}>
+      <RevealSection>
         <div className={styles.kpiGrid}>
           <KpiCard
             label="Açık şikayet"
@@ -326,10 +342,15 @@ export function ReportsTab() {
             }}
           />
         </div>
-      </section>
+      </RevealSection>
 
-      <section className={styles.section}>
-        <SectionHeader eyebrow="EĞİLİM" title="Haftalık Gelen ve Çözülen" note="son 8 hafta" />
+      <RevealSection>
+        <SectionHeader
+          index="01"
+          eyebrow="EĞİLİM"
+          title="Haftalık Gelen ve Çözülen"
+          note="son 8 hafta"
+        />
         <div className={styles.card}>
           <ReportsTrend
             incoming={stats?.weekly_incoming ?? []}
@@ -338,10 +359,10 @@ export function ReportsTab() {
             loading={!stats || !pub}
           />
         </div>
-      </section>
+      </RevealSection>
 
-      <section className={styles.section}>
-        <SectionHeader eyebrow="DAĞILIMLAR" title="Dağılımlar" />
+      <RevealSection>
+        <SectionHeader index="02" eyebrow="DAĞILIMLAR" title="Dağılımlar" />
         <div className={styles.distGrid}>
           <DistCard title="Kategori" note="açık şikayetler">
             <BarList rows={categoryRows} empty="Sınıflandırılmış açık şikayet yok." />
@@ -356,10 +377,10 @@ export function ReportsTab() {
             <BarList rows={durationRows} empty="Bu dönemde çözülen şikayet yok." />
           </DistCard>
         </div>
-      </section>
+      </RevealSection>
 
-      <section className={styles.section}>
-        <SectionHeader eyebrow="PERFORMANS" title="Kategori Performansı" />
+      <RevealSection>
+        <SectionHeader index="03" eyebrow="PERFORMANS" title="Kategori Performansı" />
         <div className={styles.card}>
           {rates.length > 0 ? (
             <table className={styles.perfTable}>
@@ -408,9 +429,14 @@ export function ReportsTab() {
             <div className={styles.emptyNote}>Kategori performans verisi bulunmuyor.</div>
           )}
         </div>
-      </section>
+      </RevealSection>
 
-      <section className={styles.section}>
+      <RevealSection>
+        <SectionHeader
+          index="04"
+          eyebrow="MEMNUNİYET"
+          title="Memnuniyet ve Son Çözümler"
+        />
         <div className={styles.rg2col}>
           <DistCard title="Vatandaş Memnuniyeti">
             {rating !== null ? (
@@ -492,7 +518,7 @@ export function ReportsTab() {
             )}
           </DistCard>
         </div>
-      </section>
+      </RevealSection>
     </main>
   )
 }

@@ -168,13 +168,40 @@
 }
 
 .sectionHead {
+  position: relative;
   margin-bottom: 14px;
+  padding-left: 16px;
+}
+
+/* awwwards-style diagonal accent — a skewed brand bar down the left edge */
+.sectionHead::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 5px;
+  border-radius: 2px;
+  background: linear-gradient(160deg, var(--hero-1), var(--hero-accent));
+  transform: skewX(-11deg);
 }
 
 .sectionEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font: 700 11px var(--font-mono);
   letter-spacing: 1px;
   color: var(--link);
+}
+
+.sectionNum {
+  font: 800 11px var(--font-mono);
+  letter-spacing: 0.5px;
+  color: var(--hero-1);
+  padding: 2px 6px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
 }
 
 .sectionTitle {
