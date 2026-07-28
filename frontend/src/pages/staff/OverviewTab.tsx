@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 
 import { useStaffQueue, useStaffStats } from '../../api/staff'
 import type { StaffStats } from '../../api/types'
+import { EditorialHero } from '../../components/layout/EditorialHero'
 import {
   ComplaintDensityMap,
   type DensityPoint,
@@ -141,24 +142,26 @@ export function OverviewTab() {
 
   return (
     <div className="tabpane">
-      <section className={styles.hero}>
-        <div className={styles.heroRow}>
-          <h1 className={styles.heroTitle}>Komuta Merkezi</h1>
-          <span className={`live-pulse ${styles.livePill}`}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            CANLI
-          </span>
-        </div>
-        <p className={styles.heroSub}>
-          İstanbul genelindeki bildirim ve müdahaleleri anlık olarak takip edin.
-        </p>
+      <div className={styles.heroWrap}>
+        <EditorialHero
+          compact
+          eyebrow="İBB · İSTANBUL · KOMUTA MERKEZİ"
+          title="Komuta Merkezi"
+          subtitle="İstanbul genelindeki bildirim ve müdahaleleri anlık olarak takip edin."
+          aside={
+            <span className={`live-pulse ${styles.heroLivePill}`}>
+              <span className={styles.heroLiveDot} aria-hidden="true" />
+              CANLI
+            </span>
+          }
+        />
         {(statsError || queueError) && (
           <p className={styles.loadError} role="alert">
             Canlı veriler yüklenemedi. Bağlantınızı kontrol edin; panel otomatik
             olarak yeniden dener.
           </p>
         )}
-      </section>
+      </div>
 
       <section className={`rg4 ${styles.kpiGrid}`}>
         <KpiCard

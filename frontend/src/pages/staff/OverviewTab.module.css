@@ -3,49 +3,29 @@
 
 /* ---- hero ---- */
 
-.hero {
-  padding: 30px 32px 4px;
-  animation: fadeup 0.5s ease both;
+.heroWrap {
+  padding: 24px 32px 0;
 }
 
-.heroRow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.heroTitle {
-  margin: 0;
-  font: 700 clamp(30px, 3.4vw, 44px) / 1 var(--font-display);
-  letter-spacing: -1.4px;
-  color: var(--ink);
-}
-
-.livePill {
+.heroLivePill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 15px;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: #e4f1d5;
-  color: #3f5a2c;
-  font: 700 12.5px var(--font-body);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: var(--hero-fg);
+  font: 700 12px var(--font-mono);
+  letter-spacing: 1px;
 }
 
-.liveDot {
+.heroLiveDot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #5e9c4a;
+  background: var(--hero-accent);
   animation: twinkleWin 1.3s ease-in-out infinite;
-}
-
-.heroSub {
-  margin: 8px 0 0;
-  font: 400 14px var(--font-body);
-  color: #7a8790;
 }
 
 .loadError {
