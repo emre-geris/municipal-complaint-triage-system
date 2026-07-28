@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { useParallax } from '../hooks/useParallax'
+import { IstanbulPanorama } from '../ui/IstanbulPanorama'
 import { IstanbulSilhouette } from '../ui/IstanbulSilhouette'
 import styles from './EditorialHero.module.css'
 
@@ -31,6 +32,7 @@ export function EditorialHero({
   compact?: boolean
 }) {
   const skylineRef = useParallax(14)
+  const sceneRef = useParallax(7)
   return (
     <section className={`${styles.hero} ${compact ? styles.compact : ''}`}>
       {backgroundImage && (
@@ -42,6 +44,9 @@ export function EditorialHero({
       )}
       <div aria-hidden="true" className={styles.glow} />
       <div aria-hidden="true" className={styles.diagonal} />
+      <div ref={sceneRef} aria-hidden="true" className={styles.scene}>
+        <IstanbulPanorama style={{ display: 'block', width: '100%', height: 'auto' }} />
+      </div>
       <div ref={skylineRef} aria-hidden="true" className={styles.skyline}>
         <IstanbulSilhouette style={{ display: 'block', width: '100%', height: 'auto' }} />
       </div>
