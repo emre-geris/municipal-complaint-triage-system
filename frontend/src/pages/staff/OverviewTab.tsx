@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 
 import { useStaffQueue, useStaffStats } from '../../api/staff'
 import type { StaffStats } from '../../api/types'
+import { CommandBackdrop } from '../../components/layout/EditorialBackdrops'
 import { EditorialHero } from '../../components/layout/EditorialHero'
 import {
   ComplaintDensityMap,
@@ -145,6 +146,7 @@ export function OverviewTab() {
       <div className={styles.heroWrap}>
         <EditorialHero
           compact
+          backdrop={<CommandBackdrop />}
           eyebrow="İBB · İSTANBUL · KOMUTA MERKEZİ"
           title="Komuta Merkezi"
           subtitle="İstanbul genelindeki bildirim ve müdahaleleri anlık olarak takip edin."

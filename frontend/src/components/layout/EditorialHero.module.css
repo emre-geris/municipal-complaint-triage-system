@@ -29,62 +29,29 @@
   mask-image: linear-gradient(115deg, #000 0%, transparent 72%);
 }
 
-.glow {
+/* Per-surface geometric art layer */
+.backdrop {
   position: absolute;
-  z-index: -2;
-  top: -42%;
-  right: -8%;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(205, 235, 182, 0.22), transparent 62%);
-  pointer-events: none;
-}
-
-/* Awwwards geometric accent — a faint diagonal band, top-right */
-.diagonal {
-  position: absolute;
-  z-index: -2;
-  top: 0;
-  right: 0;
-  width: 220px;
-  height: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent 44%,
-    rgba(205, 235, 182, 0.1) 44%,
-    rgba(205, 235, 182, 0.1) 52%,
-    transparent 52%
-  );
-  pointer-events: none;
-}
-
-/* Deep atmospheric backdrop — Bosphorus panorama tinted into the haze,
-   parallaxing slower than the foreground skyline for layered depth */
-.scene {
-  position: absolute;
-  z-index: -2;
-  left: -3%;
-  right: -3%;
-  bottom: -2px;
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 100%);
-  transition: transform 0.2s ease-out;
-  will-change: transform;
-}
-
-.skyline {
-  position: absolute;
+  inset: 0;
   z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  opacity: 0.92;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 44%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 44%);
-  transition: transform 0.2s ease-out;
-  will-change: transform;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdropSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft breathing glow blobs used by the geometric backdrops (HTML layers so
+   the scale animation stays centred and reduced-motion safe) */
+.glowBlob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: glowBreathe 7.5s ease-in-out infinite;
 }
 
 .content {
@@ -143,10 +110,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hero {
     animation: none;
-  }
-  .skyline,
-  .scene {
-    transform: none !important;
   }
 }
 

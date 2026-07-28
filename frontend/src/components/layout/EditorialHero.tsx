@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react'
 
-import { useParallax } from '../hooks/useParallax'
-import { IstanbulPanorama } from '../ui/IstanbulPanorama'
-import { IstanbulSilhouette } from '../ui/IstanbulSilhouette'
 import styles from './EditorialHero.module.css'
 
 /**
- * Editorial "annual-report" cover band: teal hero gradient, a parallax
- * Istanbul skyline base layer and an optional (generated) photo layer that is
- * blended/masked into the palette. Slots: eyebrow + title + subtitle +
- * actions on the left, `aside` (stat callouts / ring) on the right. Reused by
- * Raporlar (the flagship) and, in `compact` form, Genel Bakış. Motion is
- * disabled under prefers-reduced-motion.
+ * Editorial "annual-report" cover band: the shared teal hero gradient plus a
+ * pluggable `backdrop` art layer, so every surface can carry its *own*
+ * geometric composition instead of one repeated motif (Reports uses a
+ * diagonal editorial backdrop, Genel Bakış a radial command-ops one). Slots:
+ * eyebrow + title + subtitle + actions on the left, `aside` on the right. An
+ * optional (generated) `backgroundImage` sits behind the art, blended into
+ * the palette. `compact` shrinks it for secondary surfaces.
  */
 export function EditorialHero({
   eyebrow,
@@ -19,6 +17,7 @@ export function EditorialHero({
   subtitle,
   actions,
   aside,
+  backdrop,
   backgroundImage,
   compact = false,
 }: {
@@ -27,12 +26,12 @@ export function EditorialHero({
   subtitle?: ReactNode
   actions?: ReactNode
   aside?: ReactNode
-  /** Optional generated Istanbul backdrop (Phase 2, gated on the MCP). */
+  /** Per-surface geometric art layer rendered behind the content. */
+  backdrop?: ReactNode
+  /** Optional generated backdrop image (Phase 2, gated on the MCP). */
   backgroundImage?: string
   compact?: boolean
 }) {
-  const skylineRef = useParallax(14)
-  const sceneRef = useParallax(7)
   return (
     <section className={`${styles.hero} ${compact ? styles.compact : ''}`}>
       {backgroundImage && (
@@ -42,14 +41,11 @@ export function EditorialHero({
           style={{ backgroundImage: `url(${backgroundImage})` }}
         />
       )}
-      <div aria-hidden="true" className={styles.glow} />
-      <div aria-hidden="true" className={styles.diagonal} />
-      <div ref={sceneRef} aria-hidden="true" className={styles.scene}>
-        <IstanbulPanorama style={{ display: 'block', width: '100%', height: 'auto' }} />
-      </div>
-      <div ref={skylineRef} aria-hidden="true" className={styles.skyline}>
-        <IstanbulSilhouette style={{ display: 'block', width: '100%', height: 'auto' }} />
-      </div>
+      {backdrop && (
+        <div aria-hidden="true" className={styles.backdrop}>
+          {backdrop}
+        </div>
+      )}
 
       <div className={styles.content}>
         <div className={styles.main}>

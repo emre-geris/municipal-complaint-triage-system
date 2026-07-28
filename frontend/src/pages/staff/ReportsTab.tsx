@@ -4,6 +4,7 @@ import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import type { StaffStats } from '../../api/types'
 import { useReveal } from '../../components/hooks/useReveal'
+import { ReportBackdrop } from '../../components/layout/EditorialBackdrops'
 import { EditorialHero } from '../../components/layout/EditorialHero'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { RingChart } from '../../components/ui/RingChart'
@@ -219,6 +220,7 @@ export function ReportsTab() {
   return (
     <main className={`tabpane ${styles.root}`}>
       <EditorialHero
+        backdrop={<ReportBackdrop />}
         eyebrow={`İBB · İSTANBUL · ${PERIOD_LABELS[period]}`}
         title="Şikayet Raporu"
         subtitle={`Şikayet operasyonunun dönemsel analizi · Güncelleme: ${updatedAt}`}
