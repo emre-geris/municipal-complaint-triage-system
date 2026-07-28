@@ -8,12 +8,16 @@ import type { PublicStats, Tracking, TrackingStep } from '../../api/types'
 import { AppShell } from '../../components/layout/AppShell'
 import { CountUp, formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import {
-  categoryBySlug,
   categoryByDepartment,
-  statusBySlug,
+  categoryLabel,
+  categoryLabelByDepartment,
+  statusLabel,
   type StatusSlug,
 } from '../../domain/taxonomy'
 import { CATEGORY_VISUALS } from '../../domain/visuals'
+import type { TranslationKey } from '../../i18n/dictionaries/tr'
+import { useLocale, useT, type TFunction } from '../../i18n/LocaleContext'
+import type { Locale } from '../../i18n/locale'
 import { fmtDayTime } from '../../utils/dates'
 import styles from './TrackingPage.module.css'
 
@@ -40,36 +44,37 @@ function latestStepAt(steps: TrackingStep[], status: StatusSlug): string | null 
  * so an objection that reverts Çözüldü → İşlemde shows Çözüldü as todo
  * again. Kapatıldı/Reddedildi rows appear only when reached.
  */
-function buildTimeline(tracking: Tracking): TimelineRow[] {
+function buildTimeline(tracking: Tracking, t: TFunction, locale: Locale): TimelineRow[] {
   const { steps, status } = tracking
   const createdAt = latestStepAt(steps, 'alindi') ?? tracking.created_at
   const islemdeAt = latestStepAt(steps, 'islemde')
   const cozulduAt = latestStepAt(steps, 'cozuldu')
+  const pre = (at: string | null) => (at ? `${fmtDayTime(at)} — ` : '')
 
   if (status === 'reddedildi') {
     const rejectedAt = latestStepAt(steps, 'reddedildi')
     const rows: TimelineRow[] = [
       {
         key: 'alindi',
-        title: 'Alındı',
+        title: statusLabel('alindi', locale),
         state: 'done',
-        desc: `${fmtDayTime(createdAt)} — şikayetiniz kaydedildi ve değerlendirmeye alındı.`,
+        desc: t('track.tl.alindi.desc', { at: fmtDayTime(createdAt) }),
       },
     ]
     if (islemdeAt) {
       rows.push({
         key: 'islemde',
-        title: 'İşlemde',
+        title: statusLabel('islemde', locale),
         state: 'done',
-        desc: `${fmtDayTime(islemdeAt)} — ilgili müdürlüğe yönlendirildi.`,
+        desc: `${pre(islemdeAt)}${t('track.tl.islemde.routed')}`,
       })
     }
     rows.push({
       key: 'reddedildi',
-      title: 'Reddedildi',
+      title: statusLabel('reddedildi', locale),
       state: 'done',
       rejected: true,
-      desc: `${rejectedAt ? `${fmtDayTime(rejectedAt)} — ` : ''}şikayetiniz değerlendirme sonucunda uygun bulunmadı.`,
+      desc: `${pre(rejectedAt)}${t('track.tl.reddedildi.desc')}`,
     })
     return rows
   }
@@ -78,38 +83,38 @@ function buildTimeline(tracking: Tracking): TimelineRow[] {
   const rows: TimelineRow[] = [
     {
       key: 'alindi',
-      title: 'Alındı',
+      title: statusLabel('alindi', locale),
       state: currentOrder > 1 ? 'done' : 'active',
-      desc: `${fmtDayTime(createdAt)} — şikayetiniz kaydedildi ve değerlendirmeye alındı.`,
+      desc: t('track.tl.alindi.desc', { at: fmtDayTime(createdAt) }),
     },
     {
       key: 'islemde',
-      title: 'İşlemde',
+      title: statusLabel('islemde', locale),
       state: currentOrder > 2 ? 'done' : currentOrder === 2 ? 'active' : 'todo',
       desc:
         currentOrder > 2
-          ? `${islemdeAt ? `${fmtDayTime(islemdeAt)} — ` : ''}ilgili müdürlüğe yönlendirildi, ekip görevlendirildi.`
+          ? `${pre(islemdeAt)}${t('track.tl.islemde.doneDesc')}`
           : currentOrder === 2
-            ? `${islemdeAt ? `${fmtDayTime(islemdeAt)} — ` : ''}ilgili müdürlüğe yönlendirildi, ekip planlaması yapılıyor.`
-            : 'İlgili müdürlüğe yönlendirilecek.',
+            ? `${pre(islemdeAt)}${t('track.tl.islemde.activeDesc')}`
+            : t('track.tl.islemde.todoDesc'),
     },
     {
       key: 'cozuldu',
-      title: 'Çözüldü',
+      title: statusLabel('cozuldu', locale),
       state: currentOrder === 3 ? 'done' : 'todo',
       desc:
         currentOrder === 3
-          ? `${cozulduAt ? `${fmtDayTime(cozulduAt)} — ` : ''}sorun giderildi.`
-          : 'Çözüm tamamlandığında bildirimle haberdar olacaksınız.',
+          ? `${pre(cozulduAt)}${t('track.tl.cozuldu.doneDesc')}`
+          : t('track.tl.cozuldu.todoDesc'),
     },
   ]
   if (status === 'kapatildi') {
     const closedAt = latestStepAt(steps, 'kapatildi')
     rows.push({
       key: 'kapatildi',
-      title: 'Kapatıldı',
+      title: statusLabel('kapatildi', locale),
       state: 'done',
-      desc: `${closedAt ? `${fmtDayTime(closedAt)} — ` : ''}şikayet kapatıldı.`,
+      desc: `${pre(closedAt)}${t('track.tl.kapatildi.desc')}`,
     })
   }
   return rows
@@ -164,8 +169,8 @@ const ClockPaths = (
 const STAGES = [
   {
     no: '01',
-    title: 'Alındı',
-    desc: 'Bildiriminiz kaydedildi ve değerlendirmeye alındı.',
+    status: 'alindi',
+    descKey: 'track.stage.1.desc',
     card: styles.stageFirst,
     dot: styles.stageDot1,
     icon: (
@@ -176,8 +181,8 @@ const STAGES = [
   },
   {
     no: '02',
-    title: 'İşlemde',
-    desc: 'İlgili müdürlüğe yönlendirildi, ekip planlanıyor.',
+    status: 'islemde',
+    descKey: 'track.stage.2.desc',
     card: styles.stageMid,
     dot: styles.stageDot2,
     icon: (
@@ -188,8 +193,8 @@ const STAGES = [
   },
   {
     no: '03',
-    title: 'Çözüldü',
-    desc: 'Sorun giderildi; bildirimle bilgilendirileceksiniz.',
+    status: 'cozuldu',
+    descKey: 'track.stage.3.desc',
     card: styles.stageMid,
     dot: styles.stageDot3,
     icon: (
@@ -201,8 +206,8 @@ const STAGES = [
   },
   {
     no: '04',
-    title: 'Kapatıldı',
-    desc: 'Şikayetiniz tamamlandı.',
+    status: 'kapatildi',
+    descKey: 'track.stage.4.desc',
     card: styles.stageLast,
     dot: styles.stageDot4,
     icon: (
@@ -212,13 +217,19 @@ const STAGES = [
       </svg>
     ),
   },
-]
+] as const satisfies readonly {
+  status: StatusSlug
+  descKey: TranslationKey
+  [k: string]: unknown
+}[]
 
 function StageExplainer() {
+  const t = useT()
+  const { locale } = useLocale()
   return (
     <section className={styles.stagesCard}>
-      <div className={styles.cardEyebrow}>Durum aşamaları</div>
-      <div className={styles.cardHeading}>Şikayetiniz nasıl ilerler?</div>
+      <div className={styles.cardEyebrow}>{t('track.stage.eyebrow')}</div>
+      <div className={styles.cardHeading}>{t('track.stage.heading')}</div>
       <div className="trk-steps" style={{ marginTop: 20 }}>
         {STAGES.map((stage, index) => (
           <div key={stage.no} style={{ display: 'contents' }}>
@@ -234,8 +245,8 @@ function StageExplainer() {
                 <span className={`${styles.stageDot} ${stage.dot}`}>{stage.icon}</span>
                 <span className={styles.stageNo}>{stage.no}</span>
               </div>
-              <div className={styles.stageTitle}>{stage.title}</div>
-              <div className={styles.stageDesc}>{stage.desc}</div>
+              <div className={styles.stageTitle}>{statusLabel(stage.status, locale)}</div>
+              <div className={styles.stageDesc}>{t(stage.descKey)}</div>
             </div>
           </div>
         ))}
@@ -245,22 +256,24 @@ function StageExplainer() {
 }
 
 /** "2 gün" chips; sub-day resolutions read "aynı gün". */
-function fmtDurationDays(days: number): string {
-  return days < 1 ? 'aynı gün' : `${Math.round(days)} gün`
+function fmtDurationDays(days: number, t: TFunction): string {
+  return days < 1 ? t('track.sameDay') : `${Math.round(days)} ${t('common.days')}`
 }
 
 const RECENT_COLLAPSED_COUNT = 3
 
 function RecentlyResolvedCard({ stats }: { stats: PublicStats | undefined }) {
   const [expanded, setExpanded] = useState(false)
+  const t = useT()
+  const { locale } = useLocale()
   const items = stats?.recently_resolved ?? []
   const visible = expanded ? items : items.slice(0, RECENT_COLLAPSED_COUNT)
   return (
     <div className={styles.bottomCard}>
-      <div className={styles.cardEyebrow}>Son çözülenler</div>
-      <div className={styles.cardHeading}>Yakın zamanda çözüldü</div>
+      <div className={styles.cardEyebrow}>{t('track.recent.eyebrow')}</div>
+      <div className={styles.cardHeading}>{t('track.recent.heading')}</div>
       {items.length === 0 ? (
-        <div className={styles.recentEmpty}>Çözülen şikayetler burada listelenecek.</div>
+        <div className={styles.recentEmpty}>{t('track.recent.empty')}</div>
       ) : (
         <div className={styles.recentList}>
           {visible.map((item) => (
@@ -285,19 +298,19 @@ function RecentlyResolvedCard({ stats }: { stats: PublicStats | undefined }) {
                         fontWeight: 600,
                       }}
                     >
-                      {categoryByDepartment[item.department_slug].label}
+                      {categoryLabelByDepartment(item.department_slug, locale)}
                     </span>
                   )}
                 </span>
               </span>
-              <span className={styles.recentDays}>{fmtDurationDays(item.duration_days)}</span>
+              <span className={styles.recentDays}>{fmtDurationDays(item.duration_days, t)}</span>
             </div>
           ))}
         </div>
       )}
       {items.length > RECENT_COLLAPSED_COUNT && (
         <button className={styles.recentToggle} onClick={() => setExpanded((value) => !value)}>
-          {expanded ? 'Daha az göster' : 'Tüm çözülenleri gör'}
+          {expanded ? t('track.recent.less') : t('track.recent.all')}
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={expanded ? styles.deltaFlip : undefined}>
             {expanded ? <path d="m18 15-6-6-6 6" /> : <path d="M5 12h14M13 5l7 7-7 7" />}
           </svg>
@@ -346,7 +359,8 @@ function sparkPath(values: (number | null)[]): { line: string; area: string } | 
 
 function Sparkline({ values, stroke }: { values: (number | null)[]; stroke: string }) {
   const path = useMemo(() => sparkPath(values), [values])
-  if (!path) return <div className={styles.sparkEmpty}>Haftalık veri birikiyor</div>
+  const t = useT()
+  if (!path) return <div className={styles.sparkEmpty}>{t('track.spark.empty')}</div>
   return (
     <svg viewBox="0 0 260 74" preserveAspectRatio="none" className={styles.spark} aria-hidden="true">
       <path d={path.area} fill={stroke} opacity=".16" />
@@ -355,10 +369,14 @@ function Sparkline({ values, stroke }: { values: (number | null)[]; stroke: stri
   )
 }
 
-const PERIOD_OPTIONS: { value: PublicStats['period']; label: string; heading: string }[] = [
-  { value: '30d', label: 'Bu ay', heading: 'Bu ayın verileri' },
-  { value: '90d', label: 'Son 3 ay', heading: 'Son 3 ayın verileri' },
-  { value: 'all', label: 'Tümü', heading: 'Tüm zamanların verileri' },
+const PERIOD_OPTIONS: {
+  value: PublicStats['period']
+  labelKey: TranslationKey
+  headingKey: TranslationKey
+}[] = [
+  { value: '30d', labelKey: 'period.thisMonth', headingKey: 'track.perf.heading.30d' },
+  { value: '90d', labelKey: 'period.last3', headingKey: 'track.perf.heading.90d' },
+  { value: 'all', labelKey: 'common.all', headingKey: 'track.perf.heading.all' },
 ]
 
 function PerfDelta({
@@ -387,8 +405,10 @@ function PerformanceCard({
   period: PublicStats['period']
   onPeriodChange: (period: PublicStats['period']) => void
 }) {
-  const heading =
-    PERIOD_OPTIONS.find((option) => option.value === period)?.heading ?? 'Bu ayın verileri'
+  const t = useT()
+  const headingKey =
+    PERIOD_OPTIONS.find((option) => option.value === period)?.headingKey ??
+    'track.perf.heading.30d'
   const resolvedDelta = stats?.resolved_delta_pct ?? null
   const avgDelta = stats?.avg_resolution_delta_days ?? null
   const satDelta = stats?.satisfaction_delta ?? null
@@ -396,19 +416,19 @@ function PerformanceCard({
     <div className={styles.bottomCard}>
       <div className={styles.perfHead}>
         <div className={styles.perfHeadMain}>
-          <div className={styles.cardEyebrow}>Performans Özeti</div>
-          <div className={styles.cardHeading}>{heading}</div>
+          <div className={styles.cardEyebrow}>{t('track.perf.eyebrow')}</div>
+          <div className={styles.cardHeading}>{t(headingKey)}</div>
         </div>
         <div className={styles.perfSelectWrap}>
           <select
             className={styles.perfSelect}
             value={period}
             onChange={(event) => onPeriodChange(event.target.value as PublicStats['period'])}
-            aria-label="Dönem seç"
+            aria-label={t('track.perf.periodAria')}
           >
             {PERIOD_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.labelKey)}
               </option>
             ))}
           </select>
@@ -429,10 +449,11 @@ function PerformanceCard({
           <div className={styles.perfValue}>
             {stats ? <CountUp value={stats.resolved_count} format={formatInt} /> : '—'}
           </div>
-          <div className={styles.perfLabel}>Çözülen şikayet</div>
+          <div className={styles.perfLabel}>{t('track.perf.resolved')}</div>
           {resolvedDelta !== null && resolvedDelta !== 0 && (
             <PerfDelta positive={resolvedDelta > 0} down={resolvedDelta < 0}>
-              %{Math.abs(resolvedDelta)} {resolvedDelta > 0 ? 'artış' : 'azalış'}
+              %{Math.abs(resolvedDelta)}{' '}
+              {resolvedDelta > 0 ? t('track.delta.increase') : t('track.delta.decrease')}
             </PerfDelta>
           )}
         </div>
@@ -448,14 +469,15 @@ function PerformanceCard({
             ) : (
               <>
                 <CountUp value={stats.avg_resolution_days} format={formatOneDecimal} />
-                <span className={styles.perfUnit}> gün</span>
+                <span className={styles.perfUnit}> {t('common.days')}</span>
               </>
             )}
           </div>
-          <div className={styles.perfLabel}>Ortalama çözüm süresi</div>
+          <div className={styles.perfLabel}>{t('track.perf.avgTime')}</div>
           {avgDelta !== null && avgDelta !== 0 && (
             <PerfDelta positive={avgDelta < 0} down={avgDelta > 0}>
-              {formatOneDecimal(Math.abs(avgDelta))} gün {avgDelta < 0 ? 'iyileşme' : 'yavaşlama'}
+              {formatOneDecimal(Math.abs(avgDelta))} {t('common.days')}{' '}
+              {avgDelta < 0 ? t('track.delta.improve') : t('track.delta.slowdown')}
             </PerfDelta>
           )}
         </div>
@@ -475,14 +497,15 @@ function PerformanceCard({
               </>
             )}
           </div>
-          <div className={styles.perfLabel}>Memnuniyet puanı</div>
+          <div className={styles.perfLabel}>{t('track.perf.satisfaction')}</div>
           {satDelta !== null && satDelta !== 0 ? (
             <PerfDelta positive={satDelta > 0} down={satDelta < 0}>
-              {formatOneDecimal(Math.abs(satDelta))} puan {satDelta > 0 ? 'artış' : 'düşüş'}
+              {formatOneDecimal(Math.abs(satDelta))} {t('track.points')}{' '}
+              {satDelta > 0 ? t('track.delta.increase') : t('track.delta.drop')}
             </PerfDelta>
           ) : stats && stats.satisfaction_count > 0 ? (
             <div className={`${styles.perfDelta} ${styles.perfDeltaMuted}`}>
-              {stats.satisfaction_count} değerlendirme
+              {t('track.perf.reviews', { n: stats.satisfaction_count })}
             </div>
           ) : null}
         </div>
@@ -500,13 +523,15 @@ export function TrackingPage() {
   const [input, setInput] = useState(() => searchParams.get('ref') ?? '')
   const [submittedRef, setSubmittedRef] = useState(() => searchParams.get('ref') ?? '')
   const [period, setPeriod] = useState<PublicStats['period']>('30d')
+  const t = useT()
+  const { locale } = useLocale()
 
   const tracking = useTracking(submittedRef)
   const { data: stats } = usePublicStats(period)
 
   const timeline = useMemo(
-    () => (tracking.data ? buildTimeline(tracking.data) : []),
-    [tracking.data],
+    () => (tracking.data ? buildTimeline(tracking.data, t, locale) : []),
+    [tracking.data, t, locale],
   )
 
   const submit = (event: FormEvent) => {
@@ -523,26 +548,24 @@ export function TrackingPage() {
 
   const result = tracking.data
   const metaLine = result
-    ? [result.category_slug ? categoryBySlug[result.category_slug].label : null]
+    ? [result.category_slug ? categoryLabel(result.category_slug, locale) : null]
         .filter(Boolean)
         .join(' · ')
     : ''
 
   return (
-    <AppShell title="Şikayet Takibi">
+    <AppShell title={t('track.pageTitle')}>
       <div data-screen-label="Şikayet Takibi">
         <section className={styles.intro}>
-          <h1 className={styles.pageTitle}>Şikayet Takibi</h1>
-          <p className={styles.pageSub}>
-            Takip numaranızla şikayetinizin hangi aşamada olduğunu anında görün.
-          </p>
+          <h1 className={styles.pageTitle}>{t('track.pageTitle')}</h1>
+          <p className={styles.pageSub}>{t('track.pageSub')}</p>
         </section>
 
         <section className={`rg2 ${styles.queryGrid}`}>
           <div className={styles.queryCard}>
             <form onSubmit={submit}>
               <label className={styles.queryLabel} htmlFor="trk-input">
-                Takip numaranız
+                {t('track.queryLabel')}
               </label>
               <div className={styles.queryRow}>
                 <input
@@ -554,21 +577,15 @@ export function TrackingPage() {
                   onChange={(event) => setInput(event.target.value)}
                 />
                 <button type="submit" className={`spring ${styles.queryBtn}`}>
-                  Sorgula
+                  {t('track.queryBtn')}
                 </button>
               </div>
             </form>
-            <div className={styles.queryHint}>
-              Numaranızı ŞKT-2026-0001 biçiminde girin; şikayet gönderiminizin ardından
-              ekranda ve bildirimlerinizde yer alır.
-            </div>
-            {tracking.isLoading && <div className={styles.queryLoading}>Sorgulanıyor…</div>}
+            <div className={styles.queryHint}>{t('track.queryHint')}</div>
+            {tracking.isLoading && <div className={styles.queryLoading}>{t('track.querying')}</div>}
             {tracking.isError && (
               <div className={styles.queryError} role="alert">
-                {apiErrorMessage(
-                  tracking.error,
-                  'Sorgu sırasında bir hata oluştu, lütfen tekrar deneyin.',
-                )}
+                {apiErrorMessage(tracking.error, t('track.queryError'))}
               </div>
             )}
             {result && (
@@ -582,8 +599,8 @@ export function TrackingPage() {
                   <div className={styles.popRef}>{result.reference}</div>
                   <div className={styles.popTitle}>
                     {result.masked_text
-                      ? `${result.masked_text} — ${statusBySlug[result.status].label}`
-                      : 'Şikayetiniz değerlendiriliyor'}
+                      ? `${result.masked_text} — ${statusLabel(result.status, locale)}`
+                      : t('track.assessing')}
                   </div>
                 </div>
               </div>
@@ -598,20 +615,16 @@ export function TrackingPage() {
                   <path d="m22 2-7 20-4-9-9-4Z" />
                   <path d="M22 2 11 13" />
                 </svg>
-                <div className={styles.helpEyebrow}>Takip numaranız yok mu?</div>
-                <div className={styles.helpTitle}>
-                  Şikayet numaranız gönderim sonrası ekranda ve bildirimlerinizde yer alır.
-                </div>
-                <div className={styles.helpText}>
-                  Ulaşamıyorsanız 7/24 Çözüm Merkezi size yardımcı olur.
-                </div>
+                <div className={styles.helpEyebrow}>{t('track.help.eyebrow')}</div>
+                <div className={styles.helpTitle}>{t('track.help.title')}</div>
+                <div className={styles.helpText}>{t('track.help.text')}</div>
               </div>
               <div className={styles.helpPhone}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 11.5a16 16 0 0 0 6 6l1-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z" />
                 </svg>
                 <div className={styles.helpPhoneMeta}>
-                  <div className={styles.helpPhoneLabel}>ÇÖZÜM MERKEZİ</div>
+                  <div className={styles.helpPhoneLabel}>{t('track.help.centerLabel')}</div>
                   <div className={styles.helpPhoneNumber}>153</div>
                 </div>
               </div>
@@ -621,7 +634,7 @@ export function TrackingPage() {
 
         {result && (
           <section className={`pop ${styles.historyCard}`}>
-            <div className={styles.cardEyebrow}>Durum geçmişi</div>
+            <div className={styles.cardEyebrow}>{t('track.history.eyebrow')}</div>
             <div className={styles.cardHeading}>{result.reference}</div>
             {metaLine && (
               <div
@@ -636,8 +649,7 @@ export function TrackingPage() {
               </div>
             )}
             <p className={styles.historyText}>
-              {result.masked_text ??
-                'Şikayetiniz değerlendiriliyor; özet, yapay zekâ analizi tamamlandığında burada görünecek.'}
+              {result.masked_text ?? t('track.history.assessing')}
             </p>
             <Timeline rows={timeline} />
           </section>

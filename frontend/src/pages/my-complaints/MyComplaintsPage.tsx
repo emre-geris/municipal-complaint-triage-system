@@ -15,28 +15,36 @@ import { CategoryTag, StatusBadge } from '../../components/ui/badges'
 import { IconList } from '../../components/ui/icons'
 import {
   categoryBySlug,
+  categoryLabel,
   statusBySlug,
+  statusLabel,
   type CategorySlug,
   type StatusSlug,
 } from '../../domain/taxonomy'
 import { STAR_VISUALS, STATUS_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
+import { useLocale, useT, type TFunction } from '../../i18n/LocaleContext'
+import type { Locale } from '../../i18n/locale'
 import { fmtDay, fmtDayTime } from '../../utils/dates'
 import styles from './MyComplaintsPage.module.css'
 
 /** Citizen-facing wording + dot color per audit-trail event. */
-function eventLine(event: ComplaintEvent): { text: string; dot: string } {
+function eventLine(
+  event: ComplaintEvent,
+  t: TFunction,
+  locale: Locale,
+): { text: string; dot: string } {
   const payload = event.payload ?? {}
   const toSlug = typeof payload.to === 'string' ? payload.to : null
   switch (event.event_type) {
     case 'created':
-      return { text: 'Şikayetiniz alındı.', dot: STATUS_VISUALS.alindi.dot }
+      return { text: t('mine.event.created'), dot: STATUS_VISUALS.alindi.dot }
     case 'status_change': {
       const known = toSlug && toSlug in statusBySlug ? (toSlug as StatusSlug) : null
       const note = typeof payload.note === 'string' && payload.note ? ` — ${payload.note}` : ''
       return {
         text: known
-          ? `Durum güncellendi: ${statusBySlug[known].label}${note}`
-          : 'Durum güncellendi.',
+          ? `${t('mine.event.statusChange', { status: statusLabel(known, locale) })}${note}`
+          : t('mine.event.statusChangeGeneric'),
         dot: known ? STATUS_VISUALS[known].dot : STATUS_VISUALS.alindi.dot,
       }
     }
@@ -44,34 +52,28 @@ function eventLine(event: ComplaintEvent): { text: string; dot: string } {
       const known = toSlug && toSlug in categoryBySlug ? (toSlug as CategorySlug) : null
       return {
         text: known
-          ? `Kategori personel tarafından güncellendi: ${categoryBySlug[known].label}`
-          : 'Kategori personel tarafından güncellendi.',
+          ? t('mine.event.categoryOverride', { category: categoryLabel(known, locale) })
+          : t('mine.event.categoryOverrideGeneric'),
         dot: STATUS_VISUALS.islemde.dot,
       }
     }
     case 'kvkk_reveal':
-      return {
-        text: 'İletişim bilgileriniz yetkili personel tarafından görüntülendi (KVKK kaydı).',
-        dot: STATUS_VISUALS.islemde.dot,
-      }
+      return { text: t('mine.event.kvkkReveal'), dot: STATUS_VISUALS.islemde.dot }
     case 'objection':
-      return {
-        text: 'İtirazınız kaydedildi; şikayetiniz yeniden işleme alındı.',
-        dot: URGENCY_VISUALS.kritik.badgeBg,
-      }
+      return { text: t('mine.event.objection'), dot: URGENCY_VISUALS.kritik.badgeBg }
     case 'duplicate_grouped':
-      return { text: 'Benzer bildirimlerle gruplandı.', dot: STATUS_VISUALS.alindi.dot }
+      return { text: t('mine.event.duplicateGrouped'), dot: STATUS_VISUALS.alindi.dot }
     case 'rated': {
       const rating = typeof payload.rating === 'number' ? payload.rating : null
       return {
         text: rating
-          ? `Değerlendirmeniz kaydedildi: ${rating} yıldız.`
-          : 'Değerlendirmeniz kaydedildi.',
+          ? t('mine.event.rated', { rating })
+          : t('mine.event.ratedGeneric'),
         dot: STAR_VISUALS.on,
       }
     }
     default:
-      return { text: 'İşlem kaydı.', dot: STATUS_VISUALS.alindi.dot }
+      return { text: t('mine.event.default'), dot: STATUS_VISUALS.alindi.dot }
   }
 }
 
@@ -85,6 +87,7 @@ function Stars({
   disabled?: boolean
 }) {
   const [hovered, setHovered] = useState(0)
+  const t = useT()
   const shown = hovered || value
   return (
     <div className={styles.stars} onMouseLeave={() => setHovered(0)}>
@@ -93,7 +96,7 @@ function Stars({
           key={n}
           type="button"
           className={`${styles.starBtn} ${n <= shown ? styles.starOn : styles.starOff}`}
-          aria-label={`${n} yıldız`}
+          aria-label={t('mine.starLabel', { n })}
           disabled={disabled || !onRate}
           onMouseEnter={() => onRate && setHovered(n)}
           onFocus={() => onRate && setHovered(n)}
@@ -108,25 +111,24 @@ function Stars({
 
 function RatingBox({ complaint }: { complaint: Complaint }) {
   const rate = useRateComplaint(complaint.id)
+  const t = useT()
   if (complaint.rating !== null) {
     return (
       <div className={styles.ratingBox}>
-        <div className={styles.ratingTitle}>Değerlendirmeniz</div>
+        <div className={styles.ratingTitle}>{t('mine.rating.your')}</div>
         <Stars value={complaint.rating} />
-        <div className={styles.ratingThanks}>Değerlendirmeniz için teşekkürler.</div>
+        <div className={styles.ratingThanks}>{t('mine.rating.thanks')}</div>
       </div>
     )
   }
   return (
     <div className={styles.ratingBox}>
-      <div className={styles.ratingTitle}>Çözümden memnun kaldınız mı?</div>
-      <div className={styles.ratingHint}>
-        Değerlendirmeniz hizmet kalitesini artırmamıza yardımcı olur.
-      </div>
+      <div className={styles.ratingTitle}>{t('mine.rating.prompt')}</div>
+      <div className={styles.ratingHint}>{t('mine.rating.hint')}</div>
       <Stars value={0} onRate={(n) => rate.mutate(n)} disabled={rate.isPending} />
       {rate.isError && (
         <div className={styles.errorBox} role="alert">
-          {apiErrorMessage(rate.error, 'Puan kaydedilemedi, lütfen tekrar deneyin.')}
+          {apiErrorMessage(rate.error, t('mine.rating.error'))}
         </div>
       )}
     </div>
@@ -137,20 +139,22 @@ function ObjectionBox({ complaint }: { complaint: Complaint }) {
   const [editing, setEditing] = useState(false)
   const [note, setNote] = useState('')
   const objection = useSubmitObjection(complaint.id)
+  const t = useT()
   const deadline = complaint.objection_deadline
   return (
     <div className={styles.objectionBox}>
-      <div className={styles.objectionTitle}>Sorun çözülmedi mi?</div>
+      <div className={styles.objectionTitle}>{t('mine.obj.title')}</div>
       <div className={styles.objectionHint}>
-        İtiraz hakkınızı{deadline ? ` ${fmtDay(deadline)} tarihine kadar` : ''} bir kez
-        kullanabilirsiniz; şikayetiniz yeniden işleme alınır.
+        {deadline
+          ? t('mine.obj.hintWithDate', { date: fmtDay(deadline) })
+          : t('mine.obj.hintNoDate')}
       </div>
       {editing ? (
         <>
           <textarea
             className={styles.objectionNote}
-            aria-label="İtiraz gerekçesi"
-            placeholder="Sorunun neden çözülmediğini kısaca açıklayın…"
+            aria-label={t('mine.obj.noteAria')}
+            placeholder={t('mine.obj.notePlaceholder')}
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
@@ -160,21 +164,21 @@ function ObjectionBox({ complaint }: { complaint: Complaint }) {
               disabled={!note.trim() || objection.isPending}
               onClick={() => objection.mutate(note.trim())}
             >
-              {objection.isPending ? 'Gönderiliyor…' : 'İtirazı Gönder'}
+              {objection.isPending ? t('form.submitting') : t('mine.obj.submit')}
             </button>
             <button className={styles.objectionCancelBtn} onClick={() => setEditing(false)}>
-              Vazgeç
+              {t('common.cancel')}
             </button>
           </div>
         </>
       ) : (
         <button className={styles.objectionOpenBtn} onClick={() => setEditing(true)}>
-          Sorun çözülmedi
+          {t('mine.obj.open')}
         </button>
       )}
       {objection.isError && (
         <div className={styles.errorBox} role="alert">
-          {apiErrorMessage(objection.error, 'İtiraz gönderilemedi, lütfen tekrar deneyin.')}
+          {apiErrorMessage(objection.error, t('mine.obj.error'))}
         </div>
       )}
     </div>
@@ -184,6 +188,8 @@ function ObjectionBox({ complaint }: { complaint: Complaint }) {
 function ComplaintDetail({ complaint }: { complaint: Complaint }) {
   const { data: events } = useComplaintEvents(complaint.id)
   const { data: photos } = useComplaintPhotos(complaint.id)
+  const t = useT()
+  const { locale } = useLocale()
 
   const analysisPending = complaint.analysis_status !== 'completed' && !complaint.category_slug
   const objectionOpen =
@@ -200,11 +206,11 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
       <div className={styles.chipRow}>
         {complaint.category_slug && <CategoryTag category={complaint.category_slug} />}
         {analysisPending && (
-          <span className={styles.aiPendingChip}>Yapay zekâ analizi bekleniyor</span>
+          <span className={styles.aiPendingChip}>{t('mine.aiPending')}</span>
         )}
         {complaint.report_count > 1 && (
           <span className={styles.reportChipWide}>
-            Bu sorunu {complaint.report_count} vatandaş bildirdi
+            {t('mine.reportedBy', { n: complaint.report_count })}
           </span>
         )}
       </div>
@@ -221,14 +227,14 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
 
       {complaint.status === 'reddedildi' && complaint.rejection_reason && (
         <div className={styles.rejectionBox}>
-          <span className={styles.rejectionLabel}>Ret Gerekçesi</span>
+          <span className={styles.rejectionLabel}>{t('mine.rejectionLabel')}</span>
           {complaint.rejection_reason}
         </div>
       )}
 
       {photos && photos.items.length > 0 && (
         <>
-          <div className={styles.sectionLabel}>Fotoğraflar</div>
+          <div className={styles.sectionLabel}>{t('mine.photos')}</div>
           <div className={styles.photoRow}>
             {photos.items.map((photo) => (
               <a
@@ -248,11 +254,11 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
         </>
       )}
 
-      <div className={styles.sectionLabel}>İşlem Geçmişi</div>
+      <div className={styles.sectionLabel}>{t('mine.history')}</div>
       {events ? (
         <div className={styles.events}>
           {events.items.map((event) => {
-            const line = eventLine(event)
+            const line = eventLine(event, t, locale)
             return (
               <div key={event.id} className={styles.eventRow}>
                 <span
@@ -267,7 +273,7 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
           })}
         </div>
       ) : (
-        <div className={styles.mutedNote}>Yükleniyor…</div>
+        <div className={styles.mutedNote}>{t('common.loading')}</div>
       )}
 
       {(complaint.status === 'cozuldu' || complaint.status === 'kapatildi') && (
@@ -288,6 +294,7 @@ function ComplaintCard({
   onToggle: () => void
 }) {
   const analysisPending = complaint.analysis_status !== 'completed' && !complaint.category_slug
+  const t = useT()
   return (
     <div
       className={styles.card}
@@ -297,7 +304,9 @@ function ComplaintCard({
         <span className={styles.headTop}>
           <StatusBadge status={complaint.status} />
           {complaint.report_count > 1 && (
-            <span className={styles.reportChip}>{complaint.report_count} bildirim</span>
+            <span className={styles.reportChip}>
+              {t('mine.reportsCount', { n: complaint.report_count })}
+            </span>
           )}
           <span className={styles.headDate}>{fmtDay(complaint.created_at)}</span>
         </span>
@@ -308,7 +317,7 @@ function ComplaintCard({
           {complaint.category_slug ? (
             <CategoryTag category={complaint.category_slug} variant="plain" />
           ) : analysisPending ? (
-            <span className={styles.headPending}>AI analizi bekleniyor</span>
+            <span className={styles.headPending}>{t('mine.aiPendingShort')}</span>
           ) : null}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`${styles.headChevron} ${open ? styles.headChevronOpen : ''}`}>
             <path d="m6 9 6 6 6-6" />
@@ -322,6 +331,7 @@ function ComplaintCard({
 
 export function MyComplaintsPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [searchParams] = useSearchParams()
   const { data, isLoading, isError, error } = useMyComplaints()
   const [openId, setOpenId] = useState<number | null>(null)
@@ -336,26 +346,24 @@ export function MyComplaintsPage() {
   const items = data?.items ?? []
 
   return (
-    <AppShell title="Şikayetlerim">
+    <AppShell title={t('nav.myComplaints')}>
       <div data-screen-label="Şikayetlerim">
         <section className={styles.intro}>
-          <h1 className={styles.pageTitle}>Şikayetlerim</h1>
-          <p className={styles.pageSub}>
-            Bildirdiğiniz sorunların durumunu takip edin, çözümleri değerlendirin.
-          </p>
+          <h1 className={styles.pageTitle}>{t('nav.myComplaints')}</h1>
+          <p className={styles.pageSub}>{t('mine.pageSub')}</p>
         </section>
 
         {isLoading ? (
           <div className={styles.stateBox}>
             <div>
-              <div className={styles.stateTitle}>Şikayetleriniz yükleniyor…</div>
+              <div className={styles.stateTitle}>{t('mine.loading')}</div>
             </div>
           </div>
         ) : isError ? (
           <div className={styles.stateBox}>
             <div>
               <div className={styles.stateTitle} role="alert">
-                {apiErrorMessage(error, 'Şikayetleriniz yüklenemedi, lütfen tekrar deneyin.')}
+                {apiErrorMessage(error, t('mine.loadError'))}
               </div>
             </div>
           </div>
@@ -365,16 +373,13 @@ export function MyComplaintsPage() {
               <div className={styles.stateIcon}>
                 <IconList size={24} />
               </div>
-              <div className={styles.stateTitle}>Henüz şikayetiniz yok</div>
-              <div className={styles.stateText}>
-                İlk bildiriminizi yaparak mahallenizdeki sorunların çözülmesine katkıda
-                bulunun.
-              </div>
+              <div className={styles.stateTitle}>{t('mine.emptyTitle')}</div>
+              <div className={styles.stateText}>{t('mine.emptyText')}</div>
               <button
                 className={`spring ${styles.stateCta}`}
                 onClick={() => navigate('/sikayet-bildir')}
               >
-                Şikayet Bildir
+                {t('nav.report')}
               </button>
             </div>
           </div>
