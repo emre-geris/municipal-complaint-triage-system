@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { usePublicStats } from '../../api/stats'
+import { useParallax } from '../../components/hooks/useParallax'
 import { CountUp, formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { IstanbulSilhouette } from '../../components/ui/IstanbulSilhouette'
 import styles from './LandingPage.module.css'
@@ -18,23 +19,6 @@ const ROTATING_PROBLEMS = [
   'devrilen ağaç',
   'gürültü kirliliği',
 ]
-
-/** Mouse-parallax on the skyline (prototype's data-parallax behavior). */
-function useParallax(depth: number) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const onMove = (event: MouseEvent) => {
-      const cx = event.clientX / window.innerWidth - 0.5
-      const cy = event.clientY / window.innerHeight - 0.5
-      if (ref.current) {
-        ref.current.style.transform = `translate(${(cx * depth).toFixed(1)}px,${(cy * depth).toFixed(1)}px)`
-      }
-    }
-    document.addEventListener('mousemove', onMove, { passive: true })
-    return () => document.removeEventListener('mousemove', onMove)
-  }, [depth])
-  return ref
-}
 
 function RotatingWord() {
   const [index, setIndex] = useState(0)
