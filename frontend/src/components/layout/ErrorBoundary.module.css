@@ -1,0 +1,62 @@
+.root {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--app-canvas, #eef2ed);
+}
+
+.card {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e2e7e2);
+  border-radius: 20px;
+  padding: 40px 32px;
+  box-shadow: 0 18px 44px rgba(30, 54, 62, 0.12);
+}
+
+.icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.title {
+  margin: 16px 0 0;
+  font: 700 24px var(--font-display);
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+
+.text {
+  margin: 10px 0 0;
+  font: 400 14px/1.6 var(--font-body);
+  color: var(--ink-muted);
+}
+
+.actions {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primary {
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: var(--link);
+  color: #fff;
+  font: 700 14px var(--font-body);
+  cursor: pointer;
+}
+
+.primary:hover {
+  background: var(--link-hover);
+}
+
+.secondary {
+  font: 600 13px var(--font-body);
+  color: var(--ink-muted);
+}

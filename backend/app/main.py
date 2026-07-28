@@ -1,8 +1,12 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager, suppress
 from typing import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("app")
 
 from app.api.routes import (
     ai,
@@ -44,6 +48,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Şehir Masası API", lifespan=lifespan)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Turn any unhandled error into a Turkish 500 (HTTPException/validation
+    errors keep their own handlers). The traceback is still logged."""
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Sunucuda beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."},
+    )
+
+
 app.include_router(health.router)
 app.include_router(meta.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
