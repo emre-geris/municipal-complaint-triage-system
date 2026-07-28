@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import type { StaffStats } from '../../api/types'
-import { IstanbulSilhouette } from '../../components/ui/IstanbulSilhouette'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import {
   categoryByDepartment,
@@ -62,6 +61,15 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
       label: 'Vatandaş memnuniyeti',
     },
   ]
+
+  // Geometric cover art (its own composition, distinct from the two screen
+  // backdrops): a corner dot grid over diagonal blocks + concentric rings.
+  const coverDots = []
+  for (let c = 0; c < 6; c++) {
+    for (let r = 0; r < 4; r++) {
+      coverDots.push(<circle key={`${c}-${r}`} cx={40 + c * 26} cy={40 + r * 26} r="3" />)
+    }
+  }
 
   const kpis: { label: string; value: string; unit?: string }[] = [
     { label: 'Açık şikayet', value: stats ? formatInt(stats.open_count) : '—' },
@@ -155,17 +163,34 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
           ))}
         </div>
 
-        <IstanbulSilhouette
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 900 1200"
+          preserveAspectRatio="xMidYMid slice"
           style={{
             position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: -2,
+            inset: 0,
             width: '100%',
-            height: 'auto',
-            opacity: 0.9,
+            height: '100%',
+            zIndex: 0,
+            WebkitPrintColorAdjust: 'exact',
+            printColorAdjust: 'exact',
           }}
-        />
+        >
+          {/* diagonal blocks from the top-right */}
+          <polygon points="560,-20 940,-20 940,900 720,900" fill="#cdebb6" opacity="0.1" />
+          <polygon points="690,-20 760,-20 940,760 870,760" fill="#cdebb6" opacity="0.07" />
+          {/* concentric rings anchored bottom-right */}
+          <g fill="none" stroke="#cdebb6">
+            <circle cx="840" cy="1150" r="360" strokeOpacity="0.18" strokeWidth="2" />
+            <circle cx="840" cy="1150" r="270" strokeOpacity="0.12" strokeWidth="2" />
+            <circle cx="840" cy="1150" r="180" strokeOpacity="0.08" strokeWidth="2" />
+          </g>
+          {/* corner dot grid */}
+          <g fill="#cdebb6" opacity="0.34">
+            {coverDots}
+          </g>
+        </svg>
       </section>
 
       <header style={{ borderBottom: '2px solid #4d7298', paddingBottom: 12, marginBottom: 18 }}>
