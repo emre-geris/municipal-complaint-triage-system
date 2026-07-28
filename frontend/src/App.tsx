@@ -1,23 +1,39 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { RequireAuth } from './components/layout/RequireAuth'
 import { RequireStaff } from './components/layout/RequireStaff'
-import { CitizenLoginPage } from './pages/auth/CitizenLoginPage'
+import { RouteFallback } from './components/ui/RouteFallback'
 import { StaffLoginPage } from './pages/auth/StaffLoginPage'
-import { ComplaintFormPage } from './pages/complaint-form/ComplaintFormPage'
+import { CitizenLoginPage } from './pages/auth/CitizenLoginPage'
 import { LandingPage } from './pages/landing/LandingPage'
-import { MyComplaintsPage } from './pages/my-complaints/MyComplaintsPage'
-import { MapTab } from './pages/staff/MapTab'
-import { OverviewTab } from './pages/staff/OverviewTab'
-import { ReportsTab } from './pages/staff/ReportsTab'
 import { StaffShell } from './pages/staff/StaffShell'
-import { TriageTab } from './pages/staff/TriageTab'
-import { TrackingPage } from './pages/tracking/TrackingPage'
+
+// Heavy / secondary routes are code-split so the landing + auth entry paths
+// stay small; the Leaflet map lands only in the chunks that use it.
+const ComplaintFormPage = lazy(() =>
+  import('./pages/complaint-form/ComplaintFormPage').then((m) => ({ default: m.ComplaintFormPage })),
+)
+const MyComplaintsPage = lazy(() =>
+  import('./pages/my-complaints/MyComplaintsPage').then((m) => ({ default: m.MyComplaintsPage })),
+)
+const TrackingPage = lazy(() =>
+  import('./pages/tracking/TrackingPage').then((m) => ({ default: m.TrackingPage })),
+)
+const OverviewTab = lazy(() =>
+  import('./pages/staff/OverviewTab').then((m) => ({ default: m.OverviewTab })),
+)
+const TriageTab = lazy(() => import('./pages/staff/TriageTab').then((m) => ({ default: m.TriageTab })))
+const MapTab = lazy(() => import('./pages/staff/MapTab').then((m) => ({ default: m.MapTab })))
+const ReportsTab = lazy(() =>
+  import('./pages/staff/ReportsTab').then((m) => ({ default: m.ReportsTab })),
+)
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <Suspense fallback={<RouteFallback fullPage />}>
+        <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/giris" element={<CitizenLoginPage />} />
         <Route path="/kayit" element={<CitizenLoginPage />} />
@@ -52,8 +68,9 @@ function App() {
             </RequireAuth>
           }
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

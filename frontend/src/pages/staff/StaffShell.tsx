@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import {
   NavLink,
   Outlet,
@@ -25,6 +25,7 @@ import {
   IconMenu,
   IconSearch,
 } from '../../components/ui/icons'
+import { RouteFallback } from '../../components/ui/RouteFallback'
 import { SidebarSkyline } from '../../components/ui/SidebarSkyline'
 import shell from '../../components/layout/AppShell.module.css'
 import styles from './StaffShell.module.css'
@@ -230,7 +231,9 @@ export function StaffShell() {
           </div>
         </header>
         <main className={styles.content}>
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
