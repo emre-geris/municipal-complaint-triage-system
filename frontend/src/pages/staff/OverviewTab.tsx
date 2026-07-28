@@ -19,13 +19,20 @@ import {
   IconPlus,
   IconTrendUp,
 } from '../../components/ui/icons'
-import { categoryByDepartment, priorityBySlug } from '../../domain/taxonomy'
+import {
+  categoryByDepartment,
+  categoryLabelByDepartment,
+  priorityBySlug,
+  priorityLabelUpper,
+} from '../../domain/taxonomy'
 import {
   CATEGORY_VISUALS,
   DURATION_BAR_GRADIENTS,
   UNIT_RATE_GRADIENTS,
   URGENCY_VISUALS,
 } from '../../domain/visuals'
+import type { TranslationKey } from '../../i18n/dictionaries/tr'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import { fmtAgo } from '../../utils/dates'
 import {
   durationDeltaCopy,
@@ -36,10 +43,10 @@ import {
 } from './deltaCopy'
 import styles from './OverviewTab.module.css'
 
-const PERIOD_OPTIONS: { value: StaffStats['period']; label: string }[] = [
-  { value: '30d', label: 'Bu Ay' },
-  { value: '90d', label: 'Son 3 Ay' },
-  { value: 'all', label: 'Tümü' },
+const PERIOD_OPTIONS: { value: StaffStats['period']; labelKey: TranslationKey }[] = [
+  { value: '30d', labelKey: 'period.thisMonth' },
+  { value: '90d', labelKey: 'period.last3' },
+  { value: 'all', labelKey: 'common.all' },
 ]
 
 const TOP_DEPARTMENTS = 5
@@ -88,6 +95,8 @@ function Delta({ copy }: { copy: DeltaCopy }) {
  */
 export function OverviewTab() {
   const navigate = useNavigate()
+  const t = useT()
+  const { locale } = useLocale()
   const { data: stats, isLoading: statsLoading, isError: statsError } = useStaffStats('30d')
   const [chartPeriod, setChartPeriod] = useState<StaffStats['period']>('30d')
   const { data: chartStats } = useStaffStats(chartPeriod)
@@ -131,8 +140,10 @@ export function OverviewTab() {
 
   const buckets = chartStats?.duration_histogram ?? []
   const maxCount = Math.max(1, ...buckets.map((bucket) => bucket.count))
-  const periodLabel =
-    PERIOD_OPTIONS.find((option) => option.value === chartPeriod)?.label ?? 'Bu Ay'
+  const periodLabelKey =
+    PERIOD_OPTIONS.find((option) => option.value === chartPeriod)?.labelKey ??
+    'period.thisMonth'
+  const periodLabel = t(periodLabelKey)
 
   const departmentRates = stats?.department_rates ?? []
   const visibleUnits = unitsExpanded
@@ -147,20 +158,19 @@ export function OverviewTab() {
         <EditorialHero
           compact
           backdrop={<CommandBackdrop />}
-          eyebrow="İBB · İSTANBUL · KOMUTA MERKEZİ"
-          title="Komuta Merkezi"
-          subtitle="İstanbul genelindeki bildirim ve müdahaleleri anlık olarak takip edin."
+          eyebrow={t('ov.eyebrow')}
+          title={t('ov.title')}
+          subtitle={t('ov.subtitle')}
           aside={
             <span className={`live-pulse ${styles.heroLivePill}`}>
               <span className={styles.heroLiveDot} aria-hidden="true" />
-              CANLI
+              {t('ov.canli')}
             </span>
           }
         />
         {(statsError || queueError) && (
           <p className={styles.loadError} role="alert">
-            Canlı veriler yüklenemedi. Bağlantınızı kontrol edin; panel otomatik
-            olarak yeniden dener.
+            {t('ov.liveError')}
           </p>
         )}
       </div>
@@ -169,47 +179,47 @@ export function OverviewTab() {
         <KpiCard
           tileClass={styles.tileGreen}
           icon={<IconChat size={24} strokeWidth={2} />}
-          label="Açık Şikayet"
+          label={t('ov.kpi.open')}
           value={stats ? <CountUp value={stats.open_count} format={formatInt} /> : '—'}
-          delta={<Delta copy={openDeltaCopy(stats?.open_delta_pct ?? null)} />}
+          delta={<Delta copy={openDeltaCopy(stats?.open_delta_pct ?? null, t)} />}
         />
         <KpiCard
           tileClass={styles.tileTeal}
           icon={<IconClock size={24} />}
-          label="Ort. Çözüm Süresi"
+          label={t('ov.kpi.avgTime')}
           value={
             stats?.avg_resolution_days != null ? (
               <>
                 <CountUp value={stats.avg_resolution_days} format={formatOneDecimal} />
-                <span className={styles.kpiUnit}> gün</span>
+                <span className={styles.kpiUnit}> {t('common.days')}</span>
               </>
             ) : (
               '—'
             )
           }
           delta={
-            <Delta copy={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null)} />
+            <Delta copy={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null, t)} />
           }
         />
         <KpiCard
           tileClass={styles.tileTeal}
           icon={<IconTrendUp size={24} />}
-          label="Bu Ay Çözülen"
+          label={t('ov.kpi.resolved')}
           value={
             stats ? <CountUp value={stats.resolved_count} format={formatInt} /> : '—'
           }
-          delta={<Delta copy={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null)} />}
+          delta={<Delta copy={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null, t)} />}
         />
         <KpiCard
           tileClass={styles.tileRed}
           icon={<IconFlag size={24} strokeWidth={2} />}
-          label="Kritik Bekleyen"
+          label={t('ov.kpi.critical')}
           value={
             stats ? <CountUp value={stats.critical_pending} format={formatInt} /> : '—'
           }
           delta={
             <span className={styles.deltaBad}>
-              <b>0</b> <span className={styles.deltaMuted}>— anlık takipte</span>
+              <b>0</b> <span className={styles.deltaMuted}>{t('ov.kpi.criticalDelta')}</span>
             </span>
           }
         />
@@ -219,12 +229,12 @@ export function OverviewTab() {
         <div className={styles.column}>
           <div className={`${styles.card} ${styles.mapCard}`}>
             <div className={styles.cardHead}>
-              <div className={styles.cardTitle}>Şikayet Yoğunluğu</div>
+              <div className={styles.cardTitle}>{t('ov.card.density')}</div>
               <button
                 className={styles.fullscreenBtn}
                 onClick={() => navigate('/personel/harita')}
               >
-                Tam ekran <IconExpand size={14} />
+                {t('ov.fullscreen')} <IconExpand size={14} />
               </button>
             </div>
             <div className={styles.mapBody}>
@@ -238,12 +248,12 @@ export function OverviewTab() {
 
           <div className={`${styles.card} ${styles.chartCard}`}>
             <div className={styles.chartHead}>
-              <div className={styles.cardTitle}>Çözüm Süresi Dağılımı</div>
+              <div className={styles.cardTitle}>{t('ov.card.durationDist')}</div>
               <button
                 className={styles.reportLink}
                 onClick={() => navigate('/personel/raporlar')}
               >
-                Raporlarda gör →
+                {t('ov.seeReports')}
               </button>
               <div className={styles.periodWrap} ref={periodRef}>
                 <button
@@ -269,7 +279,7 @@ export function OverviewTab() {
                           setPeriodOpen(false)
                         }}
                       >
-                        {option.label}
+                        {t(option.labelKey)}
                       </button>
                     ))}
                   </div>
@@ -280,7 +290,7 @@ export function OverviewTab() {
               key={chartPeriod}
               className={`anim in ${styles.chartRow}`}
               role="img"
-              aria-label={`Çözüm süresi dağılımı (${periodLabel}): ${buckets
+              aria-label={`${t('ov.card.durationDist')} (${periodLabel}): ${buckets
                 .map((bucket) => `${bucket.label} ${bucket.count}`)
                 .join(', ')}`}
             >
@@ -329,12 +339,12 @@ export function OverviewTab() {
         <div className={styles.column}>
           <div className={`${styles.card} ${styles.queueCard}`}>
             <div className={styles.queueHead}>
-              <div className={styles.cardTitle}>Müdahale Kuyruğu</div>
+              <div className={styles.cardTitle}>{t('ov.queue.title')}</div>
               <button
                 className={styles.linkBtn}
                 onClick={() => navigate('/personel/triyaj')}
               >
-                Tümünü gör
+                {t('ov.queue.seeAll')}
               </button>
             </div>
             {urgent.map((item) => {
@@ -351,12 +361,12 @@ export function OverviewTab() {
                     style={{ background: visual.badgeBg, color: visual.badgeFg }}
                   >
                     <span aria-hidden="true">{priority.icon}</span>
-                    {priority.labelUpper}
+                    {priorityLabelUpper(item.priority_slug!, locale)}
                   </span>
                   <span className={styles.queueText}>
                     <span className={styles.queueTitle}>{item.text}</span>
                     <span className={styles.queueLoc}>
-                      {item.address ?? 'Konum belirtilmedi'}
+                      {item.address ?? t('ov.noLocation')}
                     </span>
                   </span>
                   <span className={styles.queueTime}>{fmtAgo(item.created_at)}</span>
@@ -368,34 +378,32 @@ export function OverviewTab() {
             })}
             {urgent.length === 0 && (
               <div className={styles.queueEmpty} role={queueLoading ? 'status' : undefined}>
-                {queueLoading
-                  ? 'Yükleniyor…'
-                  : 'Müdahale bekleyen kritik veya yüksek öncelikli şikayet yok.'}
+                {queueLoading ? t('common.loading') : t('ov.queue.empty')}
               </div>
             )}
             <button
               className={styles.queueFootBtn}
               onClick={() => navigate('/personel/triyaj')}
             >
-              Tüm triyaj kuyruğunu aç →
+              {t('ov.queue.openAll')}
             </button>
           </div>
 
           <div className={`anim in ${styles.card} ${styles.unitCard}`}>
             <div className={styles.chartHead}>
-              <div className={styles.cardTitle}>Kategorilere Göre Çözüm Oranı</div>
+              <div className={styles.cardTitle}>{t('ov.units.title')}</div>
               <button
                 className={styles.reportLink}
                 onClick={() => navigate('/personel/raporlar')}
               >
-                Raporlarda gör →
+                {t('ov.seeReports')}
               </button>
               {departmentRates.length > TOP_DEPARTMENTS && (
                 <button
                   className={styles.linkBtn}
                   onClick={() => setUnitsExpanded((value) => !value)}
                 >
-                  {unitsExpanded ? 'Daralt' : 'Tüm Kategoriler'}
+                  {unitsExpanded ? t('ov.units.collapse') : t('ov.units.all')}
                 </button>
               )}
             </div>
@@ -410,7 +418,7 @@ export function OverviewTab() {
                           .ink,
                     }}
                   >
-                    {categoryByDepartment[unit.department_slug].label}
+                    {categoryLabelByDepartment(unit.department_slug, locale)}
                   </span>
                   <div className={styles.unitTrack}>
                     <div
@@ -430,7 +438,7 @@ export function OverviewTab() {
               ))}
               {departmentRates.length === 0 && (
                 <div className={styles.unitEmpty} role={statsLoading ? 'status' : undefined}>
-                  {statsLoading ? 'Yükleniyor…' : 'Henüz birime atanmış şikayet yok.'}
+                  {statsLoading ? t('common.loading') : t('ov.units.empty')}
                 </div>
               )}
             </div>
@@ -443,8 +451,8 @@ export function OverviewTab() {
       <button
         className={`spring ${styles.fab}`}
         onClick={() => navigate('/sikayet-bildir')}
-        aria-label="Yeni kayıt"
-        title="Yeni kayıt"
+        aria-label={t('ov.newRecord')}
+        title={t('ov.newRecord')}
       >
         <IconPlus size={26} />
       </button>

@@ -289,6 +289,43 @@ export const tr = {
   'mine.event.rated': 'Değerlendirmeniz kaydedildi: {rating} yıldız.',
   'mine.event.ratedGeneric': 'Değerlendirmeniz kaydedildi.',
   'mine.event.default': 'İşlem kaydı.',
+
+  // KPI delta copy (shared: Genel Bakış + Raporlar)
+  'delta.noPrior': 'önceki dönem verisi yok',
+  'delta.unchanged': 'geçen ay ile aynı',
+  'delta.openDown': '↓ %{n} geçen aya göre',
+  'delta.openUp': '↑ %{n} geçen aya göre',
+  'delta.durImprove': '↓ {n} gün iyileşme',
+  'delta.durUp': '↑ {n} gün artış',
+  'delta.resolvedUp': '↑ %{n} artış',
+  'delta.resolvedDown': '↓ %{n} azalma',
+
+  // staff overview (Genel Bakış / Komuta Merkezi)
+  'ov.eyebrow': 'İBB · İSTANBUL · KOMUTA MERKEZİ',
+  'ov.title': 'Komuta Merkezi',
+  'ov.subtitle': 'İstanbul genelindeki bildirim ve müdahaleleri anlık olarak takip edin.',
+  'ov.canli': 'CANLI',
+  'ov.liveError':
+    'Canlı veriler yüklenemedi. Bağlantınızı kontrol edin; panel otomatik olarak yeniden dener.',
+  'ov.kpi.open': 'Açık Şikayet',
+  'ov.kpi.avgTime': 'Ort. Çözüm Süresi',
+  'ov.kpi.resolved': 'Bu Ay Çözülen',
+  'ov.kpi.critical': 'Kritik Bekleyen',
+  'ov.kpi.criticalDelta': '— anlık takipte',
+  'ov.card.density': 'Şikayet Yoğunluğu',
+  'ov.fullscreen': 'Tam ekran',
+  'ov.card.durationDist': 'Çözüm Süresi Dağılımı',
+  'ov.seeReports': 'Raporlarda gör →',
+  'ov.queue.title': 'Müdahale Kuyruğu',
+  'ov.queue.seeAll': 'Tümünü gör',
+  'ov.noLocation': 'Konum belirtilmedi',
+  'ov.queue.empty': 'Müdahale bekleyen kritik veya yüksek öncelikli şikayet yok.',
+  'ov.queue.openAll': 'Tüm triyaj kuyruğunu aç →',
+  'ov.units.title': 'Kategorilere Göre Çözüm Oranı',
+  'ov.units.all': 'Tüm Kategoriler',
+  'ov.units.collapse': 'Daralt',
+  'ov.units.empty': 'Henüz birime atanmış şikayet yok.',
+  'ov.newRecord': 'Yeni kayıt',
 } as const
 
 export type TranslationKey = keyof typeof tr

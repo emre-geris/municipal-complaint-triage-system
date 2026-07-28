@@ -6,6 +6,7 @@
  * the no-prior-data fallback is a derived Turkish copy.
  */
 import { formatOneDecimal } from '../../components/ui/CountUp'
+import type { TFunction } from '../../i18n/LocaleContext'
 
 export type DeltaTone = 'good' | 'bad' | 'muted'
 
@@ -14,32 +15,29 @@ export interface DeltaCopy {
   text: string
 }
 
-const NO_PRIOR: DeltaCopy = { tone: 'muted', text: 'önceki dönem verisi yok' }
-const UNCHANGED: DeltaCopy = { tone: 'muted', text: 'geçen ay ile aynı' }
-
 /** Open-complaint delta: fewer open complaints is the good direction. */
-export function openDeltaCopy(pct: number | null): DeltaCopy {
-  if (pct === null) return NO_PRIOR
-  if (pct === 0) return UNCHANGED
+export function openDeltaCopy(pct: number | null, t: TFunction): DeltaCopy {
+  if (pct === null) return { tone: 'muted', text: t('delta.noPrior') }
+  if (pct === 0) return { tone: 'muted', text: t('delta.unchanged') }
   return pct < 0
-    ? { tone: 'good', text: `↓ %${Math.abs(pct)} geçen aya göre` }
-    : { tone: 'bad', text: `↑ %${pct} geçen aya göre` }
+    ? { tone: 'good', text: t('delta.openDown', { n: Math.abs(pct) }) }
+    : { tone: 'bad', text: t('delta.openUp', { n: pct }) }
 }
 
 /** Resolution-time delta: faster (negative days) is the good direction. */
-export function durationDeltaCopy(days: number | null): DeltaCopy {
-  if (days === null) return NO_PRIOR
-  if (days === 0) return UNCHANGED
+export function durationDeltaCopy(days: number | null, t: TFunction): DeltaCopy {
+  if (days === null) return { tone: 'muted', text: t('delta.noPrior') }
+  if (days === 0) return { tone: 'muted', text: t('delta.unchanged') }
   return days < 0
-    ? { tone: 'good', text: `↓ ${formatOneDecimal(Math.abs(days))} gün iyileşme` }
-    : { tone: 'bad', text: `↑ ${formatOneDecimal(days)} gün artış` }
+    ? { tone: 'good', text: t('delta.durImprove', { n: formatOneDecimal(Math.abs(days)) }) }
+    : { tone: 'bad', text: t('delta.durUp', { n: formatOneDecimal(days) }) }
 }
 
 /** Resolved-count delta: more resolved complaints is the good direction. */
-export function resolvedDeltaCopy(pct: number | null): DeltaCopy {
-  if (pct === null) return NO_PRIOR
-  if (pct === 0) return UNCHANGED
+export function resolvedDeltaCopy(pct: number | null, t: TFunction): DeltaCopy {
+  if (pct === null) return { tone: 'muted', text: t('delta.noPrior') }
+  if (pct === 0) return { tone: 'muted', text: t('delta.unchanged') }
   return pct > 0
-    ? { tone: 'good', text: `↑ %${pct} artış` }
-    : { tone: 'bad', text: `↓ %${Math.abs(pct)} azalma` }
+    ? { tone: 'good', text: t('delta.resolvedUp', { n: pct }) }
+    : { tone: 'bad', text: t('delta.resolvedDown', { n: Math.abs(pct) }) }
 }

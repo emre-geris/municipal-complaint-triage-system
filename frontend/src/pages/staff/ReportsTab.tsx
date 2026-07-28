@@ -6,6 +6,7 @@ import type { StaffStats } from '../../api/types'
 import { useReveal } from '../../components/hooks/useReveal'
 import { ReportBackdrop } from '../../components/layout/EditorialBackdrops'
 import { EditorialHero } from '../../components/layout/EditorialHero'
+import { useT } from '../../i18n/LocaleContext'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { RingChart } from '../../components/ui/RingChart'
 import {
@@ -159,6 +160,7 @@ function DistCard({
  * of this page.
  */
 export function ReportsTab() {
+  const t = useT()
   const [period, setPeriod] = useState<StaffStats['period']>('30d')
   const { data: stats, isError: statsError } = useStaffStats(period)
   const { data: pub, isError: pubError } = usePublicStats(period)
@@ -307,12 +309,12 @@ export function ReportsTab() {
           <KpiCard
             label="Açık şikayet"
             value={stats ? formatInt(stats.open_count) : '—'}
-            delta={openDeltaCopy(stats?.open_delta_pct ?? null)}
+            delta={openDeltaCopy(stats?.open_delta_pct ?? null, t)}
           />
           <KpiCard
             label="Bu dönem çözülen"
             value={stats ? formatInt(stats.resolved_count) : '—'}
-            delta={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null)}
+            delta={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null, t)}
           />
           <KpiCard
             label="Ort. çözüm süresi"
@@ -322,7 +324,7 @@ export function ReportsTab() {
                 : '—'
             }
             unit="gün"
-            delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null)}
+            delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null, t)}
           />
           <KpiCard
             label="Çözüm oranı"
