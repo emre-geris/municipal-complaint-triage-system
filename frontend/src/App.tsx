@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 
 import { RequireAuth } from './components/layout/RequireAuth'
 import { RequireStaff } from './components/layout/RequireStaff'
@@ -7,6 +7,7 @@ import { RouteFallback } from './components/ui/RouteFallback'
 import { StaffLoginPage } from './pages/auth/StaffLoginPage'
 import { CitizenLoginPage } from './pages/auth/CitizenLoginPage'
 import { LandingPage } from './pages/landing/LandingPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { StaffShell } from './pages/staff/StaffShell'
 
 // Heavy / secondary routes are code-split so the landing + auth entry paths
@@ -68,7 +69,7 @@ function App() {
             </RequireAuth>
           }
         />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
