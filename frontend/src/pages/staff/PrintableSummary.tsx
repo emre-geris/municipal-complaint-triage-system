@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useStaffStats } from '../../api/staff'
 import { usePublicStats } from '../../api/stats'
 import type { StaffStats } from '../../api/types'
+import { IstanbulSilhouette } from '../../components/ui/IstanbulSilhouette'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import {
   categoryByDepartment,
@@ -47,6 +48,21 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
   const maxCount = Math.max(1, ...categories.map((row) => row.count))
   const split = stats?.priority_split ?? []
 
+  const rates = stats?.department_rates ?? []
+  const totalAll = rates.reduce((sum, r) => sum + r.total, 0)
+  const resolvedAll = rates.reduce((sum, r) => sum + r.resolved, 0)
+  const overallRate = totalAll > 0 ? Math.round((resolvedAll / totalAll) * 100) : null
+  const rating = pub?.satisfaction_avg ?? null
+
+  const coverStats: { value: string; label: string }[] = [
+    { value: stats ? formatInt(stats.open_count) : '—', label: 'Açık şikayet' },
+    { value: overallRate != null ? `%${overallRate}` : '—', label: 'Çözüm oranı' },
+    {
+      value: rating != null ? `${formatOneDecimal(rating)}/5` : '—',
+      label: 'Vatandaş memnuniyeti',
+    },
+  ]
+
   const kpis: { label: string; value: string; unit?: string }[] = [
     { label: 'Açık şikayet', value: stats ? formatInt(stats.open_count) : '—' },
     {
@@ -71,6 +87,87 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
         padding: '4px 2px',
       }}
     >
+      {/* Full-bleed cover page — teal gradient + Istanbul skyline */}
+      <section
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          margin: '-4px -2px 0',
+          padding: '58px 48px 0',
+          minHeight: '9.3in',
+          display: 'flex',
+          flexDirection: 'column',
+          background: 'linear-gradient(180deg, #40707e 0%, #376472 55%, #2e5462 100%)',
+          color: '#f4f7f5',
+          WebkitPrintColorAdjust: 'exact',
+          printColorAdjust: 'exact',
+          breakAfter: 'page',
+          pageBreakAfter: 'always',
+        }}
+      >
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ font: "700 12px 'IBM Plex Mono', monospace", letterSpacing: 3, color: '#cdebb6' }}>
+            ŞEHİR MASASI · İBB · İSTANBUL
+          </div>
+          <h1
+            style={{
+              margin: '20px 0 0',
+              font: "800 58px/1.02 'Bricolage Grotesque', sans-serif",
+              letterSpacing: -1.5,
+            }}
+          >
+            Şikayet
+            <br />
+            Dönemsel Raporu
+          </h1>
+          <div style={{ marginTop: 18, fontSize: 15, color: 'rgba(244,247,245,0.85)' }}>
+            {PERIOD_LABELS[period]} · Oluşturma: {generatedAt}
+          </div>
+        </div>
+
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            marginTop: 'auto',
+            marginBottom: 150,
+            display: 'flex',
+            gap: 56,
+          }}
+        >
+          {coverStats.map((stat) => (
+            <div key={stat.label}>
+              <div style={{ font: "800 40px 'Bricolage Grotesque', sans-serif", letterSpacing: -1 }}>
+                {stat.value}
+              </div>
+              <div
+                style={{
+                  marginTop: 4,
+                  font: "600 11px 'IBM Plex Mono', monospace",
+                  letterSpacing: 0.8,
+                  textTransform: 'uppercase',
+                  color: '#cdebb6',
+                }}
+              >
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <IstanbulSilhouette
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: -2,
+            width: '100%',
+            height: 'auto',
+            opacity: 0.9,
+          }}
+        />
+      </section>
+
       <header style={{ borderBottom: '2px solid #4d7298', paddingBottom: 12, marginBottom: 18 }}>
         <div style={{ font: "700 11px 'IBM Plex Mono', monospace", letterSpacing: 1, color: '#4d7298' }}>
           ŞEHİR MASASI · İBB
