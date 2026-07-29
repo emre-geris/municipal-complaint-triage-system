@@ -31,13 +31,15 @@ import {
   STATUS_VISUALS,
   URGENCY_VISUALS,
 } from '../../domain/visuals'
-import { useLocale, useT } from '../../i18n/LocaleContext'
+import { useLocale, useT, type TFunction } from '../../i18n/LocaleContext'
 import { fmtAgo } from '../../utils/dates'
 import styles from './TriageTab.module.css'
 
-/** Mutation error line: Turkish API detail, or a Turkish fallback. */
-function errorText(error: unknown): string | null {
-  return error === null || error === undefined ? null : apiErrorMessage(error)
+/** Mutation error line: localized API detail, or the generic fallback. */
+function errorText(error: unknown, t: TFunction): string | null {
+  return error === null || error === undefined
+    ? null
+    : apiErrorMessage(error, t('common.genericError'))
 }
 
 /** Mirrors backend MAX_SECONDARY_CATEGORIES — the add control hides at the cap. */
@@ -286,8 +288,8 @@ export function TriageDetail({
             </button>
           </div>
         )}
-        {errorText(reanalyze.error) && (
-          <div className={styles.actionError}>{errorText(reanalyze.error)}</div>
+        {errorText(reanalyze.error, t) && (
+          <div className={styles.actionError}>{errorText(reanalyze.error, t)}</div>
         )}
       </div>
 
@@ -341,8 +343,8 @@ export function TriageDetail({
         <div className={styles.contactLine}>{contact.name}</div>
         <div className={styles.contactLine}>{contact.phone ?? '—'}</div>
         <div className={styles.contactLine}>{contact.email}</div>
-        {errorText(reveal.error) && (
-          <div className={styles.actionError}>{errorText(reveal.error)}</div>
+        {errorText(reveal.error, t) && (
+          <div className={styles.actionError}>{errorText(reveal.error, t)}</div>
         )}
         <div className={styles.kvkkNote}>{t('tri.contact.kvkk')}</div>
       </div>
@@ -362,9 +364,9 @@ export function TriageDetail({
               {t('tri.mod.clear')}
             </button>
           </div>
-          {errorText(clearModeration.error) && (
+          {errorText(clearModeration.error, t) && (
             <div className={styles.actionError}>
-              {errorText(clearModeration.error)}
+              {errorText(clearModeration.error, t)}
             </div>
           )}
           <div className={styles.actionHint}>{t('tri.mod.rejectHint')}</div>
@@ -427,9 +429,9 @@ export function TriageDetail({
               </div>
             </>
           )}
-          {(errorText(confirmDuplicate.error) ?? errorText(splitDuplicate.error)) && (
+          {(errorText(confirmDuplicate.error, t) ?? errorText(splitDuplicate.error, t)) && (
             <div className={styles.actionError}>
-              {errorText(confirmDuplicate.error) ?? errorText(splitDuplicate.error)}
+              {errorText(confirmDuplicate.error, t) ?? errorText(splitDuplicate.error, t)}
             </div>
           )}
         </div>
@@ -457,8 +459,8 @@ export function TriageDetail({
             </button>
           ))}
         </div>
-        {errorText(override.error) && (
-          <div className={styles.actionError}>{errorText(override.error)}</div>
+        {errorText(override.error, t) && (
+          <div className={styles.actionError}>{errorText(override.error, t)}</div>
         )}
         {detail.is_category_overridden && detail.ai?.category_slug && (
           <div className={styles.overrideNote}>
@@ -530,8 +532,8 @@ export function TriageDetail({
               ))}
             </select>
           )}
-          {errorText(setSecondary.error) && (
-            <div className={styles.actionError}>{errorText(setSecondary.error)}</div>
+          {errorText(setSecondary.error, t) && (
+            <div className={styles.actionError}>{errorText(setSecondary.error, t)}</div>
           )}
         </div>
       )}
@@ -604,9 +606,9 @@ export function TriageDetail({
             </div>
           </div>
         )}
-        {(errorText(statusUpdate.error) ?? errorText(route.error)) && (
+        {(errorText(statusUpdate.error, t) ?? errorText(route.error, t)) && (
           <div className={styles.actionError}>
-            {errorText(statusUpdate.error) ?? errorText(route.error)}
+            {errorText(statusUpdate.error, t) ?? errorText(route.error, t)}
           </div>
         )}
         {terminal && (

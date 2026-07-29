@@ -11,6 +11,7 @@ export const tr = {
   'common.all': 'Tümü',
   'common.close': 'Kapat',
   'common.cancel': 'Vazgeç',
+  'common.genericError': 'Beklenmeyen bir hata oluştu, lütfen tekrar deneyin.',
 
   // language switcher
   'locale.group': 'Dil / Language',
@@ -541,6 +542,15 @@ export const tr = {
   'wx.snowShowers': 'Kar sağanağı',
   'wx.storm': 'Fırtına',
   'wx.cloudy': 'Bulutlu',
+
+  // error boundary (crash recovery screen)
+  'err.title': 'Bir şeyler ters gitti',
+  'err.text': 'Beklenmeyen bir hata oluştu. Sayfayı yenilemek genellikle sorunu çözer.',
+  'err.reload': 'Sayfayı yenile',
+
+  // not-found (404) screen
+  'nf.title': 'Sayfa bulunamadı',
+  'nf.text': 'Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.',
 } as const
 
 export type TranslationKey = keyof typeof tr

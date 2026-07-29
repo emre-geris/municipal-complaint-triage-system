@@ -12,6 +12,7 @@ export const en: Record<TranslationKey, string> = {
   'common.all': 'All',
   'common.close': 'Close',
   'common.cancel': 'Cancel',
+  'common.genericError': 'An unexpected error occurred, please try again.',
 
   // language switcher
   'locale.group': 'Language / Dil',
@@ -542,4 +543,13 @@ export const en: Record<TranslationKey, string> = {
   'wx.snowShowers': 'Snow showers',
   'wx.storm': 'Thunderstorm',
   'wx.cloudy': 'Cloudy',
+
+  // error boundary (crash recovery screen)
+  'err.title': 'Something went wrong',
+  'err.text': 'An unexpected error occurred. Reloading the page usually fixes it.',
+  'err.reload': 'Reload the page',
+
+  // not-found (404) screen
+  'nf.title': 'Page not found',
+  'nf.text': 'The page you are looking for may have moved or never existed.',
 }

@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
+import { translate } from '../../i18n/LocaleContext'
+import { readStoredLocale } from '../../i18n/locale'
 import styles from './ErrorBoundary.module.css'
 
 interface State {
@@ -26,26 +28,27 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
   render() {
     if (!this.state.hasError) return this.props.children
+    // Hook-less: the LocaleProvider may itself be unmounted during a crash,
+    // so resolve the language straight from the persisted choice.
+    const locale = readStoredLocale()
     return (
       <div className={styles.root} role="alert">
         <div className={styles.card}>
           <div className={styles.icon} aria-hidden="true">
             ⚠️
           </div>
-          <h1 className={styles.title}>Bir şeyler ters gitti</h1>
-          <p className={styles.text}>
-            Beklenmeyen bir hata oluştu. Sayfayı yenilemek genellikle sorunu çözer.
-          </p>
+          <h1 className={styles.title}>{translate(locale, 'err.title')}</h1>
+          <p className={styles.text}>{translate(locale, 'err.text')}</p>
           <div className={styles.actions}>
             <button
               type="button"
               className={styles.primary}
               onClick={() => window.location.reload()}
             >
-              Sayfayı yenile
+              {translate(locale, 'err.reload')}
             </button>
             <a className={styles.secondary} href="/">
-              Ana sayfaya dön
+              {translate(locale, 'shell.backHome')}
             </a>
           </div>
         </div>

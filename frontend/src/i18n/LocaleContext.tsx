@@ -19,6 +19,22 @@ import {
 
 const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = { tr, en }
 
+/** Locale-explicit lookup + `{name}` interpolation. Used by the hook-based
+ *  translator and by hook-less contexts (e.g. the class ErrorBoundary). */
+export function translate(
+  locale: Locale,
+  key: TranslationKey,
+  params?: Record<string, string | number>,
+): string {
+  let value = DICTIONARIES[locale][key] ?? DICTIONARIES[DEFAULT_LOCALE][key] ?? key
+  if (params) {
+    for (const [name, replacement] of Object.entries(params)) {
+      value = value.split(`{${name}}`).join(String(replacement))
+    }
+  }
+  return value
+}
+
 export type TFunction = (
   key: TranslationKey,
   params?: Record<string, string | number>,
@@ -50,18 +66,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const t = useCallback<TFunction>(
-    (key, params) => {
-      let value = DICTIONARIES[locale][key] ?? DICTIONARIES[DEFAULT_LOCALE][key] ?? key
-      if (params) {
-        for (const [name, replacement] of Object.entries(params)) {
-          value = value.split(`{${name}}`).join(String(replacement))
-        }
-      }
-      return value
-    },
-    [locale],
-  )
+  const t = useCallback<TFunction>((key, params) => translate(locale, key, params), [locale])
 
   const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t])
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>

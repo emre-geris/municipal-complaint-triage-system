@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
+import { useT } from '../../i18n/LocaleContext'
 import styles from './LocationPicker.module.css'
 
 export interface LatLon {
@@ -55,6 +56,7 @@ export function LocationPicker({
   pickMode: boolean
   onPick: (position: LatLon) => void
 }) {
+  const t = useT()
   const mapRef = useRef<L.Map | null>(null)
   return (
     <>
@@ -78,7 +80,7 @@ export function LocationPicker({
         <button
           type="button"
           className={`${styles.zoomBtn} ${styles.zoomBtnFirst}`}
-          aria-label="Yakınlaştır"
+          aria-label={t('map.zoomIn')}
           onClick={() => mapRef.current?.zoomIn()}
         >
           +
@@ -86,7 +88,7 @@ export function LocationPicker({
         <button
           type="button"
           className={styles.zoomBtn}
-          aria-label="Uzaklaştır"
+          aria-label={t('map.zoomOut')}
           onClick={() => mapRef.current?.zoomOut()}
         >
           −
