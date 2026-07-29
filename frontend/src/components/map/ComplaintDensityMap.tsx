@@ -7,9 +7,11 @@ import 'leaflet.heat'
 import {
   PRIORITY_SLUGS,
   priorityBySlug,
+  priorityLabel,
   type PrioritySlug,
 } from '../../domain/taxonomy'
 import { PIN_RING_COLOR, URGENCY_VISUALS } from '../../domain/visuals'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import styles from './ComplaintDensityMap.module.css'
 
 export interface DensityPoint {
@@ -132,6 +134,8 @@ export function ComplaintDensityMap({
   /** Render the density heat layer instead of the teardrop pins. */
   heat?: boolean
 }) {
+  const t = useT()
+  const { locale } = useLocale()
   const mapRef = useRef<L.Map | null>(null)
   const full = variant === 'full'
   return (
@@ -163,21 +167,21 @@ export function ComplaintDensityMap({
       </MapContainer>
       {points.length === 0 && (
         <div className={styles.empty} role={loading ? 'status' : undefined}>
-          {loading ? 'Harita yükleniyor…' : 'Haritada gösterilecek konumlu şikayet yok'}
+          {loading ? t('map.mapLoading') : t('map.noPins')}
         </div>
       )}
       {full && (
         <div className={styles.zoom}>
           <button
             className={`${styles.zoomBtn} ${styles.zoomBtnFirst}`}
-            aria-label="Yakınlaştır"
+            aria-label={t('map.zoomIn')}
             onClick={() => mapRef.current?.zoomIn()}
           >
             +
           </button>
           <button
             className={styles.zoomBtn}
-            aria-label="Uzaklaştır"
+            aria-label={t('map.zoomOut')}
             onClick={() => mapRef.current?.zoomOut()}
           >
             −
@@ -186,23 +190,23 @@ export function ComplaintDensityMap({
       )}
       {full && heat ? (
         <div className={styles.legendFull} aria-hidden="true">
-          <div className={styles.legendFullTitle}>YOĞUNLUK</div>
+          <div className={styles.legendFullTitle}>{t('map.densityLegend')}</div>
           <div className={styles.heatScaleBar} />
           <div className={styles.heatScaleLabels}>
-            <span>az</span>
-            <span>çok</span>
+            <span>{t('map.heatLow')}</span>
+            <span>{t('map.heatHigh')}</span>
           </div>
         </div>
       ) : full ? (
         <div className={styles.legendFull} aria-hidden="true">
-          <div className={styles.legendFullTitle}>ACİLİYET</div>
+          <div className={styles.legendFullTitle}>{t('map.urgencyLegend')}</div>
           {PRIORITY_SLUGS.map((slug) => (
             <div key={slug} className={styles.legendFullRow}>
               <span
                 className={styles.legendFullSwatch}
                 style={{ background: URGENCY_VISUALS[slug].pin }}
               />
-              {priorityBySlug[slug].label}
+              {priorityLabel(slug, locale)}
             </div>
           ))}
         </div>
@@ -214,7 +218,7 @@ export function ComplaintDensityMap({
                 className={styles.legendSwatch}
                 style={{ background: URGENCY_VISUALS[slug].pin }}
               />
-              {priorityBySlug[slug].label}
+              {priorityLabel(slug, locale)}
             </span>
           ))}
         </div>

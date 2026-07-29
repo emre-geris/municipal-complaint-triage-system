@@ -9,15 +9,20 @@ import {
 } from '../../components/map/ComplaintDensityMap'
 import {
   PRIORITY_SLUGS,
-  categoryBySlug,
+  categoryLabel,
   priorityBySlug,
+  priorityLabel,
+  priorityLabelUpper,
   type PrioritySlug,
 } from '../../domain/taxonomy'
 import { ANALYSIS_BADGES, CATEGORY_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import { fmtAgo } from '../../utils/dates'
 import styles from './MapTab.module.css'
 
 function SelectedBadge({ item }: { item: StaffQueueItem }) {
+  const t = useT()
+  const { locale } = useLocale()
   if (item.priority_slug) {
     const visual = URGENCY_VISUALS[item.priority_slug]
     const priority = priorityBySlug[item.priority_slug]
@@ -27,15 +32,16 @@ function SelectedBadge({ item }: { item: StaffQueueItem }) {
         style={{ background: visual.badgeBg, color: visual.badgeFg }}
       >
         <span aria-hidden="true">{priority.icon}</span>
-        {priority.labelUpper}
+        {priorityLabelUpper(item.priority_slug, locale)}
       </span>
     )
   }
   const badge =
     item.analysis_status === 'failed' ? ANALYSIS_BADGES.failed : ANALYSIS_BADGES.pending
+  const label = item.analysis_status === 'failed' ? t('tri.badge.error') : t('tri.badge.analyzing')
   return (
     <span className={styles.cardBadge} style={{ background: badge.bg, color: badge.fg }}>
-      {badge.label}
+      {label}
     </span>
   )
 }
@@ -47,6 +53,8 @@ function SelectedBadge({ item }: { item: StaffQueueItem }) {
  * deep-links a complaint (triage detail's "Haritada gör").
  */
 export function MapTab() {
+  const t = useT()
+  const { locale } = useLocale()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const ac = searchParams.get('ac')
@@ -76,7 +84,7 @@ export function MapTab() {
       lat: item.lat as number,
       lon: item.lon as number,
       priority_slug: item.priority_slug!,
-      label: `${priorityBySlug[item.priority_slug!].label}: ${item.text}`,
+      label: `${priorityLabel(item.priority_slug!, locale)}: ${item.text}`,
     }))
 
   const selected =
@@ -85,14 +93,14 @@ export function MapTab() {
   return (
     <div className={`tabpane ${styles.root}`}>
       <div className={styles.filterBar}>
-        <div className={styles.modeToggle} role="group" aria-label="Harita görünümü">
+        <div className={styles.modeToggle} role="group" aria-label={t('map.viewAria')}>
           <button
             className={
               mode === 'pins' ? `${styles.modeBtn} ${styles.modeBtnActive}` : styles.modeBtn
             }
             onClick={() => setMode('pins')}
           >
-            Pinler
+            {t('map.pins')}
           </button>
           <button
             className={
@@ -100,7 +108,7 @@ export function MapTab() {
             }
             onClick={() => setMode('heat')}
           >
-            Isı Haritası
+            {t('map.heat')}
           </button>
         </div>
         <div className={styles.chipRow}>
@@ -113,7 +121,7 @@ export function MapTab() {
               onClick={() => setFUrg(fUrg === slug ? null : slug)}
             >
               <span aria-hidden="true">{priorityBySlug[slug].icon}</span>
-              {priorityBySlug[slug].label}
+              {priorityLabel(slug, locale)}
             </button>
           ))}
         </div>
@@ -122,10 +130,10 @@ export function MapTab() {
           role={isError ? 'alert' : undefined}
         >
           {isLoading
-            ? 'Yükleniyor…'
+            ? t('common.loading')
             : isError
-              ? 'Şikayetler yüklenemedi; otomatik olarak yeniden denenir.'
-              : `${points.length} şikayet görünüyor`}
+              ? t('map.loadError')
+              : t('map.visibleCount', { n: points.length })}
         </span>
       </div>
 
@@ -143,7 +151,7 @@ export function MapTab() {
               <SelectedBadge item={selected} />
               <button
                 className={styles.cardClose}
-                aria-label="Kapat"
+                aria-label={t('common.close')}
                 onClick={() => setSelectedId(null)}
               >
                 ✕
@@ -158,21 +166,21 @@ export function MapTab() {
                     fontWeight: 600,
                   }}
                 >
-                  {categoryBySlug[selected.category_slug].label}
+                  {categoryLabel(selected.category_slug, locale)}
                 </span>
               ) : (
-                'AI analizi bekliyor'
+                t('tri.analysisPending')
               )}{' '}
-              · {selected.address ?? 'Konum belirtilmedi'}
+              · {selected.address ?? t('ov.noLocation')}
             </div>
             <div className={styles.cardRef}>
-              {selected.reference} · {fmtAgo(selected.created_at)}
+              {selected.reference} · {fmtAgo(selected.created_at, locale)}
             </div>
             <button
               className={styles.cardAction}
               onClick={() => navigate(`/personel/triyaj?ac=${selected.id}`)}
             >
-              Triyajda aç
+              {t('map.openInTriage')}
             </button>
           </div>
         )}

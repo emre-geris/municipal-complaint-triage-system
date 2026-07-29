@@ -507,6 +507,22 @@ export const tr = {
   'tri.status.terminalHint': 'Kapatılmış veya reddedilmiş şikayet güncellenemez.',
   'tri.status.objection': 'Vatandaş itirazı — "{note}"',
   'tri.status.route': 'Birime Yönlendir',
+
+  // map (Harita + density map)
+  'map.viewAria': 'Harita görünümü',
+  'map.pins': 'Pinler',
+  'map.heat': 'Isı Haritası',
+  'map.loadError': 'Şikayetler yüklenemedi; otomatik olarak yeniden denenir.',
+  'map.visibleCount': '{n} şikayet görünüyor',
+  'map.openInTriage': 'Triyajda aç',
+  'map.mapLoading': 'Harita yükleniyor…',
+  'map.noPins': 'Haritada gösterilecek konumlu şikayet yok',
+  'map.zoomIn': 'Yakınlaştır',
+  'map.zoomOut': 'Uzaklaştır',
+  'map.densityLegend': 'YOĞUNLUK',
+  'map.heatLow': 'az',
+  'map.heatHigh': 'çok',
+  'map.urgencyLegend': 'ACİLİYET',
 } as const
 
 export type TranslationKey = keyof typeof tr

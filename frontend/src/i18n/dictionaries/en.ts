@@ -508,4 +508,20 @@ export const en: Record<TranslationKey, string> = {
   'tri.status.terminalHint': 'A closed or rejected complaint cannot be updated.',
   'tri.status.objection': 'Citizen objection — "{note}"',
   'tri.status.route': 'Route to Unit',
+
+  // map (Map tab + density map)
+  'map.viewAria': 'Map view',
+  'map.pins': 'Pins',
+  'map.heat': 'Heat Map',
+  'map.loadError': 'Complaints could not be loaded; retrying automatically.',
+  'map.visibleCount': '{n} complaints shown',
+  'map.openInTriage': 'Open in triage',
+  'map.mapLoading': 'Loading map…',
+  'map.noPins': 'No located complaints to show on the map',
+  'map.zoomIn': 'Zoom in',
+  'map.zoomOut': 'Zoom out',
+  'map.densityLegend': 'DENSITY',
+  'map.heatLow': 'low',
+  'map.heatHigh': 'high',
+  'map.urgencyLegend': 'URGENCY',
 }
