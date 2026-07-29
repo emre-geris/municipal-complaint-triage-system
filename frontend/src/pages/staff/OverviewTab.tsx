@@ -180,7 +180,13 @@ export function OverviewTab() {
           tileClass={styles.tileGreen}
           icon={<IconChat size={24} strokeWidth={2} />}
           label={t('ov.kpi.open')}
-          value={stats ? <CountUp value={stats.open_count} format={formatInt} /> : '—'}
+          value={
+            stats ? (
+              <CountUp value={stats.open_count} format={(v) => formatInt(v, locale)} />
+            ) : (
+              '—'
+            )
+          }
           delta={<Delta copy={openDeltaCopy(stats?.open_delta_pct ?? null, t)} />}
         />
         <KpiCard
@@ -190,7 +196,10 @@ export function OverviewTab() {
           value={
             stats?.avg_resolution_days != null ? (
               <>
-                <CountUp value={stats.avg_resolution_days} format={formatOneDecimal} />
+                <CountUp
+                  value={stats.avg_resolution_days}
+                  format={(v) => formatOneDecimal(v, locale)}
+                />
                 <span className={styles.kpiUnit}> {t('common.days')}</span>
               </>
             ) : (
@@ -198,7 +207,9 @@ export function OverviewTab() {
             )
           }
           delta={
-            <Delta copy={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null, t)} />
+            <Delta
+              copy={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null, t, locale)}
+            />
           }
         />
         <KpiCard
@@ -206,7 +217,11 @@ export function OverviewTab() {
           icon={<IconTrendUp size={24} />}
           label={t('ov.kpi.resolved')}
           value={
-            stats ? <CountUp value={stats.resolved_count} format={formatInt} /> : '—'
+            stats ? (
+              <CountUp value={stats.resolved_count} format={(v) => formatInt(v, locale)} />
+            ) : (
+              '—'
+            )
           }
           delta={<Delta copy={resolvedDeltaCopy(stats?.resolved_delta_pct ?? null, t)} />}
         />
@@ -215,7 +230,11 @@ export function OverviewTab() {
           icon={<IconFlag size={24} strokeWidth={2} />}
           label={t('ov.kpi.critical')}
           value={
-            stats ? <CountUp value={stats.critical_pending} format={formatInt} /> : '—'
+            stats ? (
+              <CountUp value={stats.critical_pending} format={(v) => formatInt(v, locale)} />
+            ) : (
+              '—'
+            )
           }
           delta={
             <span className={styles.deltaBad}>
@@ -369,7 +388,7 @@ export function OverviewTab() {
                       {item.address ?? t('ov.noLocation')}
                     </span>
                   </span>
-                  <span className={styles.queueTime}>{fmtAgo(item.created_at)}</span>
+                  <span className={styles.queueTime}>{fmtAgo(item.created_at, locale)}</span>
                   <span className={styles.queueArrow} aria-hidden="true">
                     →
                   </span>

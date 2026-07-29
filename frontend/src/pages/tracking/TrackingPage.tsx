@@ -49,7 +49,7 @@ function buildTimeline(tracking: Tracking, t: TFunction, locale: Locale): Timeli
   const createdAt = latestStepAt(steps, 'alindi') ?? tracking.created_at
   const islemdeAt = latestStepAt(steps, 'islemde')
   const cozulduAt = latestStepAt(steps, 'cozuldu')
-  const pre = (at: string | null) => (at ? `${fmtDayTime(at)} — ` : '')
+  const pre = (at: string | null) => (at ? `${fmtDayTime(at, locale)} — ` : '')
 
   if (status === 'reddedildi') {
     const rejectedAt = latestStepAt(steps, 'reddedildi')
@@ -58,7 +58,7 @@ function buildTimeline(tracking: Tracking, t: TFunction, locale: Locale): Timeli
         key: 'alindi',
         title: statusLabel('alindi', locale),
         state: 'done',
-        desc: t('track.tl.alindi.desc', { at: fmtDayTime(createdAt) }),
+        desc: t('track.tl.alindi.desc', { at: fmtDayTime(createdAt, locale) }),
       },
     ]
     if (islemdeAt) {
@@ -85,7 +85,7 @@ function buildTimeline(tracking: Tracking, t: TFunction, locale: Locale): Timeli
       key: 'alindi',
       title: statusLabel('alindi', locale),
       state: currentOrder > 1 ? 'done' : 'active',
-      desc: t('track.tl.alindi.desc', { at: fmtDayTime(createdAt) }),
+      desc: t('track.tl.alindi.desc', { at: fmtDayTime(createdAt, locale) }),
     },
     {
       key: 'islemde',
@@ -406,6 +406,7 @@ function PerformanceCard({
   onPeriodChange: (period: PublicStats['period']) => void
 }) {
   const t = useT()
+  const { locale } = useLocale()
   const headingKey =
     PERIOD_OPTIONS.find((option) => option.value === period)?.headingKey ??
     'track.perf.heading.30d'
@@ -447,7 +448,11 @@ function PerformanceCard({
             </svg>
           </span>
           <div className={styles.perfValue}>
-            {stats ? <CountUp value={stats.resolved_count} format={formatInt} /> : '—'}
+            {stats ? (
+              <CountUp value={stats.resolved_count} format={(v) => formatInt(v, locale)} />
+            ) : (
+              '—'
+            )}
           </div>
           <div className={styles.perfLabel}>{t('track.perf.resolved')}</div>
           {resolvedDelta !== null && resolvedDelta !== 0 && (
@@ -468,7 +473,10 @@ function PerformanceCard({
               '—'
             ) : (
               <>
-                <CountUp value={stats.avg_resolution_days} format={formatOneDecimal} />
+                <CountUp
+                  value={stats.avg_resolution_days}
+                  format={(v) => formatOneDecimal(v, locale)}
+                />
                 <span className={styles.perfUnit}> {t('common.days')}</span>
               </>
             )}
@@ -476,7 +484,7 @@ function PerformanceCard({
           <div className={styles.perfLabel}>{t('track.perf.avgTime')}</div>
           {avgDelta !== null && avgDelta !== 0 && (
             <PerfDelta positive={avgDelta < 0} down={avgDelta > 0}>
-              {formatOneDecimal(Math.abs(avgDelta))} {t('common.days')}{' '}
+              {formatOneDecimal(Math.abs(avgDelta), locale)} {t('common.days')}{' '}
               {avgDelta < 0 ? t('track.delta.improve') : t('track.delta.slowdown')}
             </PerfDelta>
           )}
@@ -492,7 +500,10 @@ function PerformanceCard({
               '—'
             ) : (
               <>
-                <CountUp value={stats.satisfaction_avg} format={formatOneDecimal} />
+                <CountUp
+                  value={stats.satisfaction_avg}
+                  format={(v) => formatOneDecimal(v, locale)}
+                />
                 <span className={styles.perfUnit}>/5</span>
               </>
             )}
@@ -500,7 +511,7 @@ function PerformanceCard({
           <div className={styles.perfLabel}>{t('track.perf.satisfaction')}</div>
           {satDelta !== null && satDelta !== 0 ? (
             <PerfDelta positive={satDelta > 0} down={satDelta < 0}>
-              {formatOneDecimal(Math.abs(satDelta))} {t('track.points')}{' '}
+              {formatOneDecimal(Math.abs(satDelta), locale)} {t('track.points')}{' '}
               {satDelta > 0 ? t('track.delta.increase') : t('track.delta.drop')}
             </PerfDelta>
           ) : stats && stats.satisfaction_count > 0 ? (

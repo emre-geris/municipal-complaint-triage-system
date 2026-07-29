@@ -6,7 +6,7 @@ import type { StaffStats } from '../../api/types'
 import { useReveal } from '../../components/hooks/useReveal'
 import { ReportBackdrop } from '../../components/layout/EditorialBackdrops'
 import { EditorialHero } from '../../components/layout/EditorialHero'
-import { useT } from '../../i18n/LocaleContext'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import { RingChart } from '../../components/ui/RingChart'
 import {
@@ -161,6 +161,7 @@ function DistCard({
  */
 export function ReportsTab() {
   const t = useT()
+  const { locale } = useLocale()
   const [period, setPeriod] = useState<StaffStats['period']>('30d')
   const { data: stats, isError: statsError } = useStaffStats(period)
   const { data: pub, isError: pubError } = usePublicStats(period)
@@ -324,7 +325,7 @@ export function ReportsTab() {
                 : '—'
             }
             unit="gün"
-            delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null, t)}
+            delta={durationDeltaCopy(stats?.avg_resolution_delta_days ?? null, t, locale)}
           />
           <KpiCard
             label="Çözüm oranı"

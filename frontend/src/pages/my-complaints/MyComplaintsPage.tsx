@@ -140,13 +140,14 @@ function ObjectionBox({ complaint }: { complaint: Complaint }) {
   const [note, setNote] = useState('')
   const objection = useSubmitObjection(complaint.id)
   const t = useT()
+  const { locale } = useLocale()
   const deadline = complaint.objection_deadline
   return (
     <div className={styles.objectionBox}>
       <div className={styles.objectionTitle}>{t('mine.obj.title')}</div>
       <div className={styles.objectionHint}>
         {deadline
-          ? t('mine.obj.hintWithDate', { date: fmtDay(deadline) })
+          ? t('mine.obj.hintWithDate', { date: fmtDay(deadline, locale) })
           : t('mine.obj.hintNoDate')}
       </div>
       {editing ? (
@@ -267,7 +268,7 @@ function ComplaintDetail({ complaint }: { complaint: Complaint }) {
                   aria-hidden="true"
                 />
                 <span className={styles.eventText}>{line.text}</span>
-                <span className={styles.eventDate}>{fmtDayTime(event.created_at)}</span>
+                <span className={styles.eventDate}>{fmtDayTime(event.created_at, locale)}</span>
               </div>
             )
           })}
@@ -295,6 +296,7 @@ function ComplaintCard({
 }) {
   const analysisPending = complaint.analysis_status !== 'completed' && !complaint.category_slug
   const t = useT()
+  const { locale } = useLocale()
   return (
     <div
       className={styles.card}
@@ -308,7 +310,7 @@ function ComplaintCard({
               {t('mine.reportsCount', { n: complaint.report_count })}
             </span>
           )}
-          <span className={styles.headDate}>{fmtDay(complaint.created_at)}</span>
+          <span className={styles.headDate}>{fmtDay(complaint.created_at, locale)}</span>
         </span>
         <span className={styles.headText}>{complaint.text}</span>
         <span className={styles.headMeta}>

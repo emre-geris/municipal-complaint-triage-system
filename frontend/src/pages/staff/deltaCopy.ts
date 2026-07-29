@@ -7,6 +7,7 @@
  */
 import { formatOneDecimal } from '../../components/ui/CountUp'
 import type { TFunction } from '../../i18n/LocaleContext'
+import type { Locale } from '../../i18n/locale'
 
 export type DeltaTone = 'good' | 'bad' | 'muted'
 
@@ -25,12 +26,16 @@ export function openDeltaCopy(pct: number | null, t: TFunction): DeltaCopy {
 }
 
 /** Resolution-time delta: faster (negative days) is the good direction. */
-export function durationDeltaCopy(days: number | null, t: TFunction): DeltaCopy {
+export function durationDeltaCopy(
+  days: number | null,
+  t: TFunction,
+  locale: Locale,
+): DeltaCopy {
   if (days === null) return { tone: 'muted', text: t('delta.noPrior') }
   if (days === 0) return { tone: 'muted', text: t('delta.unchanged') }
   return days < 0
-    ? { tone: 'good', text: t('delta.durImprove', { n: formatOneDecimal(Math.abs(days)) }) }
-    : { tone: 'bad', text: t('delta.durUp', { n: formatOneDecimal(days) }) }
+    ? { tone: 'good', text: t('delta.durImprove', { n: formatOneDecimal(Math.abs(days), locale) }) }
+    : { tone: 'bad', text: t('delta.durUp', { n: formatOneDecimal(days, locale) }) }
 }
 
 /** Resolved-count delta: more resolved complaints is the good direction. */

@@ -58,13 +58,14 @@ function RotatingWord() {
 /** Landing footer stats — live values from /stats/public (all time). */
 function LandingStats() {
   const t = useT()
+  const { locale } = useLocale()
   const { data: stats } = usePublicStats('all')
   if (!stats) return null
   return (
     <div className={styles.stats}>
       <div>
         <div className={styles.statValue}>
-          <CountUp value={stats.resolved_count} format={formatInt} />
+          <CountUp value={stats.resolved_count} format={(v) => formatInt(v, locale)} />
         </div>
         <div className={styles.statLabel}>{t('landing.stat.resolved')}</div>
       </div>
@@ -75,7 +76,7 @@ function LandingStats() {
           ) : (
             <CountUp
               value={stats.avg_resolution_days}
-              format={(v) => `${formatOneDecimal(v)} ${t('common.days')}`}
+              format={(v) => `${formatOneDecimal(v, locale)} ${t('common.days')}`}
             />
           )}
         </div>
@@ -88,7 +89,7 @@ function LandingStats() {
           ) : (
             <CountUp
               value={stats.satisfaction_avg}
-              format={(v) => `${formatOneDecimal(v)}/5`}
+              format={(v) => `${formatOneDecimal(v, locale)}/5`}
             />
           )}
         </div>

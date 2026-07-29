@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 
+import type { Locale } from '../../i18n/locale'
+
+/** BCP-47 tag used for thousands grouping per app locale. */
+const NUMBER_LOCALE: Record<Locale, string> = { tr: 'tr-TR', en: 'en-US' }
+
 /**
  * Number count-up on first render — port of the prototype's data-count
- * animation (1100 ms, cubic ease-out, tr-TR formatting).
+ * animation (1100 ms, cubic ease-out, locale-aware formatting).
  */
 export function CountUp({
   value,
@@ -31,6 +36,8 @@ export function CountUp({
   return <span>{display}</span>
 }
 
-export const formatInt = (value: number) => Math.round(value).toLocaleString('tr-TR')
+export const formatInt = (value: number, locale: Locale = 'tr') =>
+  Math.round(value).toLocaleString(NUMBER_LOCALE[locale])
 
-export const formatOneDecimal = (value: number) => value.toFixed(1).replace('.', ',')
+export const formatOneDecimal = (value: number, locale: Locale = 'tr') =>
+  locale === 'en' ? value.toFixed(1) : value.toFixed(1).replace('.', ',')
