@@ -4,6 +4,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.i18n import t
 from app.core.settings import settings
 from app.core.timeutil import ensure_utc, utc_now
 from app.models import Complaint, ComplaintEvent, DuplicateGroup, User
@@ -25,7 +26,7 @@ async def _check_daily_cap(db: AsyncSession, user: User) -> None:
     if count is not None and count >= settings.daily_complaint_cap:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Günlük şikayet limitine ulaştınız. Lütfen yarın tekrar deneyin.",
+            detail=t("complaint.daily_limit"),
         )
 
 
@@ -85,18 +86,18 @@ async def submit_objection(
     if complaint.status != STATUS_COZULDU:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="İtiraz yalnızca 'Çözüldü' durumundaki şikayetler için yapılabilir.",
+            detail=t("complaint.objection_only_resolved"),
         )
     if complaint.objection_used:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu şikayet için itiraz hakkınızı zaten kullandınız.",
+            detail=t("complaint.objection_already_used"),
         )
     deadline = objection_deadline(complaint)
     if deadline is None or utc_now() > deadline:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="İtiraz süresi doldu. Şikayet kapatılmıştır.",
+            detail=t("complaint.objection_expired"),
         )
 
     complaint.status = STATUS_ISLEMDE

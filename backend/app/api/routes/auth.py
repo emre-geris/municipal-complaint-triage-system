@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
+from app.core.i18n import t
 from app.core.login_guard import login_rate_limiter
 from app.core.security import create_access_token, hash_password, verify_password
 from app.core.settings import settings
@@ -40,7 +41,7 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu e-posta adresi zaten kayıtlı.",
+            detail=t("auth.email_taken"),
         )
     existing_tckn = await db.scalar(
         select(User).where(User.tc_kimlik_no == body.tc_kimlik_no)
@@ -48,7 +49,7 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
     if existing_tckn is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu TC kimlik numarası zaten kayıtlı.",
+            detail=t("auth.tckn_taken"),
         )
     user = User(
         email=body.email,
@@ -72,10 +73,7 @@ async def login(body: LoginRequest, response: Response, db: DbSession) -> User:
         minutes = max(1, round(retry_after / 60))
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=(
-                "Çok fazla başarısız giriş denemesi. "
-                f"Lütfen {minutes} dakika sonra tekrar deneyin."
-            ),
+            detail=t("auth.too_many_attempts", minutes=minutes),
             headers={"Retry-After": str(retry_after)},
         )
     if "@" in identifier:
@@ -87,7 +85,7 @@ async def login(body: LoginRequest, response: Response, db: DbSession) -> User:
         login_rate_limiter.record_failure(identifier)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="E-posta/TC kimlik no veya şifre hatalı.",
+            detail=t("auth.invalid_credentials"),
         )
     login_rate_limiter.record_success(identifier)
     _set_session_cookie(response, user, remember=body.remember)

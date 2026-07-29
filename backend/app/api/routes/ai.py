@@ -4,6 +4,7 @@ from pydantic import BaseModel, field_validator
 from app.api.deps import CurrentUser
 from app.ai.ollama_provider import AIProviderError, get_provider
 from app.core import ollama_lifecycle
+from app.core.i18n import t
 from app.core.taxonomy import load_taxonomy
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -16,7 +17,7 @@ class PreviewRequest(BaseModel):
     @classmethod
     def text_min_length(cls, v: str) -> str:
         if len(v.strip()) < 10:
-            raise ValueError("Önizleme için metin en az 10 karakter olmalıdır.")
+            raise ValueError(t("ai.preview_text_too_short"))
         return v.strip()
 
 
@@ -39,14 +40,14 @@ async def preview(body: PreviewRequest, user: CurrentUser) -> PreviewOut:
     if not ollama_lifecycle.current_status.ok:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Yapay zekâ servisi şu anda hazır değil.",
+            detail=t("ai.service_not_ready"),
         )
     try:
         analysis = await get_provider().preview_complaint(body.text)
     except AIProviderError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Yapay zekâ analizi şu anda yanıt veremiyor.",
+            detail=t("ai.service_unavailable"),
         )
     department = next(
         (

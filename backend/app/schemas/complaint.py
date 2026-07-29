@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from app.core.i18n import t
 from app.schemas.types import UtcDateTime
 
 
@@ -15,7 +16,7 @@ class ComplaintCreate(BaseModel):
     @classmethod
     def text_min_length(cls, v: str) -> str:
         if len(v.strip()) < 10:
-            raise ValueError("Şikayet metni en az 10 karakter olmalıdır.")
+            raise ValueError(t("complaint.text_too_short"))
         return v.strip()
 
 
@@ -26,7 +27,7 @@ class RatingRequest(BaseModel):
     @classmethod
     def rating_in_range(cls, v: int) -> int:
         if not 1 <= v <= 5:
-            raise ValueError("Puan 1 ile 5 arasında olmalıdır.")
+            raise ValueError(t("complaint.rating_range"))
         return v
 
 
@@ -37,7 +38,7 @@ class ObjectionRequest(BaseModel):
     @classmethod
     def note_not_blank(cls, v: str) -> str:
         if not v.strip():
-            raise ValueError("İtiraz gerekçesi boş olamaz.")
+            raise ValueError(t("complaint.objection_note_required"))
         return v.strip()
 
 

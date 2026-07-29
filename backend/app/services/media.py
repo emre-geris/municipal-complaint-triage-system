@@ -6,6 +6,7 @@ from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.i18n import t
 from app.core.settings import settings
 from app.models import Complaint, MediaFile
 
@@ -34,7 +35,7 @@ async def save_photos(
     if existing + len(files) > settings.media_max_files:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"En fazla {settings.media_max_files} fotoğraf yükleyebilirsiniz.",
+            detail=t("media.max_files", max=settings.media_max_files),
         )
 
     settings.media_root.mkdir(parents=True, exist_ok=True)
@@ -45,7 +46,7 @@ async def save_photos(
         if extension is None:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Yalnızca JPEG, PNG veya WebP görselleri yükleyebilirsiniz.",
+                detail=t("media.invalid_type"),
             )
         stored_name = f"{uuid.uuid4().hex}{extension}"
         target = settings.media_root / stored_name
@@ -58,9 +59,7 @@ async def save_photos(
                     target.unlink(missing_ok=True)
                     raise HTTPException(
                         status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-                        detail=(
-                            f"Fotoğraf boyutu en fazla {settings.media_max_size_mb} MB olabilir."
-                        ),
+                        detail=t("media.too_large", max=settings.media_max_size_mb),
                     )
                 out.write(chunk)
         media = MediaFile(

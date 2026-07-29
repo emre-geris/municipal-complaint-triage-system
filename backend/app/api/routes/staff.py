@@ -4,6 +4,7 @@ from sqlalchemy import func, or_, select
 
 from app.ai.provider import MAX_SECONDARY_CATEGORIES
 from app.api.deps import DbSession, StaffUser
+from app.core.i18n import t
 from app.core.pii import mask_email, mask_name, mask_phone
 from app.core.taxonomy import (
     category_department,
@@ -56,7 +57,7 @@ async def _get_complaint(db: DbSession, complaint_id: int) -> Complaint:
     complaint = await db.get(Complaint, complaint_id)
     if complaint is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Şikayet bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("complaint.not_found")
         )
     return complaint
 
@@ -262,12 +263,12 @@ async def override_category(
     if body.category_slug not in category_slugs():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Geçersiz kategori.",
+            detail=t("staff.invalid_category"),
         )
     if complaint.status in TERMINAL_STATUSES:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Kapatılmış veya reddedilmiş şikayetin kategorisi değiştirilemez.",
+            detail=t("staff.category_terminal_locked"),
         )
     if complaint.category_slug == body.category_slug:
         return await _build_detail(db, complaint)
@@ -318,12 +319,12 @@ async def set_secondary_categories(
     if complaint.status in TERMINAL_STATUSES:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Kapatılmış veya reddedilmiş şikayetin etiketleri değiştirilemez.",
+            detail=t("staff.tags_terminal_locked"),
         )
     if complaint.category_slug is None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="İlgili kategori eklemek için önce şikayet sınıflandırılmalıdır.",
+            detail=t("staff.secondary_needs_classified"),
         )
     valid = category_slugs()
     cleaned: list[str] = []
@@ -331,7 +332,7 @@ async def set_secondary_categories(
         if slug not in valid:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Geçersiz kategori.",
+                detail=t("staff.invalid_category"),
             )
         if slug == complaint.category_slug or slug in cleaned:
             continue  # skip the primary and any duplicates
@@ -339,7 +340,7 @@ async def set_secondary_categories(
     if len(cleaned) > MAX_SECONDARY_CATEGORIES:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"En fazla {MAX_SECONDARY_CATEGORIES} ilgili kategori eklenebilir.",
+            detail=t("staff.max_secondary", max=MAX_SECONDARY_CATEGORIES),
         )
     previous = list(complaint.secondary_categories or [])
     if cleaned == previous:
@@ -367,12 +368,12 @@ async def route_to_department(
     if complaint.department_slug is None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Yönlendirme için önce kategori ataması gereklidir.",
+            detail=t("staff.route_needs_category"),
         )
     if complaint.status != STATUS_ALINDI:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Şikayet zaten yönlendirilmiş.",
+            detail=t("staff.already_routed"),
         )
     # Department == category here (1:1), so the routed department is already
     # implied by the complaint's category — don't repeat its name in the note.
@@ -394,7 +395,7 @@ async def clear_moderation_flag(
     if not complaint.moderation_flagged:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu şikayet için moderasyon işareti bulunmuyor.",
+            detail=t("staff.no_moderation_flag"),
         )
     complaint.moderation_flagged = False
     db.add(
@@ -414,13 +415,13 @@ async def _get_group(db: DbSession, complaint: Complaint) -> DuplicateGroup:
     if complaint.duplicate_group_id is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Şikayetin mükerrer grubu bulunmuyor.",
+            detail=t("staff.no_duplicate_group"),
         )
     group = await db.get(DuplicateGroup, complaint.duplicate_group_id)
     if group is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Şikayetin mükerrer grubu bulunmuyor.",
+            detail=t("staff.no_duplicate_group"),
         )
     return group
 
@@ -436,7 +437,7 @@ async def confirm_duplicate_group(
     group = await _get_group(db, complaint)
     if group.is_confirmed:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Grup zaten birleştirilmiş."
+            status_code=status.HTTP_409_CONFLICT, detail=t("staff.group_already_merged")
         )
     group.is_confirmed = True
     members = (
@@ -512,7 +513,7 @@ async def reanalyze_complaint(
     if complaint.status in TERMINAL_STATUSES:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Kapatılmış veya reddedilmiş şikayet yeniden analiz edilemez.",
+            detail=t("staff.reanalyze_terminal_locked"),
         )
     db.add(
         ComplaintEvent(

@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
 from app.core import ollama_lifecycle
+from app.core.i18n import t
 from app.models import Complaint, ComplaintEvent, UserRole
 from app.models.complaint import STATUS_COZULDU, STATUS_KAPATILDI
 from app.models.event import (
@@ -46,13 +47,13 @@ async def _get_owned_complaint(
     complaint = await db.get(Complaint, complaint_id)
     if complaint is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Şikayet bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("complaint.not_found")
         )
     is_staff = user.role in (UserRole.STAFF.value, UserRole.ADMIN.value)
     if complaint.user_id != user.id and not is_staff:
         # Complaints are private: don't reveal existence to other citizens
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Şikayet bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("complaint.not_found")
         )
     return complaint
 
@@ -80,10 +81,7 @@ async def create_complaint(
         if duplicate is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    f"Bu şikayeti zaten ilettiniz ({duplicate.reference}). "
-                    "Yine de göndermek istiyorsanız onaylayın."
-                ),
+                detail=t("complaint.duplicate_warning", reference=duplicate.reference),
             )
     complaint = await complaint_service.create_complaint(db, user, body)
     analysis_service.queue_analysis(background_tasks, complaint)
@@ -139,17 +137,17 @@ async def rate_complaint(
     if complaint.user_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Puanlama yalnızca şikayet sahibi tarafından yapılabilir.",
+            detail=t("complaint.rate_owner_only"),
         )
     if complaint.status not in (STATUS_COZULDU, STATUS_KAPATILDI):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Yalnızca çözülen şikayetler puanlanabilir.",
+            detail=t("complaint.rate_only_resolved"),
         )
     if complaint.rating is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu şikayeti zaten puanladınız.",
+            detail=t("complaint.already_rated"),
         )
     complaint.rating = body.rating
     db.add(
@@ -173,7 +171,7 @@ async def submit_objection(
     if complaint.user_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="İtiraz yalnızca şikayet sahibi tarafından yapılabilir.",
+            detail=t("complaint.objection_owner_only"),
         )
     complaint = await complaint_service.submit_objection(db, user, complaint, body.note)
     return await _to_out(db, complaint)

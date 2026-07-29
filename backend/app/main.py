@@ -20,6 +20,7 @@ from app.api.routes import (
     stats,
     tracking,
 )
+from app.core.i18n import resolve_locale, set_request_locale, t
 from app.core.ollama_lifecycle import ensure_ollama_ready, preload_models
 from app.core.settings import settings
 from app.core.taxonomy import load_taxonomy
@@ -27,6 +28,21 @@ from app.services.sweep import sweep_loop
 
 
 DEV_SECRET_KEY = "dev-only-secret-change-me-0123456789abcdef"
+
+
+class LocaleMiddleware:
+    """Pure-ASGI middleware: resolve the request locale from Accept-Language
+    into a ContextVar so services and validators can localize `detail` text.
+    ASGI (not BaseHTTPMiddleware) so the ContextVar propagates to the endpoint."""
+
+    def __init__(self, app: object) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict, receive: object, send: object) -> None:
+        if scope.get("type") == "http":
+            header = dict(scope.get("headers") or {}).get(b"accept-language")
+            set_request_locale(resolve_locale(header.decode("latin-1") if header else None))
+        await self.app(scope, receive, send)  # type: ignore[operator]
 
 
 @asynccontextmanager
@@ -62,16 +78,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Şehir Masası API", lifespan=lifespan)
+app.add_middleware(LocaleMiddleware)
 
 
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    """Turn any unhandled error into a Turkish 500 (HTTPException/validation
+    """Turn any unhandled error into a localized 500 (HTTPException/validation
     errors keep their own handlers). The traceback is still logged."""
     logger.exception("Unhandled error on %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
-        content={"detail": "Sunucuda beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."},
+        content={"detail": t("system.internal_error")},
     )
 
 

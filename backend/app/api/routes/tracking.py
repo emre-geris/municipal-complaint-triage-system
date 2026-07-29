@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import DbSession
+from app.core.i18n import t
 from app.core.timeutil import ensure_utc
 from app.models import Complaint, ComplaintEvent
 from app.models.event import EVENT_CREATED, EVENT_STATUS_CHANGE
@@ -30,7 +31,7 @@ async def track_by_reference(reference: str, db: DbSession) -> TrackingOut:
     if complaint is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Bu referans numarasına ait şikayet bulunamadı.",
+            detail=t("tracking.not_found"),
         )
 
     events = (

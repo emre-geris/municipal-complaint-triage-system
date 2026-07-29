@@ -1,4 +1,5 @@
-/** Thin fetch wrapper: same-origin cookies, JSON, Turkish error extraction. */
+/** Thin fetch wrapper: same-origin cookies, JSON, localized error extraction. */
+import { readStoredLocale } from '../i18n/locale'
 
 const BASE_URL = '/api/v1'
 
@@ -34,7 +35,8 @@ function extractDetail(body: unknown): string | null {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = {}
+  // Tell the backend which language to localize `detail`/validation messages in
+  const headers: Record<string, string> = { 'Accept-Language': readStoredLocale() }
   let body: BodyInit | undefined
   if (options.json !== undefined) {
     headers['Content-Type'] = 'application/json'

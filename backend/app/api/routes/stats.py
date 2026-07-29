@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import DbSession, StaffUser
+from app.core.i18n import t
 from app.services import stats as stats_service
 
 router = APIRouter(prefix="/stats", tags=["stats"])
@@ -12,7 +13,7 @@ def _check_period(period: str) -> None:
     if period not in VALID_PERIODS:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Geçersiz dönem. Kullanılabilir: 30d, 90d, all.",
+            detail=t("stats.invalid_period"),
         )
 
 

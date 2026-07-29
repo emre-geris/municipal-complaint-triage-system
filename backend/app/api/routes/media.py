@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
+from app.core.i18n import t
 from app.core.settings import settings
 from app.models import Complaint, MediaFile, UserRole
 from app.models.complaint import TERMINAL_STATUSES
@@ -23,7 +24,7 @@ async def _get_visible_complaint(
     complaint = await db.get(Complaint, complaint_id)
     if complaint is None or (complaint.user_id != user.id and not _is_staff(user)):
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Şikayet bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("complaint.not_found")
         )
     return complaint
 
@@ -44,7 +45,7 @@ async def upload_photos(
     if complaint.user_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Fotoğraf yalnızca şikayet sahibi tarafından eklenebilir.",
+            detail=t("media.owner_only"),
         )
     saved = await media_service.save_photos(db, complaint, files)
     # New photos change the evidence — rerun the analysis with vision findings
@@ -74,13 +75,13 @@ async def serve_media(media_id: int, user: CurrentUser, db: DbSession) -> FileRe
     media = await db.get(MediaFile, media_id)
     if media is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Dosya bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("media.file_not_found")
         )
     # Photos are served only to the complaint owner and staff
     await _get_visible_complaint(db, user, media.complaint_id)
     path = settings.media_root / media.stored_name
     if not path.is_file():
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Dosya bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("media.file_not_found")
         )
     return FileResponse(path, media_type=media.content_type, filename=media.original_name)

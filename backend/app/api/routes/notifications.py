@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, select, update
 
 from app.api.deps import CurrentUser, DbSession
+from app.core.i18n import t
 from app.models import Notification
 from app.schemas.notification import NotificationListOut, NotificationOut
 
@@ -38,7 +39,7 @@ async def mark_read(
     notification = await db.get(Notification, notification_id)
     if notification is None or notification.user_id != user.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Bildirim bulunamadı."
+            status_code=status.HTTP_404_NOT_FOUND, detail=t("notification.not_found")
         )
     notification.is_read = True
     await db.commit()

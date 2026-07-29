@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, field_serializer, field_validator
 
+from app.core.i18n import t
 from app.core.tckn import is_valid_tckn, mask_tckn
 from app.schemas.types import UtcDateTime
 
@@ -16,21 +17,21 @@ class RegisterRequest(BaseModel):
     def tckn_valid(cls, v: str) -> str:
         v = v.strip()
         if not is_valid_tckn(v):
-            raise ValueError("Geçerli bir TC kimlik numarası giriniz.")
+            raise ValueError(t("auth.invalid_tckn"))
         return v
 
     @field_validator("password")
     @classmethod
     def password_min_length(cls, v: str) -> str:
         if len(v) < 8:
-            raise ValueError("Şifre en az 8 karakter olmalıdır.")
+            raise ValueError(t("auth.password_too_short"))
         return v
 
     @field_validator("full_name")
     @classmethod
     def full_name_not_blank(cls, v: str) -> str:
         if not v.strip():
-            raise ValueError("Ad Soyad boş olamaz.")
+            raise ValueError(t("auth.name_required"))
         return v.strip()
 
 

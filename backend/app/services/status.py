@@ -5,6 +5,7 @@ from fastapi import HTTPException, status as http_status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.i18n import t
 from app.core.settings import settings
 from app.core.taxonomy import status_label, status_slugs
 from app.core.timeutil import utc_now
@@ -73,27 +74,27 @@ async def update_status(
     if target not in status_slugs():
         raise HTTPException(
             status_code=http_status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Geçersiz durum değeri.",
+            detail=t("status.invalid"),
         )
     if target == STATUS_ALINDI:
         raise HTTPException(
             status_code=http_status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Şikayet 'Alındı' durumuna geri alınamaz.",
+            detail=t("status.cannot_revert_received"),
         )
     if complaint.status in TERMINAL_STATUSES:
         raise HTTPException(
             status_code=http_status.HTTP_409_CONFLICT,
-            detail="Kapatılmış veya reddedilmiş şikayet güncellenemez.",
+            detail=t("status.terminal_locked"),
         )
     if complaint.status == target:
         raise HTTPException(
             status_code=http_status.HTTP_409_CONFLICT,
-            detail="Şikayet zaten bu durumda.",
+            detail=t("status.already_in_status"),
         )
     if target == STATUS_REDDEDILDI and not (rejection_reason or "").strip():
         raise HTTPException(
             status_code=http_status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Reddetme işlemi için gerekçe zorunludur.",
+            detail=t("status.rejection_reason_required"),
         )
 
     # Status changes and notifications fan out to every confirmed group member
