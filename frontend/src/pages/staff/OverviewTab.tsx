@@ -23,6 +23,7 @@ import {
   categoryByDepartment,
   categoryLabelByDepartment,
   priorityBySlug,
+  priorityLabel,
   priorityLabelUpper,
 } from '../../domain/taxonomy'
 import {
@@ -135,7 +136,7 @@ export function OverviewTab() {
       lat: item.lat as number,
       lon: item.lon as number,
       priority_slug: item.priority_slug!,
-      label: `${priorityBySlug[item.priority_slug!].label}: ${item.text}`,
+      label: `${priorityLabel(item.priority_slug!, locale)}: ${item.text}`,
     }))
 
   const buckets = chartStats?.duration_histogram ?? []

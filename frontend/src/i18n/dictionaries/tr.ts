@@ -523,6 +523,24 @@ export const tr = {
   'map.heatLow': 'az',
   'map.heatHigh': 'çok',
   'map.urgencyLegend': 'ACİLİYET',
+
+  // notifications bell
+  'notif.title': 'Bildirimler',
+  'notif.markAll': 'Tümünü okundu işaretle',
+  'notif.empty': 'Henüz bildiriminiz yok.',
+
+  // weather chip (WMO condition labels)
+  'wx.clear': 'Açık',
+  'wx.partly': 'Parçalı bulutlu',
+  'wx.overcast': 'Kapalı',
+  'wx.fog': 'Sisli',
+  'wx.drizzle': 'Çisenti',
+  'wx.rain': 'Yağmurlu',
+  'wx.snow': 'Karlı',
+  'wx.showers': 'Sağanak',
+  'wx.snowShowers': 'Kar sağanağı',
+  'wx.storm': 'Fırtına',
+  'wx.cloudy': 'Bulutlu',
 } as const
 
 export type TranslationKey = keyof typeof tr

@@ -8,6 +8,7 @@ import {
   useNotifications,
 } from '../../api/notifications'
 import type { Notification } from '../../api/types'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import { fmtDayTime } from '../../utils/dates'
 import { IconBell } from '../ui/icons'
 import styles from './NotificationsBell.module.css'
@@ -23,6 +24,8 @@ export function NotificationsBell({
 }: {
   complaintHref?: (complaintId: number) => string
 } = {}) {
+  const t = useT()
+  const { locale } = useLocale()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -71,7 +74,7 @@ export function NotificationsBell({
   return (
     <div className={styles.wrap} ref={wrapRef}>
       <button
-        aria-label="Bildirimler"
+        aria-label={t('notif.title')}
         aria-expanded={open}
         className={styles.bellBtn}
         onClick={handleBellClick}
@@ -82,22 +85,22 @@ export function NotificationsBell({
         )}
       </button>
       {open && user && (
-        <div className={`pop ${styles.panel}`} role="dialog" aria-label="Bildirimler">
+        <div className={`pop ${styles.panel}`} role="dialog" aria-label={t('notif.title')}>
           <div className={styles.panelHead}>
-            <span className={styles.panelTitle}>Bildirimler</span>
+            <span className={styles.panelTitle}>{t('notif.title')}</span>
             {unread > 0 && (
               <button
                 className={styles.markAllBtn}
                 onClick={() => markAll.mutate()}
                 disabled={markAll.isPending}
               >
-                Tümünü okundu işaretle
+                {t('notif.markAll')}
               </button>
             )}
           </div>
           {data === undefined ? (
             <div className={styles.empty} role="status">
-              Yükleniyor…
+              {t('common.loading')}
             </div>
           ) : data.items.length > 0 ? (
             <div className={styles.list}>
@@ -114,14 +117,14 @@ export function NotificationsBell({
                   <span className={styles.rowMain}>
                     <span className={styles.rowBody}>{notification.body}</span>
                     <span className={styles.rowDate} style={{ display: 'block' }}>
-                      {fmtDayTime(notification.created_at)}
+                      {fmtDayTime(notification.created_at, locale)}
                     </span>
                   </span>
                 </button>
               ))}
             </div>
           ) : (
-            <div className={styles.empty}>Henüz bildiriminiz yok.</div>
+            <div className={styles.empty}>{t('notif.empty')}</div>
           )}
         </div>
       )}

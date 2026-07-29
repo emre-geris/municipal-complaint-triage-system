@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import { useWeather, type WeatherKind } from '../../api/weather'
+import { useLocale, useT } from '../../i18n/LocaleContext'
+import type { Locale } from '../../i18n/locale'
 import {
   IconCloud,
   IconFog,
@@ -12,12 +14,7 @@ import {
 } from '../ui/icons'
 import styles from './AppShell.module.css'
 
-/** Session-user display helpers shared by the citizen and staff shells. */
-export const ROLE_LABELS: Record<string, string> = {
-  citizen: 'Vatandaş',
-  staff: 'Personel',
-  admin: 'Yönetici',
-}
+const CLOCK_LOCALE: Record<Locale, string> = { tr: 'tr-TR', en: 'en-GB' }
 
 export function initials(fullName: string): string {
   return fullName
@@ -49,6 +46,7 @@ const WEATHER_ICONS: Record<WeatherKind, typeof IconSun> = {
 }
 
 export function WeatherChip() {
+  const t = useT()
   const { data: weather } = useWeather()
   if (!weather) return null
   const Icon = WEATHER_ICONS[weather.kind]
@@ -61,21 +59,23 @@ export function WeatherChip() {
       <Icon size={22} className={tone} style={{ flex: 'none' }} />
       <div style={{ lineHeight: 1.15 }}>
         <div className={styles.weatherTemp}>{weather.temperature}°C</div>
-        <div className={styles.weatherLabel}>{weather.label}</div>
+        <div className={styles.weatherLabel}>{t(weather.labelKey)}</div>
       </div>
     </div>
   )
 }
 
 export function Clock() {
+  const { locale } = useLocale()
+  const bcp = CLOCK_LOCALE[locale]
   const now = useClock()
-  const date = now.toLocaleDateString('tr-TR', {
+  const date = now.toLocaleDateString(bcp, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   })
-  const weekday = now.toLocaleDateString('tr-TR', { weekday: 'short' })
-  const time = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+  const weekday = now.toLocaleDateString(bcp, { weekday: 'short' })
+  const time = now.toLocaleTimeString(bcp, { hour: '2-digit', minute: '2-digit' })
   return (
     <div className={`topbar-meta ${styles.clock}`}>
       <div className={styles.clockDate}>

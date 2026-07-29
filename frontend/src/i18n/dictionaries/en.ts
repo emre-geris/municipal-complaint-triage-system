@@ -524,4 +524,22 @@ export const en: Record<TranslationKey, string> = {
   'map.heatLow': 'low',
   'map.heatHigh': 'high',
   'map.urgencyLegend': 'URGENCY',
+
+  // notifications bell
+  'notif.title': 'Notifications',
+  'notif.markAll': 'Mark all as read',
+  'notif.empty': 'You have no notifications yet.',
+
+  // weather chip (WMO condition labels)
+  'wx.clear': 'Clear',
+  'wx.partly': 'Partly cloudy',
+  'wx.overcast': 'Overcast',
+  'wx.fog': 'Foggy',
+  'wx.drizzle': 'Drizzle',
+  'wx.rain': 'Rainy',
+  'wx.snow': 'Snowy',
+  'wx.showers': 'Showers',
+  'wx.snowShowers': 'Snow showers',
+  'wx.storm': 'Thunderstorm',
+  'wx.cloudy': 'Cloudy',
 }
