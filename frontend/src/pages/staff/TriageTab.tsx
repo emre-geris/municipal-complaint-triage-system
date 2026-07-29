@@ -10,9 +10,11 @@ import {
   CATEGORY_SLUGS,
   PRIORITY_SLUGS,
   STATUS_SLUGS,
-  categoryBySlug,
+  categoryLabel,
   priorityBySlug,
-  statusBySlug,
+  priorityLabel,
+  priorityLabelUpper,
+  statusLabel,
   type CategorySlug,
   type PrioritySlug,
   type StatusSlug,
@@ -26,11 +28,14 @@ import {
   UNCLASSIFIED_ROW,
   URGENCY_VISUALS,
 } from '../../domain/visuals'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import { fmtAgo } from '../../utils/dates'
 import { TriageDetail } from './TriageDetail'
 import styles from './TriageTab.module.css'
 
 function UrgencyBadge({ item }: { item: StaffQueueItem }) {
+  const t = useT()
+  const { locale } = useLocale()
   if (item.priority_slug) {
     const visual = URGENCY_VISUALS[item.priority_slug]
     const priority = priorityBySlug[item.priority_slug]
@@ -40,15 +45,16 @@ function UrgencyBadge({ item }: { item: StaffQueueItem }) {
         style={{ background: visual.badgeBg, color: visual.badgeFg }}
       >
         <span aria-hidden="true">{priority.icon}</span>
-        {priority.labelUpper}
+        {priorityLabelUpper(item.priority_slug, locale)}
       </span>
     )
   }
   const badge =
     item.analysis_status === 'failed' ? ANALYSIS_BADGES.failed : ANALYSIS_BADGES.pending
+  const label = item.analysis_status === 'failed' ? t('tri.badge.error') : t('tri.badge.analyzing')
   return (
     <span className={styles.urgBadge} style={{ background: badge.bg, color: badge.fg }}>
-      {badge.label}
+      {label}
     </span>
   )
 }
@@ -62,6 +68,8 @@ function QueueRow({
   selected: boolean
   onSelect: () => void
 }) {
+  const t = useT()
+  const { locale } = useLocale()
   const visual = item.priority_slug
     ? URGENCY_VISUALS[item.priority_slug]
     : UNCLASSIFIED_ROW
@@ -91,22 +99,22 @@ function QueueRow({
         <span className={styles.rowMeta}>
           <span className={styles.rowRef}>{item.reference}</span>
           <span aria-hidden="true">·</span>
-          <span className={styles.rowLoc}>{item.address ?? 'Konum belirtilmedi'}</span>
+          <span className={styles.rowLoc}>{item.address ?? t('ov.noLocation')}</span>
           {item.report_count > 1 && (
-            <span className={styles.tagReports}>+{item.report_count} bildirim</span>
+            <span className={styles.tagReports}>{t('tri.tag.reports', { n: item.report_count })}</span>
           )}
           {item.duplicate_suggested && (
-            <span className={styles.tagSuggested}>mükerrer önerisi</span>
+            <span className={styles.tagSuggested}>{t('tri.tag.duplicate')}</span>
           )}
           {item.moderation_flagged && (
-            <span className={styles.tagModeration}>moderasyon</span>
+            <span className={styles.tagModeration}>{t('tri.tag.moderation')}</span>
           )}
           {item.ai_needs_review && (
-            <span className={styles.tagReview}>incele</span>
+            <span className={styles.tagReview}>{t('tri.tag.review')}</span>
           )}
           {item.secondary_categories.length > 0 && (
             <span className={styles.tagSecondary}>
-              +{item.secondary_categories.length} ilgili kategori
+              {t('tri.tag.secondary', { n: item.secondary_categories.length })}
             </span>
           )}
         </span>
@@ -117,7 +125,7 @@ function QueueRow({
         </span>
       ) : (
         <span className={styles.rowCatPending}>
-          {item.analysis_status === 'failed' ? 'Analiz başarısız' : 'AI analizi bekliyor'}
+          {item.analysis_status === 'failed' ? t('tri.analysisFailed') : t('tri.analysisPending')}
         </span>
       )}
       <span
@@ -129,9 +137,9 @@ function QueueRow({
           style={{ background: status.dot }}
           aria-hidden="true"
         />
-        {statusBySlug[item.status].label}
+        {statusLabel(item.status, locale)}
       </span>
-      <span className={styles.rowTime}>{fmtAgo(item.created_at)}</span>
+      <span className={styles.rowTime}>{fmtAgo(item.created_at, locale)}</span>
     </div>
   )
 }
@@ -143,6 +151,8 @@ function QueueRow({
  * a complaint (notifications bell, overview queue, density map).
  */
 export function TriageTab() {
+  const t = useT()
+  const { locale } = useLocale()
   const [searchParams] = useSearchParams()
   const q = searchParams.get('q') ?? ''
   const ac = searchParams.get('ac')
@@ -175,7 +185,7 @@ export function TriageTab() {
     <div className={`tabpane ${styles.root}`}>
       <div className={styles.filters}>
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>Aciliyet</span>
+          <span className={styles.filterLabel}>{t('common.urgency')}</span>
           <div className={styles.chipRow}>
             {PRIORITY_SLUGS.map((slug) => {
               const active = fUrg === slug
@@ -194,14 +204,14 @@ export function TriageTab() {
                   <span aria-hidden="true" style={active ? undefined : { color: v.pin }}>
                     {priorityBySlug[slug].icon}
                   </span>
-                  {priorityBySlug[slug].label}
+                  {priorityLabel(slug, locale)}
                 </button>
               )
             })}
           </div>
         </div>
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>Durum</span>
+          <span className={styles.filterLabel}>{t('common.status')}</span>
           <div className={styles.chipRow}>
             {STATUS_SLUGS.map((slug) => {
               const active = fStatus === slug
@@ -222,14 +232,14 @@ export function TriageTab() {
                     className={styles.filterDot}
                     style={{ background: v.dot }}
                   />
-                  {statusBySlug[slug].label}
+                  {statusLabel(slug, locale)}
                 </button>
               )
             })}
           </div>
         </div>
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>Kategori</span>
+          <span className={styles.filterLabel}>{t('common.category')}</span>
           <div className={styles.chipRow}>
             {CATEGORY_SLUGS.map((slug) => {
               const active = fCat === slug
@@ -250,14 +260,14 @@ export function TriageTab() {
                     className={styles.filterDot}
                     style={{ background: active ? '#fff' : v.accent }}
                   />
-                  {categoryBySlug[slug].label}
+                  {categoryLabel(slug, locale)}
                 </button>
               )
             })}
           </div>
         </div>
         <span className={styles.countLabel}>
-          {queue?.total ?? 0} şikayet · aciliyete göre
+          {t('tri.filter.count', { n: queue?.total ?? 0 })}
         </span>
       </div>
 
@@ -274,17 +284,17 @@ export function TriageTab() {
             ))}
             {isLoading && (
               <div className={styles.listEmpty} role="status">
-                Şikayetler yükleniyor…
+                {t('tri.loading')}
               </div>
             )}
             {isError && (
               <div className={styles.listError} role="alert">
-                {apiErrorMessage(error, 'Şikayetler yüklenemedi. Bağlantınızı kontrol edin; liste otomatik olarak yeniden denenir.')}
+                {apiErrorMessage(error, t('tri.loadError'))}
               </div>
             )}
             {!isLoading && !isError && items.length === 0 && (
               <div className={styles.listEmpty}>
-                Filtrelere uyan şikayet bulunamadı.
+                {t('tri.empty')}
               </div>
             )}
           </div>
@@ -302,11 +312,8 @@ export function TriageTab() {
                 <div className={styles.emptyIcon}>
                   <IconList size={24} strokeWidth={2} />
                 </div>
-                <div className={styles.emptyTitle}>Detay için bir şikayet seçin</div>
-                <div className={styles.emptySub}>
-                  LLM muhakemesi, iletişim bilgileri ve işlem aksiyonları burada
-                  görünür
-                </div>
+                <div className={styles.emptyTitle}>{t('tri.detail.emptyTitle')}</div>
+                <div className={styles.emptySub}>{t('tri.detail.emptySub')}</div>
               </div>
             </div>
           )}

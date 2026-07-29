@@ -20,9 +20,10 @@ import { CategoryTag } from '../../components/ui/badges'
 import {
   CATEGORY_SLUGS,
   STATUS_SLUGS,
-  categoryBySlug,
+  categoryLabel,
   priorityBySlug,
-  statusBySlug,
+  priorityLabelUpper,
+  statusLabel,
   type StatusSlug,
 } from '../../domain/taxonomy'
 import {
@@ -30,6 +31,7 @@ import {
   STATUS_VISUALS,
   URGENCY_VISUALS,
 } from '../../domain/visuals'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import { fmtAgo } from '../../utils/dates'
 import styles from './TriageTab.module.css'
 
@@ -54,6 +56,8 @@ export function TriageDetail({
   complaintId: number
   onClose: () => void
 }) {
+  const t = useT()
+  const { locale } = useLocale()
   const navigate = useNavigate()
   const { data: detail, isError, error } = useStaffComplaint(complaintId)
   const { data: photos } = useComplaintPhotos(complaintId)
@@ -84,7 +88,7 @@ export function TriageDetail({
     return (
       <div className={styles.detail}>
         <div className={styles.actionError} role="alert">
-          {apiErrorMessage(error, 'Şikayet detayı yüklenemedi, lütfen tekrar deneyin.')}
+          {apiErrorMessage(error, t('tri.detail.loadError'))}
         </div>
       </div>
     )
@@ -93,7 +97,7 @@ export function TriageDetail({
   if (!detail) {
     return (
       <div className={styles.detail} role="status">
-        Yükleniyor…
+        {t('common.loading')}
       </div>
     )
   }
@@ -145,7 +149,7 @@ export function TriageDetail({
           <div className={styles.detailRef}>{detail.reference}</div>
           <h2 className={styles.detailTitle}>{detail.text}</h2>
         </div>
-        <button className={styles.closeBtn} onClick={onClose} aria-label="Detayı kapat">
+        <button className={styles.closeBtn} onClick={onClose} aria-label={t('tri.detail.closeAria')}>
           ✕
         </button>
       </div>
@@ -160,7 +164,7 @@ export function TriageDetail({
             }}
           >
             <span aria-hidden="true">{priorityBySlug[detail.priority_slug].icon}</span>
-            {priorityBySlug[detail.priority_slug].labelUpper}
+            {priorityLabelUpper(detail.priority_slug, locale)}
           </span>
         ) : (
           <span
@@ -177,8 +181,8 @@ export function TriageDetail({
             }}
           >
             {detail.analysis_status === 'failed'
-              ? ANALYSIS_BADGES.failed.label
-              : ANALYSIS_BADGES.pending.label}
+              ? t('tri.badge.error')
+              : t('tri.badge.analyzing')}
           </span>
         )}
         <span
@@ -190,14 +194,14 @@ export function TriageDetail({
             style={{ background: statusVisual.dot }}
             aria-hidden="true"
           />
-          {statusBySlug[detail.status].label}
+          {statusLabel(detail.status, locale)}
         </span>
         {detail.category_slug && <CategoryTag category={detail.category_slug} />}
         {detail.report_count > 1 && (
-          <span className={styles.tagReports}>+{detail.report_count} bildirim</span>
+          <span className={styles.tagReports}>{t('tri.tag.reports', { n: detail.report_count })}</span>
         )}
         {detail.moderation_flagged && (
-          <span className={styles.tagModeration}>moderasyon</span>
+          <span className={styles.tagModeration}>{t('tri.tag.moderation')}</span>
         )}
       </div>
 
@@ -206,7 +210,7 @@ export function TriageDetail({
           <span className={styles.aiChip} aria-hidden="true">
             AI
           </span>
-          <span className={styles.aiTitle}>YAPAY ZEKÂ DEĞERLENDİRMESİ</span>
+          <span className={styles.aiTitle}>{t('tri.ai.title')}</span>
         </div>
         {detail.ai ? (
           <>
@@ -223,7 +227,7 @@ export function TriageDetail({
             {detail.ai.confidence !== null && (
               <div className={styles.confBlock}>
                 <div className={styles.confLabelRow}>
-                  <span>Güven skoru</span>
+                  <span>{t('tri.ai.confidence')}</span>
                   <span className={styles.confPct}>{detail.ai.confidence}%</span>
                 </div>
                 <div className={styles.confTrack}>
@@ -247,8 +251,8 @@ export function TriageDetail({
                     {detail.ai.verification_verdict === 'supheli' ? '⚠' : '✓'}
                   </span>
                   {detail.ai.verification_verdict === 'supheli'
-                    ? 'İkinci değerlendirme: incelenmeli'
-                    : 'İkinci değerlendirme: onaylandı'}
+                    ? t('tri.ai.verifySuspect')
+                    : t('tri.ai.verifyConfirmed')}
                 </div>
                 {detail.ai.verification_reason && (
                   <p className={styles.judgeReason}>{detail.ai.verification_reason}</p>
@@ -257,7 +261,7 @@ export function TriageDetail({
             )}
             {detail.ai.photo_findings.length > 0 && (
               <>
-                <div className={styles.aiPhotoTitle}>Fotoğraf Bulguları</div>
+                <div className={styles.aiPhotoTitle}>{t('tri.ai.photoFindings')}</div>
                 {detail.ai.photo_findings.map((finding, index) => (
                   <p key={index} className={styles.aiPhotoLine}>
                     {finding.description}
@@ -267,11 +271,9 @@ export function TriageDetail({
             )}
           </>
         ) : detail.analysis_status === 'failed' ? (
-          <p className={styles.aiPendingNote}>
-            AI analizi başarısız oldu. Periyodik tarama yeniden deneyecek.
-          </p>
+          <p className={styles.aiPendingNote}>{t('tri.ai.failed')}</p>
         ) : (
-          <p className={styles.aiPendingNote}>AI analizi sürüyor…</p>
+          <p className={styles.aiPendingNote}>{t('tri.ai.running')}</p>
         )}
         {detail.analysis_status === 'failed' && !terminal && (
           <div className={styles.pairActions}>
@@ -280,7 +282,7 @@ export function TriageDetail({
               onClick={() => reanalyze.mutate({ id: complaintId })}
               disabled={reanalyze.isPending}
             >
-              Yeniden Analiz Et
+              {t('tri.ai.reanalyze')}
             </button>
           </div>
         )}
@@ -314,26 +316,26 @@ export function TriageDetail({
         <span aria-hidden="true" className={styles.locPin}>
           📍
         </span>
-        {detail.address ?? 'Konum belirtilmedi'}
+        {detail.address ?? t('ov.noLocation')}
         {detail.lat !== null && detail.lon !== null && (
           <button
             className={styles.mapLink}
             onClick={() => navigate(`/personel/harita?ac=${detail.id}`)}
           >
-            Haritada gör
+            {t('tri.seeOnMap')}
           </button>
         )}
       </div>
 
       <div className={styles.cardBox}>
         <div className={styles.cardBoxHead}>
-          <span className={styles.cardBoxTitle}>İletişim Bilgileri</span>
+          <span className={styles.cardBoxTitle}>{t('tri.contact.title')}</span>
           <button
             className={styles.revealBtn}
             onClick={handleReveal}
             disabled={reveal.isPending}
           >
-            {contactVisible ? 'Maskele' : 'Bilgileri Gör'}
+            {contactVisible ? t('tri.contact.mask') : t('tri.contact.reveal')}
           </button>
         </div>
         <div className={styles.contactLine}>{contact.name}</div>
@@ -342,18 +344,14 @@ export function TriageDetail({
         {errorText(reveal.error) && (
           <div className={styles.actionError}>{errorText(reveal.error)}</div>
         )}
-        <div className={styles.kvkkNote}>
-          Kişisel veriler varsayılan olarak maskelidir. Görüntüleme işlemi kayıt
-          altına alınır (KVKK).
-        </div>
+        <div className={styles.kvkkNote}>{t('tri.contact.kvkk')}</div>
       </div>
 
       {detail.moderation_flagged && (
         <div className={styles.moderationBox}>
-          <div className={styles.moderationTitle}>Moderasyon</div>
+          <div className={styles.moderationTitle}>{t('tri.mod.title')}</div>
           <p className={styles.moderationReason}>
-            {detail.ai?.moderation_reason ??
-              'Yapay zekâ bu metinde uygunsuz içerik işaretledi.'}
+            {detail.ai?.moderation_reason ?? t('tri.mod.defaultReason')}
           </p>
           <div className={styles.pairActions}>
             <button
@@ -361,7 +359,7 @@ export function TriageDetail({
               onClick={() => clearModeration.mutate({ id: complaintId })}
               disabled={clearModeration.isPending}
             >
-              İşareti Kaldır
+              {t('tri.mod.clear')}
             </button>
           </div>
           {errorText(clearModeration.error) && (
@@ -369,15 +367,13 @@ export function TriageDetail({
               {errorText(clearModeration.error)}
             </div>
           )}
-          <div className={styles.actionHint}>
-            Reddetmek için: Durumu Güncelle → Reddedildi (gerekçe zorunlu).
-          </div>
+          <div className={styles.actionHint}>{t('tri.mod.rejectHint')}</div>
         </div>
       )}
 
       {detail.duplicate && (
         <div className={styles.cardBox}>
-          <div className={styles.cardBoxTitle}>Mükerrer Bildirimler</div>
+          <div className={styles.cardBoxTitle}>{t('tri.dup.title')}</div>
           <div className={styles.memberList}>
             {detail.duplicate.members.map((member) => (
               <div key={member.id} className={styles.memberRow}>
@@ -389,17 +385,16 @@ export function TriageDetail({
                     color: STATUS_VISUALS[member.status].fg,
                   }}
                 >
-                  {statusBySlug[member.status].label}
+                  {statusLabel(member.status, locale)}
                 </span>
-                <span className={styles.memberTime}>{fmtAgo(member.created_at)}</span>
+                <span className={styles.memberTime}>{fmtAgo(member.created_at, locale)}</span>
               </div>
             ))}
           </div>
           {detail.duplicate.is_confirmed ? (
             <>
               <div className={styles.actionHint}>
-                Bu kayıt {detail.report_count} bildirimi temsil ediyor; durum
-                güncellemeleri tüm bildirimlere uygulanır.
+                {t('tri.dup.confirmedHint', { n: detail.report_count })}
               </div>
               <div className={styles.pairActions}>
                 <button
@@ -407,29 +402,27 @@ export function TriageDetail({
                   onClick={() => splitDuplicate.mutate({ id: complaintId })}
                   disabled={splitDuplicate.isPending}
                 >
-                  Grubu Ayır
+                  {t('tri.dup.split')}
                 </button>
               </div>
             </>
           ) : (
             <>
-              <div className={styles.actionHint}>
-                Yapay zekâ bu bildirimleri aynı sorunun kopyaları olarak öneriyor.
-              </div>
+              <div className={styles.actionHint}>{t('tri.dup.suggestHint')}</div>
               <div className={styles.pairActions}>
                 <button
                   className={styles.primaryBtn}
                   onClick={() => confirmDuplicate.mutate({ id: complaintId })}
                   disabled={confirmDuplicate.isPending}
                 >
-                  Birleştir
+                  {t('tri.dup.merge')}
                 </button>
                 <button
                   className={styles.ghostBtn}
                   onClick={() => splitDuplicate.mutate({ id: complaintId })}
                   disabled={splitDuplicate.isPending}
                 >
-                  Ayır
+                  {t('tri.dup.splitShort')}
                 </button>
               </div>
             </>
@@ -443,7 +436,7 @@ export function TriageDetail({
       )}
 
       <div className={styles.cardBox}>
-        <div className={styles.cardBoxTitle}>Kategoriyi Düzelt</div>
+        <div className={styles.cardBoxTitle}>{t('tri.cat.title')}</div>
         <div className={styles.chipRowTight}>
           {CATEGORY_SLUGS.map((slug) => (
             <button
@@ -460,7 +453,7 @@ export function TriageDetail({
               }}
               disabled={override.isPending || terminal}
             >
-              {categoryBySlug[slug].label}
+              {categoryLabel(slug, locale)}
             </button>
           ))}
         </div>
@@ -469,31 +462,28 @@ export function TriageDetail({
         )}
         {detail.is_category_overridden && detail.ai?.category_slug && (
           <div className={styles.overrideNote}>
-            Personel düzeltmesi uygulandı — model önerisi:{' '}
-            {categoryBySlug[detail.ai.category_slug].label}. Düzeltmeler modelin
-            eğitimine geri beslenir.
+            {t('tri.cat.overrideNote', {
+              category: categoryLabel(detail.ai.category_slug, locale),
+            })}
           </div>
         )}
       </div>
 
       {detail.category_slug && (
         <div className={styles.cardBox}>
-          <div className={styles.cardBoxTitle}>İlgili Kategoriler</div>
-          <p className={styles.actionHint}>
-            Şikayetin ayrıca girdiği diğer kategoriler — bilgi amaçlıdır,
-            yönlendirmeyi ve önceliği değiştirmez.
-          </p>
+          <div className={styles.cardBoxTitle}>{t('tri.sec.title')}</div>
+          <p className={styles.actionHint}>{t('tri.sec.hint')}</p>
           <div className={styles.secondaryTags}>
             {detail.secondary_categories.length === 0 && (
-              <span className={styles.secondaryEmpty}>İlgili kategori eklenmemiş.</span>
+              <span className={styles.secondaryEmpty}>{t('tri.sec.empty')}</span>
             )}
             {detail.secondary_categories.map((slug) => (
               <span key={slug} className={styles.secondaryTag}>
-                {categoryBySlug[slug].label}
+                {categoryLabel(slug, locale)}
                 {!terminal && (
                   <button
                     className={styles.secondaryRemove}
-                    aria-label={`${categoryBySlug[slug].label} etiketini kaldır`}
+                    aria-label={t('tri.sec.removeAria', { category: categoryLabel(slug, locale) })}
                     disabled={setSecondary.isPending}
                     onClick={() =>
                       setSecondary.mutate({
@@ -515,7 +505,7 @@ export function TriageDetail({
               className={styles.secondaryAdd}
               value=""
               disabled={setSecondary.isPending}
-              aria-label="İlgili kategori ekle"
+              aria-label={t('tri.sec.addAria')}
               onChange={(event) => {
                 const slug = event.target.value
                 if (!slug) return
@@ -528,14 +518,14 @@ export function TriageDetail({
                 })
               }}
             >
-              <option value="">+ İlgili kategori ekle…</option>
+              <option value="">{t('tri.sec.addPlaceholder')}</option>
               {CATEGORY_SLUGS.filter(
                 (slug) =>
                   slug !== detail.category_slug &&
                   !detail.secondary_categories.includes(slug),
               ).map((slug) => (
                 <option key={slug} value={slug}>
-                  {categoryBySlug[slug].label}
+                  {categoryLabel(slug, locale)}
                 </option>
               ))}
             </select>
@@ -547,7 +537,7 @@ export function TriageDetail({
       )}
 
       <div className={styles.cardBox}>
-        <div className={styles.cardBoxTitle}>Durumu Güncelle</div>
+        <div className={styles.cardBoxTitle}>{t('tri.status.title')}</div>
         <div className={styles.statusGrid}>
           {STATUS_SLUGS.map((slug) => {
             const active = detail.status === slug
@@ -572,7 +562,7 @@ export function TriageDetail({
                 onClick={() => handleStatus(slug)}
                 disabled={statusDisabled(slug)}
               >
-                {statusBySlug[slug].label}
+                {statusLabel(slug, locale)}
               </button>
             )
           })}
@@ -583,8 +573,8 @@ export function TriageDetail({
               className={styles.reasonInput}
               value={rejectionReason}
               onChange={(event) => setRejectionReason(event.target.value)}
-              aria-label="Reddetme gerekçesi"
-              placeholder="Reddetme gerekçesi (vatandaşa iletilir)…"
+              aria-label={t('tri.status.rejectAria')}
+              placeholder={t('tri.status.rejectPlaceholder')}
             />
             <div className={styles.reasonActions}>
               <button
@@ -606,10 +596,10 @@ export function TriageDetail({
                   )
                 }
               >
-                Reddet
+                {t('tri.status.reject')}
               </button>
               <button className={styles.ghostBtn} onClick={() => setRejectionOpen(false)}>
-                Vazgeç
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -622,13 +612,13 @@ export function TriageDetail({
         {terminal && (
           <div className={styles.actionHint}>
             {detail.status === 'reddedildi' && detail.rejection_reason
-              ? `Reddedildi — gerekçe: ${detail.rejection_reason}`
-              : 'Kapatılmış veya reddedilmiş şikayet güncellenemez.'}
+              ? t('tri.status.rejectedReason', { reason: detail.rejection_reason })
+              : t('tri.status.terminalHint')}
           </div>
         )}
         {detail.objection_used && detail.objection_note && (
           <div className={styles.actionHint}>
-            Vatandaş itirazı — "{detail.objection_note}"
+            {t('tri.status.objection', { note: detail.objection_note })}
           </div>
         )}
         {detail.status === 'alindi' && detail.department_slug && (
@@ -637,7 +627,7 @@ export function TriageDetail({
             onClick={() => route.mutate({ id: complaintId })}
             disabled={route.isPending}
           >
-            Birime Yönlendir
+            {t('tri.status.route')}
           </button>
         )}
       </div>

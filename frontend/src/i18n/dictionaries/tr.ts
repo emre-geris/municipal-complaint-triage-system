@@ -436,6 +436,77 @@ export const tr = {
   'rep.csv.text': 'Metin',
   'rep.csv.durationCol': 'Süre (gün)',
   'rep.csv.date': 'Tarih',
+
+  // shared field labels (filters, legends)
+  'common.category': 'Kategori',
+  'common.urgency': 'Aciliyet',
+  'common.status': 'Durum',
+
+  // triage queue
+  'tri.filter.count': '{n} şikayet · aciliyete göre',
+  'tri.loading': 'Şikayetler yükleniyor…',
+  'tri.loadError':
+    'Şikayetler yüklenemedi. Bağlantınızı kontrol edin; liste otomatik olarak yeniden denenir.',
+  'tri.empty': 'Filtrelere uyan şikayet bulunamadı.',
+  'tri.analysisFailed': 'Analiz başarısız',
+  'tri.analysisPending': 'AI analizi bekliyor',
+  'tri.badge.analyzing': 'ANALİZ',
+  'tri.badge.error': 'HATA',
+  'tri.tag.reports': '+{n} bildirim',
+  'tri.tag.duplicate': 'mükerrer önerisi',
+  'tri.tag.moderation': 'moderasyon',
+  'tri.tag.review': 'incele',
+  'tri.tag.secondary': '+{n} ilgili kategori',
+  'tri.detail.emptyTitle': 'Detay için bir şikayet seçin',
+  'tri.detail.emptySub':
+    'LLM muhakemesi, iletişim bilgileri ve işlem aksiyonları burada görünür',
+
+  // triage detail
+  'tri.detail.loadError': 'Şikayet detayı yüklenemedi, lütfen tekrar deneyin.',
+  'tri.detail.closeAria': 'Detayı kapat',
+  'tri.ai.title': 'YAPAY ZEKÂ DEĞERLENDİRMESİ',
+  'tri.ai.confidence': 'Güven skoru',
+  'tri.ai.verifySuspect': 'İkinci değerlendirme: incelenmeli',
+  'tri.ai.verifyConfirmed': 'İkinci değerlendirme: onaylandı',
+  'tri.ai.photoFindings': 'Fotoğraf Bulguları',
+  'tri.ai.failed': 'AI analizi başarısız oldu. Periyodik tarama yeniden deneyecek.',
+  'tri.ai.running': 'AI analizi sürüyor…',
+  'tri.ai.reanalyze': 'Yeniden Analiz Et',
+  'tri.seeOnMap': 'Haritada gör',
+  'tri.contact.title': 'İletişim Bilgileri',
+  'tri.contact.mask': 'Maskele',
+  'tri.contact.reveal': 'Bilgileri Gör',
+  'tri.contact.kvkk':
+    'Kişisel veriler varsayılan olarak maskelidir. Görüntüleme işlemi kayıt altına alınır (KVKK).',
+  'tri.mod.title': 'Moderasyon',
+  'tri.mod.defaultReason': 'Yapay zekâ bu metinde uygunsuz içerik işaretledi.',
+  'tri.mod.clear': 'İşareti Kaldır',
+  'tri.mod.rejectHint': 'Reddetmek için: Durumu Güncelle → Reddedildi (gerekçe zorunlu).',
+  'tri.dup.title': 'Mükerrer Bildirimler',
+  'tri.dup.confirmedHint':
+    'Bu kayıt {n} bildirimi temsil ediyor; durum güncellemeleri tüm bildirimlere uygulanır.',
+  'tri.dup.split': 'Grubu Ayır',
+  'tri.dup.suggestHint': 'Yapay zekâ bu bildirimleri aynı sorunun kopyaları olarak öneriyor.',
+  'tri.dup.merge': 'Birleştir',
+  'tri.dup.splitShort': 'Ayır',
+  'tri.cat.title': 'Kategoriyi Düzelt',
+  'tri.cat.overrideNote':
+    'Personel düzeltmesi uygulandı — model önerisi: {category}. Düzeltmeler modelin eğitimine geri beslenir.',
+  'tri.sec.title': 'İlgili Kategoriler',
+  'tri.sec.hint':
+    'Şikayetin ayrıca girdiği diğer kategoriler — bilgi amaçlıdır, yönlendirmeyi ve önceliği değiştirmez.',
+  'tri.sec.empty': 'İlgili kategori eklenmemiş.',
+  'tri.sec.removeAria': '{category} etiketini kaldır',
+  'tri.sec.addAria': 'İlgili kategori ekle',
+  'tri.sec.addPlaceholder': '+ İlgili kategori ekle…',
+  'tri.status.title': 'Durumu Güncelle',
+  'tri.status.rejectAria': 'Reddetme gerekçesi',
+  'tri.status.rejectPlaceholder': 'Reddetme gerekçesi (vatandaşa iletilir)…',
+  'tri.status.reject': 'Reddet',
+  'tri.status.rejectedReason': 'Reddedildi — gerekçe: {reason}',
+  'tri.status.terminalHint': 'Kapatılmış veya reddedilmiş şikayet güncellenemez.',
+  'tri.status.objection': 'Vatandaş itirazı — "{note}"',
+  'tri.status.route': 'Birime Yönlendir',
 } as const
 
 export type TranslationKey = keyof typeof tr
