@@ -35,13 +35,15 @@ PERIOD_DAYS = {"30d": 30, "90d": 90}
 WEEKLY_BUCKETS = 8
 # Tracking shows 3 collapsed and expands in place to the full list
 RECENT_LIMIT = 10
-# Prototype durBars buckets (upper bound exclusive, None = open-ended)
+# Prototype durBars buckets (upper bound exclusive, None = open-ended).
+# Labels are language-neutral ranges; the UI appends the localized "gün"/"days"
+# unit so the histogram reads correctly in both TR and EN.
 DURATION_BUCKETS: list[tuple[str, float, float | None]] = [
-    ("0-1 gün", 0, 1),
-    ("1-2 gün", 1, 2),
-    ("2-3 gün", 2, 3),
-    ("3-5 gün", 3, 5),
-    ("5+ gün", 5, None),
+    ("0-1", 0, 1),
+    ("1-2", 1, 2),
+    ("2-3", 2, 3),
+    ("3-5", 3, 5),
+    ("5+", 5, None),
 ]
 
 

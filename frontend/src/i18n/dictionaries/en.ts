@@ -327,4 +327,114 @@ export const en: Record<TranslationKey, string> = {
   'ov.units.collapse': 'Collapse',
   'ov.units.empty': 'No complaints assigned to a unit yet.',
   'ov.newRecord': 'New record',
+  'ov.chart.barTitle': '{n} complaints',
+
+  // reusable percent formatting
+  'common.pct': '{n}%',
+
+  // report period labels (Reports tabs + PDF + CSV)
+  'rep.period.30d': 'Last 30 days',
+  'rep.period.90d': 'Last 90 days',
+  'rep.period.all': 'All time',
+
+  // Reports — hero cover
+  'rep.title': 'Complaint Report',
+  'rep.subtitle': 'Periodic analysis of complaint operations · Updated: {at}',
+  'rep.periodAria': 'Report period',
+  'rep.csv': 'Download CSV',
+  'rep.pdf': 'Download as PDF',
+  'rep.ringAria': 'Resolution rate {n}%',
+  'rep.ringLabel': 'overall resolution rate',
+  'rep.heroOpen': 'Open complaints',
+  'rep.heroSatisfaction': 'Satisfaction',
+  'rep.loadError':
+    'Report data could not be loaded. Check your connection; the page retries automatically.',
+
+  // Reports — KPI band
+  'rep.kpi.open': 'Open complaints',
+  'rep.kpi.resolvedPeriod': 'Resolved this period',
+  'rep.kpi.avgTime': 'Avg. resolution time',
+  'rep.kpi.rate': 'Resolution rate',
+  'rep.kpi.rateDelta': 'all time · cumulative',
+  'rep.kpi.critical': 'Critical pending',
+  'rep.kpi.criticalDelta': 'Target: 0 — live tracking',
+  'rep.kpi.satisfaction': 'Satisfaction',
+  'rep.feedbackCount': '{n} ratings',
+
+  // Reports — sections
+  'rep.sec.trend.eyebrow': 'TREND',
+  'rep.sec.trend.title': 'Weekly Incoming and Resolved',
+  'rep.sec.trend.note': 'last 8 weeks',
+  'rep.sec.dist.eyebrow': 'DISTRIBUTIONS',
+  'rep.sec.dist.title': 'Distributions',
+  'rep.sec.perf.eyebrow': 'PERFORMANCE',
+  'rep.sec.perf.title': 'Category Performance',
+  'rep.sec.perf.note': 'all time',
+  'rep.sec.sat.eyebrow': 'SATISFACTION',
+  'rep.sec.sat.title': 'Satisfaction and Recent Resolutions',
+
+  // Reports — distribution cards
+  'rep.dist.category': 'Category',
+  'rep.dist.priority': 'Urgency',
+  'rep.dist.status': 'Status',
+  'rep.dist.duration': 'Resolution Time',
+  'rep.note.open': 'open complaints',
+  'rep.note.all': 'all complaints',
+  'rep.note.resolvedPeriod': 'resolved this period',
+  'rep.empty.classifiedOpen': 'No classified open complaints.',
+  'rep.empty.noComplaints': 'No complaints.',
+  'rep.empty.resolvedPeriod': 'No complaints resolved this period.',
+
+  // Reports — performance table
+  'rep.perf.thCategory': 'Category',
+  'rep.perf.thTotal': 'Total',
+  'rep.perf.thResolved': 'Resolved',
+  'rep.perf.thRate': 'Resolution rate',
+  'rep.perf.thRateShort': 'Rate',
+  'rep.perf.empty': 'No category performance data.',
+
+  // Reports — satisfaction + recent
+  'rep.sat.title': 'Citizen Satisfaction',
+  'rep.sat.caption': '{count} ratings · {pct}% of resolutions rated',
+  'rep.sat.empty': 'No rated resolutions this period.',
+  'rep.recent.title': 'Recently Resolved Complaints',
+  'rep.recent.empty': 'No complaints resolved this period.',
+
+  // Reports — weekly trend chart
+  'rep.trend.empty': 'No trend data.',
+  'rep.trend.aria': 'Weekly trend: incoming {inc}; resolved {res}',
+  'rep.trend.incoming': 'Incoming',
+  'rep.trend.resolved': 'Resolved',
+  'rep.trend.avgLine': 'Avg. resolution time (days)',
+
+  // Reports — PDF cover + summary
+  'rep.pdf.coverTitleTop': 'Complaint',
+  'rep.pdf.coverTitleBottom': 'Periodic Report',
+  'rep.pdf.generated': '{period} · Generated: {at}',
+  'rep.pdf.statOpen': 'Open complaints',
+  'rep.pdf.statRate': 'Overall resolution rate',
+  'rep.pdf.statSatisfaction': 'Citizen satisfaction',
+  'rep.pdf.summaryTitle': 'Complaint Periodic Summary',
+  'rep.pdf.catDist': 'Category Distribution',
+  'rep.pdf.urgDist': 'Urgency Distribution',
+  'rep.pdf.statusDist': 'Status Distribution',
+  'rep.pdf.footer': 'This summary was generated automatically by Şehir Masası · {at}',
+
+  // Reports — CSV export
+  'rep.csv.reportTitle': 'Şehir Masası - Complaint Periodic Report',
+  'rep.csv.period': 'Period',
+  'rep.csv.generated': 'Generated',
+  'rep.csv.avgTimeUnit': 'Avg. resolution time (days)',
+  'rep.csv.catDist': 'Category distribution (open complaints)',
+  'rep.csv.count': 'Count',
+  'rep.csv.urgDist': 'Urgency distribution (open complaints)',
+  'rep.csv.percent': 'Percentage',
+  'rep.csv.statusDist': 'Status distribution',
+  'rep.csv.perf': 'Category performance',
+  'rep.csv.ratingDist': 'Rating distribution',
+  'rep.csv.star': 'Star',
+  'rep.csv.recent': 'Recently resolved complaints',
+  'rep.csv.text': 'Text',
+  'rep.csv.durationCol': 'Duration (days)',
+  'rep.csv.date': 'Date',
 }

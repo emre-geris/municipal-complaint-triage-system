@@ -1,11 +1,13 @@
 import type { PublicStats, StaffStats } from '../../api/types'
 import {
-  categoryByDepartment,
-  categoryBySlug,
-  priorityBySlug,
-  statusBySlug,
+  categoryLabel,
+  categoryLabelByDepartment,
+  priorityLabel,
+  statusLabel,
 } from '../../domain/taxonomy'
-import { PERIOD_LABELS } from './PrintableSummary'
+import type { TFunction } from '../../i18n/LocaleContext'
+import type { Locale } from '../../i18n/locale'
+import { PERIOD_KEY } from './PrintableSummary'
 
 // Semicolon delimiter + UTF-8 BOM so Turkish Excel opens the file cleanly
 // (Excel-TR treats the comma as a decimal separator).
@@ -18,78 +20,97 @@ function line(...cells: (string | number | null | undefined)[]): string {
     .join(SEP)
 }
 
-/** Multi-section CSV of the report's tables for the selected period. */
+/** Multi-section CSV of the report's tables for the selected period. Follows
+ *  the active UI locale so headers and labels match the on-screen language. */
 export function buildReportCsv(
   stats: StaffStats | undefined,
   pub: PublicStats | undefined,
   period: StaffStats['period'],
+  t: TFunction,
+  locale: Locale,
 ): string {
+  const dateLocale = locale === 'en' ? 'en-GB' : 'tr-TR'
+  const pct = (n: number) => t('common.pct', { n })
   const out: string[] = [
-    'Şehir Masası - Şikayet Dönemsel Raporu',
-    line('Dönem', PERIOD_LABELS[period]),
-    line('Oluşturma', new Date().toLocaleString('tr-TR')),
+    t('rep.csv.reportTitle'),
+    line(t('rep.csv.period'), t(PERIOD_KEY[period])),
+    line(t('rep.csv.generated'), new Date().toLocaleString(dateLocale)),
     '',
   ]
 
   if (stats) {
     out.push('KPI')
-    out.push(line('Açık şikayet', stats.open_count))
-    out.push(line('Bu dönem çözülen', stats.resolved_count))
-    out.push(line('Ort. çözüm süresi (gün)', stats.avg_resolution_days ?? ''))
-    out.push(line('Kritik bekleyen', stats.critical_pending))
+    out.push(line(t('rep.kpi.open'), stats.open_count))
+    out.push(line(t('rep.kpi.resolvedPeriod'), stats.resolved_count))
+    out.push(line(t('rep.csv.avgTimeUnit'), stats.avg_resolution_days ?? ''))
+    out.push(line(t('rep.kpi.critical'), stats.critical_pending))
     out.push('')
 
-    out.push('Kategori dağılımı (açık şikayetler)')
-    out.push(line('Kategori', 'Adet'))
+    out.push(t('rep.csv.catDist'))
+    out.push(line(t('rep.dist.category'), t('rep.csv.count')))
     stats.category_counts.forEach((r) =>
-      out.push(line(categoryBySlug[r.category_slug].label, r.count)),
+      out.push(line(categoryLabel(r.category_slug, locale), r.count)),
     )
     out.push('')
 
-    out.push('Aciliyet dağılımı (açık şikayetler)')
-    out.push(line('Aciliyet', 'Adet', 'Yüzde'))
+    out.push(t('rep.csv.urgDist'))
+    out.push(line(t('rep.dist.priority'), t('rep.csv.count'), t('rep.csv.percent')))
     stats.priority_split.forEach((r) =>
-      out.push(line(priorityBySlug[r.priority_slug].label, r.count, `%${r.pct}`)),
+      out.push(line(priorityLabel(r.priority_slug, locale), r.count, pct(r.pct))),
     )
     out.push('')
 
-    out.push('Durum dağılımı')
-    out.push(line('Durum', 'Adet'))
+    out.push(t('rep.csv.statusDist'))
+    out.push(line(t('rep.dist.status'), t('rep.csv.count')))
     stats.status_counts.forEach((r) =>
-      out.push(line(statusBySlug[r.status_slug].label, r.count)),
+      out.push(line(statusLabel(r.status_slug, locale), r.count)),
     )
     out.push('')
 
-    out.push('Kategori performansı')
-    out.push(line('Kategori', 'Toplam', 'Çözülen', 'Çözüm oranı'))
+    out.push(t('rep.csv.perf'))
+    out.push(
+      line(
+        t('rep.perf.thCategory'),
+        t('rep.perf.thTotal'),
+        t('rep.perf.thResolved'),
+        t('rep.perf.thRate'),
+      ),
+    )
     stats.department_rates.forEach((r) =>
       out.push(
         line(
-          categoryByDepartment[r.department_slug].label,
+          categoryLabelByDepartment(r.department_slug, locale),
           r.total,
           r.resolved,
-          `%${r.rate_pct}`,
+          pct(r.rate_pct),
         ),
       ),
     )
     out.push('')
 
-    out.push('Puan dağılımı')
-    out.push(line('Yıldız', 'Adet'))
+    out.push(t('rep.csv.ratingDist'))
+    out.push(line(t('rep.csv.star'), t('rep.csv.count')))
     stats.rating_distribution.forEach((r) => out.push(line(r.rating, r.count)))
     out.push('')
   }
 
   if (pub) {
-    out.push('Son çözülen şikayetler')
-    out.push(line('Metin', 'Kategori', 'Süre (gün)', 'Tarih'))
+    out.push(t('rep.csv.recent'))
+    out.push(
+      line(
+        t('rep.csv.text'),
+        t('rep.dist.category'),
+        t('rep.csv.durationCol'),
+        t('rep.csv.date'),
+      ),
+    )
     pub.recently_resolved.forEach((r) =>
       out.push(
         line(
           r.masked_text,
-          r.department_slug ? categoryByDepartment[r.department_slug].label : '',
+          r.department_slug ? categoryLabelByDepartment(r.department_slug, locale) : '',
           r.duration_days,
-          new Date(r.resolved_at).toLocaleDateString('tr-TR'),
+          new Date(r.resolved_at).toLocaleDateString(dateLocale),
         ),
       ),
     )

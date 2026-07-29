@@ -310,7 +310,7 @@ export function OverviewTab() {
               className={`anim in ${styles.chartRow}`}
               role="img"
               aria-label={`${t('ov.card.durationDist')} (${periodLabel}): ${buckets
-                .map((bucket) => `${bucket.label} ${bucket.count}`)
+                .map((bucket) => `${bucket.label} ${t('common.days')} ${bucket.count}`)
                 .join(', ')}`}
             >
               <div className={styles.yAxis}>
@@ -329,7 +329,7 @@ export function OverviewTab() {
                     <div
                       key={bucket.label}
                       className={styles.barCell}
-                      title={`${bucket.count} şikayet`}
+                      title={t('ov.chart.barTitle', { n: bucket.count })}
                     >
                       <div
                         className={`gbar ${styles.bar}`}
@@ -346,7 +346,7 @@ export function OverviewTab() {
                 <div className={styles.barLabels}>
                   {buckets.map((bucket) => (
                     <span key={bucket.label} className={styles.barLabel}>
-                      {bucket.label}
+                      {bucket.label} {t('common.days')}
                     </span>
                   ))}
                 </div>

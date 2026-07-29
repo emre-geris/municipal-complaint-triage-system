@@ -326,6 +326,116 @@ export const tr = {
   'ov.units.collapse': 'Daralt',
   'ov.units.empty': 'Henüz birime atanmış şikayet yok.',
   'ov.newRecord': 'Yeni kayıt',
+  'ov.chart.barTitle': '{n} şikayet',
+
+  // reusable percent formatting
+  'common.pct': '%{n}',
+
+  // report period labels (Raporlar tabs + PDF + CSV)
+  'rep.period.30d': 'Son 30 gün',
+  'rep.period.90d': 'Son 90 gün',
+  'rep.period.all': 'Tüm zamanlar',
+
+  // Raporlar — hero cover
+  'rep.title': 'Şikayet Raporu',
+  'rep.subtitle': 'Şikayet operasyonunun dönemsel analizi · Güncelleme: {at}',
+  'rep.periodAria': 'Rapor dönemi',
+  'rep.csv': 'CSV indir',
+  'rep.pdf': 'PDF olarak indir',
+  'rep.ringAria': 'Çözüm oranı %{n}',
+  'rep.ringLabel': 'toplam çözüm oranı',
+  'rep.heroOpen': 'Açık şikayet',
+  'rep.heroSatisfaction': 'Memnuniyet',
+  'rep.loadError':
+    'Rapor verileri yüklenemedi. Bağlantınızı kontrol edin; sayfa otomatik olarak yeniden dener.',
+
+  // Raporlar — KPI band
+  'rep.kpi.open': 'Açık şikayet',
+  'rep.kpi.resolvedPeriod': 'Bu dönem çözülen',
+  'rep.kpi.avgTime': 'Ort. çözüm süresi',
+  'rep.kpi.rate': 'Çözüm oranı',
+  'rep.kpi.rateDelta': 'tüm zamanlar · kümülatif',
+  'rep.kpi.critical': 'Kritik bekleyen',
+  'rep.kpi.criticalDelta': 'Hedef: 0 — anlık takip',
+  'rep.kpi.satisfaction': 'Memnuniyet',
+  'rep.feedbackCount': '{n} geri bildirim',
+
+  // Raporlar — sections
+  'rep.sec.trend.eyebrow': 'EĞİLİM',
+  'rep.sec.trend.title': 'Haftalık Gelen ve Çözülen',
+  'rep.sec.trend.note': 'son 8 hafta',
+  'rep.sec.dist.eyebrow': 'DAĞILIMLAR',
+  'rep.sec.dist.title': 'Dağılımlar',
+  'rep.sec.perf.eyebrow': 'PERFORMANS',
+  'rep.sec.perf.title': 'Kategori Performansı',
+  'rep.sec.perf.note': 'tüm zamanlar',
+  'rep.sec.sat.eyebrow': 'MEMNUNİYET',
+  'rep.sec.sat.title': 'Memnuniyet ve Son Çözümler',
+
+  // Raporlar — distribution cards
+  'rep.dist.category': 'Kategori',
+  'rep.dist.priority': 'Aciliyet',
+  'rep.dist.status': 'Durum',
+  'rep.dist.duration': 'Çözüm Süresi',
+  'rep.note.open': 'açık şikayetler',
+  'rep.note.all': 'tüm şikayetler',
+  'rep.note.resolvedPeriod': 'bu dönem çözülenler',
+  'rep.empty.classifiedOpen': 'Sınıflandırılmış açık şikayet yok.',
+  'rep.empty.noComplaints': 'Şikayet bulunmuyor.',
+  'rep.empty.resolvedPeriod': 'Bu dönemde çözülen şikayet yok.',
+
+  // Raporlar — performance table
+  'rep.perf.thCategory': 'Kategori',
+  'rep.perf.thTotal': 'Toplam',
+  'rep.perf.thResolved': 'Çözülen',
+  'rep.perf.thRate': 'Çözüm oranı',
+  'rep.perf.thRateShort': 'Oran',
+  'rep.perf.empty': 'Kategori performans verisi bulunmuyor.',
+
+  // Raporlar — satisfaction + recent
+  'rep.sat.title': 'Vatandaş Memnuniyeti',
+  'rep.sat.caption': "{count} geri bildirim · çözülenlerin %{pct}'i puanlandı",
+  'rep.sat.empty': 'Bu dönemde puanlanan çözüm yok.',
+  'rep.recent.title': 'Son Çözülen Şikayetler',
+  'rep.recent.empty': 'Bu dönemde çözülen şikayet yok.',
+
+  // Raporlar — weekly trend chart
+  'rep.trend.empty': 'Eğilim verisi bulunmuyor.',
+  'rep.trend.aria': 'Haftalık eğilim: gelen {inc}; çözülen {res}',
+  'rep.trend.incoming': 'Gelen',
+  'rep.trend.resolved': 'Çözülen',
+  'rep.trend.avgLine': 'Ort. çözüm süresi (gün)',
+
+  // Raporlar — PDF cover + summary
+  'rep.pdf.coverTitleTop': 'Şikayet',
+  'rep.pdf.coverTitleBottom': 'Dönemsel Raporu',
+  'rep.pdf.generated': '{period} · Oluşturma: {at}',
+  'rep.pdf.statOpen': 'Açık şikayet',
+  'rep.pdf.statRate': 'Toplam çözüm oranı',
+  'rep.pdf.statSatisfaction': 'Vatandaş memnuniyeti',
+  'rep.pdf.summaryTitle': 'Şikayet Dönemsel Özeti',
+  'rep.pdf.catDist': 'Kategori Dağılımı',
+  'rep.pdf.urgDist': 'Aciliyet Dağılımı',
+  'rep.pdf.statusDist': 'Durum Dağılımı',
+  'rep.pdf.footer': 'Bu özet Şehir Masası tarafından otomatik oluşturulmuştur · {at}',
+
+  // Raporlar — CSV export
+  'rep.csv.reportTitle': 'Şehir Masası - Şikayet Dönemsel Raporu',
+  'rep.csv.period': 'Dönem',
+  'rep.csv.generated': 'Oluşturma',
+  'rep.csv.avgTimeUnit': 'Ort. çözüm süresi (gün)',
+  'rep.csv.catDist': 'Kategori dağılımı (açık şikayetler)',
+  'rep.csv.count': 'Adet',
+  'rep.csv.urgDist': 'Aciliyet dağılımı (açık şikayetler)',
+  'rep.csv.percent': 'Yüzde',
+  'rep.csv.statusDist': 'Durum dağılımı',
+  'rep.csv.perf': 'Kategori performansı',
+  'rep.csv.ratingDist': 'Puan dağılımı',
+  'rep.csv.star': 'Yıldız',
+  'rep.csv.recent': 'Son çözülen şikayetler',
+  'rep.csv.text': 'Metin',
+  'rep.csv.durationCol': 'Süre (gün)',
+  'rep.csv.date': 'Tarih',
 } as const
 
 export type TranslationKey = keyof typeof tr

@@ -1,5 +1,8 @@
 import { formatOneDecimal } from '../../components/ui/CountUp'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 import styles from './ReportsTab.module.css'
+
+const TREND_DATE_LOCALE: Record<'tr' | 'en', string> = { tr: 'tr-TR', en: 'en-GB' }
 
 // Wide, flat viewBox so the full-width chart renders at a comfortable height
 const W = 1000
@@ -26,11 +29,13 @@ export function ReportsTrend({
   avgDays: (number | null)[]
   loading?: boolean
 }) {
+  const t = useT()
+  const { locale } = useLocale()
   const n = Math.max(incoming.length, resolved.length, avgDays.length)
   if (n === 0) {
     return (
       <div className={styles.emptyNote} role={loading ? 'status' : undefined}>
-        {loading ? 'Yükleniyor…' : 'Eğilim verisi bulunmuyor.'}
+        {loading ? t('common.loading') : t('rep.trend.empty')}
       </div>
     )
   }
@@ -49,7 +54,7 @@ export function ReportsTrend({
   const weekLabel = (i: number) => {
     const d = new Date(now)
     d.setDate(d.getDate() - (n - i) * 7)
-    return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })
+    return d.toLocaleDateString(TREND_DATE_LOCALE[locale], { day: '2-digit', month: '2-digit' })
   }
 
   const linePoints = avgDays
@@ -63,19 +68,19 @@ export function ReportsTrend({
         viewBox={`0 0 ${W} ${H}`}
         className={styles.trendSvg}
         role="img"
-        aria-label={`Haftalık eğilim: gelen ${incoming.join(', ')}; çözülen ${resolved.join(', ')}`}
+        aria-label={t('rep.trend.aria', { inc: incoming.join(', '), res: resolved.join(', ') })}
       >
         {/* horizontal gridlines + left axis ticks */}
-        {[0, 0.5, 1].map((t) => {
-          const y = PAD.top + plotH - t * plotH
+        {[0, 0.5, 1].map((tick) => {
+          const y = PAD.top + plotH - tick * plotH
           return (
-            <g key={t}>
+            <g key={tick}>
               <line x1={PAD.left} y1={y} x2={W - PAD.right} y2={y} className={styles.trendGrid} />
               <text x={PAD.left - 8} y={y + 3} className={styles.trendAxisL} textAnchor="end">
-                {Math.round(t * maxCount)}
+                {Math.round(tick * maxCount)}
               </text>
               <text x={W - PAD.right + 8} y={y + 3} className={styles.trendAxisR} textAnchor="start">
-                {formatOneDecimal(t * maxAvg)}
+                {formatOneDecimal(tick * maxAvg, locale)}
               </text>
             </g>
           )
@@ -124,14 +129,16 @@ export function ReportsTrend({
 
       <div className={styles.trendLegend}>
         <span className={styles.trendLegendItem}>
-          <span className={styles.trendSwatch} style={{ background: INCOMING }} /> Gelen
+          <span className={styles.trendSwatch} style={{ background: INCOMING }} />{' '}
+          {t('rep.trend.incoming')}
         </span>
         <span className={styles.trendLegendItem}>
-          <span className={styles.trendSwatch} style={{ background: RESOLVED }} /> Çözülen
+          <span className={styles.trendSwatch} style={{ background: RESOLVED }} />{' '}
+          {t('rep.trend.resolved')}
         </span>
         <span className={styles.trendLegendItem}>
-          <span className={styles.trendLineSwatch} style={{ background: AVG_LINE }} /> Ort. çözüm
-          süresi (gün)
+          <span className={styles.trendLineSwatch} style={{ background: AVG_LINE }} />{' '}
+          {t('rep.trend.avgLine')}
         </span>
       </div>
     </div>

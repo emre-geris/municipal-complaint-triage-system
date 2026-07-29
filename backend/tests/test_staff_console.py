@@ -257,7 +257,7 @@ def test_staff_stats_shape(client):
     assert stats["avg_resolution_days"] is not None
 
     histogram = {row["label"]: row["count"] for row in stats["duration_histogram"]}
-    assert histogram["0-1 gün"] == 1
+    assert histogram["0-1"] == 1
     assert sum(histogram.values()) == 1
 
     rates = {

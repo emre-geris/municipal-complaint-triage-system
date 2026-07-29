@@ -6,17 +6,23 @@ import type { StaffStats } from '../../api/types'
 import { formatInt, formatOneDecimal } from '../../components/ui/CountUp'
 import {
   categoryByDepartment,
-  categoryBySlug,
-  priorityBySlug,
-  statusBySlug,
+  categoryLabel,
+  categoryLabelByDepartment,
+  priorityLabel,
+  statusLabel,
 } from '../../domain/taxonomy'
 import { CATEGORY_VISUALS, STATUS_VISUALS, URGENCY_VISUALS } from '../../domain/visuals'
+import type { TranslationKey } from '../../i18n/dictionaries/tr'
+import { useLocale, useT } from '../../i18n/LocaleContext'
 
-export const PERIOD_LABELS: Record<StaffStats['period'], string> = {
-  '30d': 'Son 30 gün',
-  '90d': 'Son 90 gün',
-  all: 'Tüm zamanlar',
+/** Period → translation key; resolve with the active `t` for a localized label. */
+export const PERIOD_KEY: Record<StaffStats['period'], TranslationKey> = {
+  '30d': 'rep.period.30d',
+  '90d': 'rep.period.90d',
+  all: 'rep.period.all',
 }
+
+const DATE_LOCALE: Record<'tr' | 'en', string> = { tr: 'tr-TR', en: 'en-GB' }
 
 const cell: React.CSSProperties = {
   padding: '7px 10px',
@@ -30,18 +36,23 @@ const cell: React.CSSProperties = {
  * `report-print`). On screen it is display:none; the global @media print
  * rules in base.css hide the live app and show only this document, so
  * "PDF olarak indir" (window.print → Save as PDF) yields a clean one-pager.
+ * Follows the active UI locale so the PDF matches the on-screen language.
  */
 export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
+  const t = useT()
+  const { locale } = useLocale()
   const { data: stats } = useStaffStats(period)
   const { data: pub } = usePublicStats(period)
 
-  const generatedAt = new Date().toLocaleString('tr-TR', {
+  const generatedAt = new Date().toLocaleString(DATE_LOCALE[locale], {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
   })
+  const periodLabel = t(PERIOD_KEY[period])
+  const pct = (n: number) => t('common.pct', { n })
 
   const categories = stats?.category_counts ?? []
   const maxCount = Math.max(1, ...categories.map((row) => row.count))
@@ -54,11 +65,14 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
   const rating = pub?.satisfaction_avg ?? null
 
   const coverStats: { value: string; label: string }[] = [
-    { value: stats ? formatInt(stats.open_count) : '—', label: 'Açık şikayet' },
-    { value: overallRate != null ? `%${overallRate}` : '—', label: 'Toplam çözüm oranı' },
+    { value: stats ? formatInt(stats.open_count, locale) : '—', label: t('rep.pdf.statOpen') },
     {
-      value: rating != null ? `${formatOneDecimal(rating)}/5` : '—',
-      label: 'Vatandaş memnuniyeti',
+      value: overallRate != null ? pct(overallRate) : '—',
+      label: t('rep.pdf.statRate'),
+    },
+    {
+      value: rating != null ? `${formatOneDecimal(rating, locale)}/5` : '—',
+      label: t('rep.pdf.statSatisfaction'),
     },
   ]
 
@@ -72,17 +86,20 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
   }
 
   const kpis: { label: string; value: string; unit?: string }[] = [
-    { label: 'Açık şikayet', value: stats ? formatInt(stats.open_count) : '—' },
+    { label: t('rep.kpi.open'), value: stats ? formatInt(stats.open_count, locale) : '—' },
     {
-      label: 'Ort. çözüm süresi',
+      label: t('rep.kpi.avgTime'),
       value:
         stats?.avg_resolution_days != null
-          ? formatOneDecimal(stats.avg_resolution_days)
+          ? formatOneDecimal(stats.avg_resolution_days, locale)
           : '—',
-      unit: 'gün',
+      unit: t('common.days'),
     },
-    { label: 'Bu dönem çözülen', value: stats ? formatInt(stats.resolved_count) : '—' },
-    { label: 'Kritik bekleyen', value: stats ? formatInt(stats.critical_pending) : '—' },
+    {
+      label: t('rep.kpi.resolvedPeriod'),
+      value: stats ? formatInt(stats.resolved_count, locale) : '—',
+    },
+    { label: t('rep.kpi.critical'), value: stats ? formatInt(stats.critical_pending, locale) : '—' },
   ]
 
   return createPortal(
@@ -124,12 +141,12 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
               letterSpacing: -1.5,
             }}
           >
-            Şikayet
+            {t('rep.pdf.coverTitleTop')}
             <br />
-            Dönemsel Raporu
+            {t('rep.pdf.coverTitleBottom')}
           </h1>
           <div style={{ marginTop: 18, fontSize: 15, color: 'rgba(244,247,245,0.85)' }}>
-            {PERIOD_LABELS[period]} · Oluşturma: {generatedAt}
+            {t('rep.pdf.generated', { period: periodLabel, at: generatedAt })}
           </div>
         </div>
 
@@ -198,10 +215,10 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
           ŞEHİR MASASI · İBB
         </div>
         <h1 style={{ margin: '6px 0 4px', font: "700 24px 'Bricolage Grotesque', sans-serif", color: '#26313b' }}>
-          Şikayet Dönemsel Özeti
+          {t('rep.pdf.summaryTitle')}
         </h1>
         <div style={{ fontSize: 12.5, color: '#5b6870' }}>
-          {PERIOD_LABELS[period]} · Oluşturma: {generatedAt}
+          {t('rep.pdf.generated', { period: periodLabel, at: generatedAt })}
         </div>
       </header>
 
@@ -226,7 +243,8 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
 
       <section style={{ marginBottom: 22 }}>
         <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-          Kategori Dağılımı <span style={{ fontWeight: 400, color: '#5b6870' }}>— açık şikayetler</span>
+          {t('rep.pdf.catDist')}{' '}
+          <span style={{ fontWeight: 400, color: '#5b6870' }}>— {t('rep.note.open')}</span>
         </h2>
         {categories.length > 0 ? (
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -244,7 +262,7 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
                         marginRight: 8,
                       }}
                     />
-                    {categoryBySlug[row.category_slug].label}
+                    {categoryLabel(row.category_slug, locale)}
                   </td>
                   <td style={{ ...cell, width: '60%' }}>
                     <span
@@ -265,13 +283,14 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
             </tbody>
           </table>
         ) : (
-          <div style={{ fontSize: 12.5, color: '#5b6870' }}>Sınıflandırılmış açık şikayet bulunmuyor.</div>
+          <div style={{ fontSize: 12.5, color: '#5b6870' }}>{t('rep.empty.classifiedOpen')}</div>
         )}
       </section>
 
       <section style={{ marginBottom: 22 }}>
         <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-          Aciliyet Dağılımı <span style={{ fontWeight: 400, color: '#5b6870' }}>— açık şikayetler</span>
+          {t('rep.pdf.urgDist')}{' '}
+          <span style={{ fontWeight: 400, color: '#5b6870' }}>— {t('rep.note.open')}</span>
         </h2>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <tbody>
@@ -288,9 +307,9 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
                       marginRight: 8,
                     }}
                   />
-                  {priorityBySlug[row.priority_slug].label}
+                  {priorityLabel(row.priority_slug, locale)}
                 </td>
-                <td style={{ ...cell }}>%{row.pct}</td>
+                <td style={{ ...cell }}>{pct(row.pct)}</td>
                 <td style={{ ...cell, textAlign: 'right', fontWeight: 700 }}>{row.count}</td>
               </tr>
             ))}
@@ -300,7 +319,8 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
 
       <section style={{ marginBottom: 22 }}>
         <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-          Durum Dağılımı <span style={{ fontWeight: 400, color: '#5b6870' }}>— tüm şikayetler</span>
+          {t('rep.pdf.statusDist')}{' '}
+          <span style={{ fontWeight: 400, color: '#5b6870' }}>— {t('rep.note.all')}</span>
         </h2>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <tbody>
@@ -317,7 +337,7 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
                       marginRight: 8,
                     }}
                   />
-                  {statusBySlug[row.status_slug].label}
+                  {statusLabel(row.status_slug, locale)}
                 </td>
                 <td style={{ ...cell, textAlign: 'right', fontWeight: 700 }}>{row.count}</td>
               </tr>
@@ -328,13 +348,18 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
 
       <section style={{ marginBottom: 22 }}>
         <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-          Kategori Performansı{' '}
-          <span style={{ fontWeight: 400, color: '#5b6870' }}>— tüm zamanlar</span>
+          {t('rep.sec.perf.title')}{' '}
+          <span style={{ fontWeight: 400, color: '#5b6870' }}>— {t('rep.sec.perf.note')}</span>
         </h2>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              {['Kategori', 'Toplam', 'Çözülen', 'Oran'].map((h, i) => (
+              {[
+                t('rep.perf.thCategory'),
+                t('rep.perf.thTotal'),
+                t('rep.perf.thResolved'),
+                t('rep.perf.thRateShort'),
+              ].map((h, i) => (
                 <th
                   key={h}
                   style={{ ...cell, textAlign: i === 0 ? 'left' : 'right', fontSize: 11, color: '#5b6870' }}
@@ -360,11 +385,11 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
                         marginRight: 8,
                       }}
                     />
-                    {category.label}
+                    {categoryLabelByDepartment(row.department_slug, locale)}
                   </td>
                   <td style={{ ...cell, textAlign: 'right' }}>{row.total}</td>
                   <td style={{ ...cell, textAlign: 'right' }}>{row.resolved}</td>
-                  <td style={{ ...cell, textAlign: 'right', fontWeight: 700 }}>%{row.rate_pct}</td>
+                  <td style={{ ...cell, textAlign: 'right', fontWeight: 700 }}>{pct(row.rate_pct)}</td>
                 </tr>
               )
             })}
@@ -374,13 +399,13 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
 
       <section style={{ marginBottom: 22 }}>
         <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-          Vatandaş Memnuniyeti
+          {t('rep.sat.title')}
         </h2>
         {pub?.satisfaction_avg != null ? (
           <div style={{ fontSize: 13 }}>
-            <strong style={{ fontSize: 20 }}>{formatOneDecimal(pub.satisfaction_avg)}</strong>
-            <span style={{ color: '#5b6870' }}> / 5</span> · {pub.satisfaction_count} geri bildirim ·
-            çözülenlerin %{pub.rated_share_pct ?? 0}'i puanlandı
+            <strong style={{ fontSize: 20 }}>{formatOneDecimal(pub.satisfaction_avg, locale)}</strong>
+            <span style={{ color: '#5b6870' }}> / 5</span> ·{' '}
+            {t('rep.sat.caption', { count: pub.satisfaction_count, pct: pub.rated_share_pct ?? 0 })}
             <span style={{ color: '#5b6870' }}>
               {' '}
               ({(stats?.rating_distribution ?? [])
@@ -391,14 +416,14 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
             </span>
           </div>
         ) : (
-          <div style={{ fontSize: 12.5, color: '#5b6870' }}>Bu dönemde puanlanan çözüm yok.</div>
+          <div style={{ fontSize: 12.5, color: '#5b6870' }}>{t('rep.sat.empty')}</div>
         )}
       </section>
 
       {(pub?.recently_resolved.length ?? 0) > 0 && (
         <section style={{ marginBottom: 8 }}>
           <h2 style={{ font: "700 14px 'Hanken Grotesk', sans-serif", margin: '0 0 8px' }}>
-            Son Çözülen Şikayetler
+            {t('rep.recent.title')}
           </h2>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
@@ -407,11 +432,11 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
                   <td style={{ ...cell, fontSize: 11.5 }}>{row.masked_text}</td>
                   <td style={{ ...cell, whiteSpace: 'nowrap', fontSize: 11.5 }}>
                     {row.department_slug
-                      ? categoryByDepartment[row.department_slug].label
+                      ? categoryLabelByDepartment(row.department_slug, locale)
                       : '—'}
                   </td>
                   <td style={{ ...cell, whiteSpace: 'nowrap', textAlign: 'right', fontSize: 11.5 }}>
-                    {formatOneDecimal(row.duration_days)} gün
+                    {formatOneDecimal(row.duration_days, locale)} {t('common.days')}
                   </td>
                 </tr>
               ))}
@@ -421,7 +446,7 @@ export function PrintableSummary({ period }: { period: StaffStats['period'] }) {
       )}
 
       <footer style={{ marginTop: 20, paddingTop: 10, borderTop: '1px solid #e2e7e2', fontSize: 11, color: '#8a949b' }}>
-        Bu özet Şehir Masası tarafından otomatik oluşturulmuştur · {generatedAt}
+        {t('rep.pdf.footer', { at: generatedAt })}
       </footer>
     </div>,
     document.body,
