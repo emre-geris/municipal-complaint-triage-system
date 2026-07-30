@@ -122,6 +122,39 @@ class OllamaProvider:
                 f"Ollama returned non-JSON content from {model}: {content[:200]!r}"
             ) from exc
 
+    async def _generate(self, model: str, system: str, user: str) -> str:
+        """Plain-text chat (no structured `format`) — for free-text translation."""
+        async with self._client() as client:
+            payload: dict[str, Any] = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                "stream": False,
+                "keep_alive": settings.ollama_keep_alive,
+                "options": {"temperature": 0, "num_predict": 1500},
+            }
+            if await self._supports_thinking(client, model):
+                payload["think"] = False
+            try:
+                response = await client.post("/api/chat", json=payload)
+                response.raise_for_status()
+            except httpx.HTTPError as exc:
+                raise AIProviderError(f"Ollama chat failed for {model}: {exc}") from exc
+        content = response.json().get("message", {}).get("content", "")
+        return _THINK_TAG_RE.sub("", content).strip()
+
+    async def translate(self, text: str, target_lang: str) -> str:
+        result = await self._generate(
+            model=self.text_model,
+            system=prompts.translate_system_prompt(target_lang),
+            user=text,
+        )
+        if not result:
+            raise AIProviderError("Ollama returned an empty translation")
+        return result
+
     @staticmethod
     def _validate_slugs(category_slug: str, priority_slug: str) -> None:
         taxonomy = load_taxonomy()

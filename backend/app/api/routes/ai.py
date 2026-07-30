@@ -1,11 +1,15 @@
+import hashlib
+
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, field_validator
+from sqlalchemy import select
 
-from app.api.deps import CurrentUser
+from app.api.deps import CurrentUser, DbSession
 from app.ai.ollama_provider import AIProviderError, get_provider
 from app.core import ollama_lifecycle
-from app.core.i18n import t
+from app.core.i18n import SUPPORTED_LOCALES, t
 from app.core.taxonomy import load_taxonomy
+from app.models import Translation
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -65,3 +69,54 @@ async def preview(body: PreviewRequest, user: CurrentUser) -> PreviewOut:
         reasoning=analysis.reasoning,
         signals=analysis.signals,
     )
+
+
+class TranslateRequest(BaseModel):
+    text: str
+    target_lang: str  # 'tr' | 'en'
+
+
+class TranslateOut(BaseModel):
+    text: str
+
+
+@router.post("/translate", response_model=TranslateOut)
+async def translate(
+    body: TranslateRequest, user: CurrentUser, db: DbSession
+) -> TranslateOut:
+    """On-demand LLM translation of free text (complaint body, AI reasoning)
+    into the reader's language, cached by (content hash, target language)."""
+    target = body.target_lang if body.target_lang in SUPPORTED_LOCALES else "en"
+    text = body.text.strip()
+    if not text:
+        return TranslateOut(text=text)
+
+    content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    cached = await db.scalar(
+        select(Translation).where(
+            Translation.content_hash == content_hash,
+            Translation.target_lang == target,
+        )
+    )
+    if cached is not None:
+        return TranslateOut(text=cached.translated_text)
+
+    if not ollama_lifecycle.current_status.ok:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=t("ai.service_not_ready"),
+        )
+    try:
+        translated = await get_provider().translate(text, target)
+    except AIProviderError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=t("ai.service_unavailable"),
+        )
+    db.add(
+        Translation(
+            content_hash=content_hash, target_lang=target, translated_text=translated
+        )
+    )
+    await db.commit()
+    return TranslateOut(text=translated)

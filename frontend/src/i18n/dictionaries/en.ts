@@ -552,4 +552,11 @@ export const en: Record<TranslationKey, string> = {
   // not-found (404) screen
   'nf.title': 'Page not found',
   'nf.text': 'The page you are looking for may have moved or never existed.',
+
+  // on-demand free-text translation
+  'xlate.action': 'Translate',
+  'xlate.showOriginal': 'Show original',
+  'xlate.loading': 'Translating…',
+  'xlate.error': 'Translation failed, please try again.',
+  'xlate.badge': 'translation',
 }

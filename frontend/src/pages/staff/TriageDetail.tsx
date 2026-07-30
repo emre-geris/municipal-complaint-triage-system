@@ -17,6 +17,7 @@ import {
 } from '../../api/staff'
 import type { StaffContact } from '../../api/types'
 import { CategoryTag } from '../../components/ui/badges'
+import { TranslatableText } from '../../components/ui/TranslatableText'
 import {
   CATEGORY_SLUGS,
   STATUS_SLUGS,
@@ -216,7 +217,9 @@ export function TriageDetail({
         </div>
         {detail.ai ? (
           <>
-            <p className={styles.aiReasoning}>{detail.ai.reasoning}</p>
+            {detail.ai.reasoning && (
+              <TranslatableText text={detail.ai.reasoning} className={styles.aiReasoning} />
+            )}
             {detail.ai.signals.length > 0 && (
               <div className={styles.aiSignals}>
                 {detail.ai.signals.map((signal) => (
@@ -293,7 +296,7 @@ export function TriageDetail({
         )}
       </div>
 
-      <p className={styles.fullText}>{detail.text}</p>
+      <TranslatableText text={detail.text} className={styles.fullText} />
 
       {photoItems.length > 0 && (
         <div className={styles.photoGrid}>

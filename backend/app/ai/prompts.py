@@ -104,3 +104,12 @@ def photo_system_prompt() -> str:
 
 def photo_user_prompt(complaint_text: str) -> str:
     return _load()["photo_user"].format(complaint_text=complaint_text)
+
+
+_LANGUAGE_NAMES = {"tr": "Turkish", "en": "English"}
+
+
+def translate_system_prompt(target_lang: str) -> str:
+    """On-demand free-text translation into the reader's language."""
+    language = _LANGUAGE_NAMES.get(target_lang, "English")
+    return _load()["translate_system"].format(target_language=language)

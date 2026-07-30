@@ -53,6 +53,7 @@ class FakeProvider:
         self.secondary_categories: list[str] = []
         self.verify_verdict = VERDICT_CONFIRMED
         self.verify_calls = 0
+        self.translate_calls = 0
 
     async def analyze_complaint(self, text, photo_notes=None):
         if self.fail:
@@ -95,6 +96,14 @@ class FakeProvider:
             observations=["gözlem"],
             matches_text=True,
         )
+
+    async def translate(self, text, target_lang):
+        if self.fail:
+            from app.ai.ollama_provider import AIProviderError
+
+            raise AIProviderError("fake failure")
+        self.translate_calls += 1
+        return f"[{target_lang}] {text}"
 
     async def embed(self, texts):
         # "patladi" texts land on one axis, everything else on the other

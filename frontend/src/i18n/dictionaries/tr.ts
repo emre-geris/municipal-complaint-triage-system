@@ -551,6 +551,13 @@ export const tr = {
   // not-found (404) screen
   'nf.title': 'Sayfa bulunamadı',
   'nf.text': 'Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.',
+
+  // on-demand free-text translation
+  'xlate.action': 'Çevir',
+  'xlate.showOriginal': 'Orijinali göster',
+  'xlate.loading': 'Çevriliyor…',
+  'xlate.error': 'Çeviri başarısız oldu, lütfen tekrar deneyin.',
+  'xlate.badge': 'çeviri',
 } as const
 
 export type TranslationKey = keyof typeof tr
