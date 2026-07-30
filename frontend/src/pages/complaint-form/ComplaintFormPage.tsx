@@ -140,7 +140,7 @@ function AiPreviewPanel({ text }: { text: string }) {
           <div style={{ marginTop: 12 }}>
             <div className={styles.aiConfRow}>
               <span>{t('form.ai.confidence')}</span>
-              <span>{result.confidence}%</span>
+              <span>{t('common.pct', { n: result.confidence })}</span>
             </div>
             <div className={styles.aiConfTrack}>
               <div className={styles.aiConfFill} style={{ width: `${result.confidence}%` }} />

@@ -238,7 +238,7 @@ export function TriageDetail({
               <div className={styles.confBlock}>
                 <div className={styles.confLabelRow}>
                   <span>{t('tri.ai.confidence')}</span>
-                  <span className={styles.confPct}>{detail.ai.confidence}%</span>
+                  <span className={styles.confPct}>{t('common.pct', { n: detail.ai.confidence })}</span>
                 </div>
                 <div className={styles.confTrack}>
                   <div
