@@ -32,6 +32,9 @@ class AIAnalysis(Base):
     confidence: Mapped[int | None] = mapped_column(Integer)
     reasoning: Mapped[str | None] = mapped_column(Text)
     signals: Mapped[list[Any] | None] = mapped_column(JSON)
+    # Language the complaint text is written in ("tr"/"en") — gates the
+    # translate affordance in the UI (same language → no translate button)
+    detected_language: Mapped[str | None] = mapped_column(String(2))
 
     # PII masking output
     masked_text: Mapped[str | None] = mapped_column(Text)

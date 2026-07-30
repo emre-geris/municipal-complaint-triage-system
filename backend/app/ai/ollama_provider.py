@@ -46,6 +46,8 @@ def _schema_with_enums(model_cls) -> dict[str, Any]:
         )
     if "verdict" in properties:
         properties["verdict"]["enum"] = [VERDICT_CONFIRMED, VERDICT_SUSPECT]
+    if "detected_language" in properties:
+        properties["detected_language"]["enum"] = ["tr", "en"]
     return schema
 
 

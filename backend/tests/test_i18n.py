@@ -90,6 +90,17 @@ def test_registered_conflict_localized(client):
     assert second.json()["detail"] == "This email address is already registered."
 
 
+def test_analysis_records_detected_language(client, fake_provider):
+    """The AI analysis detects the complaint's language and the staff detail
+    exposes it (used to gate the on-demand translate button)."""
+    fake_provider.detected_language = "en"
+    register_citizen(client)
+    cid = create_complaint(client)["id"]
+    make_staff(client)
+    detail = client.get(f"/api/v1/staff/complaints/{cid}").json()
+    assert detail["ai"]["detected_language"] == "en"
+
+
 def test_notification_renders_in_reader_locale(client):
     """A notification stored while the UI was Turkish still reads in English
     for an English reader — it is rendered from a key + params at read time."""

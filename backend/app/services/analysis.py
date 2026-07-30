@@ -148,6 +148,7 @@ async def run_analysis(complaint_id: int) -> None:
                 confidence=analysis.confidence,
                 reasoning=analysis.reasoning,
                 signals=analysis.signals,
+                detected_language=analysis.detected_language,
                 masked_text=analysis.masked_text,
                 pii_spans=[span.model_dump() for span in analysis.pii_spans],
                 moderation_flagged=analysis.moderation_flagged,

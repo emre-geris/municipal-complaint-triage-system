@@ -69,6 +69,8 @@ class StaffAIOut(BaseModel):
     confidence: int | None
     reasoning: str | None
     signals: list[Any]
+    # Language the complaint text is in ("tr"/"en"); null on older analyses
+    detected_language: str | None
     moderation_flagged: bool
     moderation_reason: str | None
     photo_findings: list[Any]

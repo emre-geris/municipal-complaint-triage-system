@@ -36,6 +36,10 @@ class ComplaintAnalysis(ComplaintPreview):
     secondary_categories: list[str] = Field(
         default_factory=list, max_length=MAX_SECONDARY_CATEGORIES
     )
+    # Language the complaint text is written in (schema-enum constrained to the
+    # supported UI locales) — gates the on-demand "translate" affordance so a
+    # same-language complaint doesn't offer a pointless translation.
+    detected_language: str = "tr"
     masked_text: str
     pii_spans: list[PIISpan]
     moderation_flagged: bool

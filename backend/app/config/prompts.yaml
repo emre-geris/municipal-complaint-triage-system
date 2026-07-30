@@ -52,6 +52,9 @@ classify_base: |
   - signals: metinden alınmış 2-4 kısa anahtar ifade.
 
 classify_full_rules: |
+  - detected_language: şikayet METNİNİN yazıldığı dil; sadece "tr" (Türkçe)
+    veya "en" (İngilizce). Gerekçeyi her hâlükârda Türkçe yaz; bu alan yalnızca
+    metnin dilini bildirir.
   - secondary_categories: Şikayetin BİRİNCİL kategorisi category_slug'dır.
     Anlatılan sorun gerçekten ve önemli ölçüde BAŞKA bir müdürlüğün de görev
     alanına giriyorsa, en fazla 2 EK kategori slug'ı listele; birincil

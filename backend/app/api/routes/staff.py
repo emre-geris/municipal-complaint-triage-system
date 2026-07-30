@@ -182,6 +182,7 @@ async def _build_detail(db: DbSession, complaint: Complaint) -> StaffComplaintDe
             confidence=analysis.confidence,
             reasoning=analysis.reasoning,
             signals=analysis.signals or [],
+            detected_language=analysis.detected_language,
             moderation_flagged=analysis.moderation_flagged,
             moderation_reason=analysis.moderation_reason,
             photo_findings=analysis.photo_findings or [],
