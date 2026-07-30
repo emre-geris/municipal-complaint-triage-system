@@ -303,7 +303,7 @@ export const en: Record<TranslationKey, string> = {
   'delta.resolvedDown': '↓ {n}% decrease',
 
   // staff overview (Command Center)
-  'ov.eyebrow': 'İBB · ISTANBUL · COMMAND CENTER',
+  'ov.eyebrow': 'İBB · İSTANBUL · COMMAND CENTER',
   'ov.title': 'Command Center',
   'ov.subtitle': 'Track reports and responses across Istanbul in real time.',
   'ov.canli': 'LIVE',
