@@ -169,6 +169,8 @@ export interface StaffAI {
   confidence: number | null
   reasoning: string | null
   signals: string[]
+  /** Language the complaint text is in ("tr"/"en"); gates the translate button */
+  detected_language: string | null
   moderation_flagged: boolean
   moderation_reason: string | null
   photo_findings: PhotoFinding[]

@@ -33,6 +33,7 @@ import {
   URGENCY_VISUALS,
 } from '../../domain/visuals'
 import { useLocale, useT, type TFunction } from '../../i18n/LocaleContext'
+import type { Locale } from '../../i18n/locale'
 import { fmtAgo } from '../../utils/dates'
 import styles from './TriageTab.module.css'
 
@@ -218,7 +219,11 @@ export function TriageDetail({
         {detail.ai ? (
           <>
             {detail.ai.reasoning && (
-              <TranslatableText text={detail.ai.reasoning} className={styles.aiReasoning} />
+              <TranslatableText
+                text={detail.ai.reasoning}
+                className={styles.aiReasoning}
+                sourceLang="tr"
+              />
             )}
             {detail.ai.signals.length > 0 && (
               <div className={styles.aiSignals}>
@@ -296,7 +301,11 @@ export function TriageDetail({
         )}
       </div>
 
-      <TranslatableText text={detail.text} className={styles.fullText} />
+      <TranslatableText
+        text={detail.text}
+        className={styles.fullText}
+        sourceLang={(detail.ai?.detected_language as Locale) ?? 'tr'}
+      />
 
       {photoItems.length > 0 && (
         <div className={styles.photoGrid}>
