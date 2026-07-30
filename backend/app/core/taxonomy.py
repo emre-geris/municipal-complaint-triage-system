@@ -16,6 +16,7 @@ _SLUG_RE = re.compile(r"^[a-z0-9_]+$")
 class _SluggedModel(BaseModel):
     slug: str
     label: str
+    label_en: str
 
     @field_validator("slug")
     @classmethod
@@ -37,6 +38,7 @@ class Category(_SluggedModel):
 
 class Priority(_SluggedModel):
     label_upper: str
+    label_upper_en: str
     icon: str
     order: int
 
@@ -122,8 +124,8 @@ def priority_order() -> dict[str, int]:
     return {p.slug: p.order for p in load_taxonomy().priorities}
 
 
-def status_label(slug: str) -> str:
+def status_label(slug: str, locale: str = "tr") -> str:
     for s in load_taxonomy().statuses:
         if s.slug == slug:
-            return s.label
+            return s.label_en if locale == "en" else s.label
     return slug

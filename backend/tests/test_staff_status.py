@@ -2,6 +2,7 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.models import Notification, User
+from app.services.notification import render_notification
 from tests.conftest import (
     create_complaint,
     login,
@@ -101,7 +102,8 @@ def test_timeline_events_and_citizen_notifications(client):
                     select(Notification).where(Notification.user_id == user.id)
                 )
             ).all()
-            return [n.body for n in rows]
+            # Notifications store a message key + params; render to read them
+            return [render_notification(n, "tr") for n in rows]
 
     bodies = run_async(citizen_notifications())
     # analysis_done + two status changes

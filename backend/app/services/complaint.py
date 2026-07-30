@@ -116,7 +116,8 @@ async def submit_objection(
     await notification.notify_staff(
         db,
         notification.NOTIF_OBJECTION,
-        f"{complaint.reference} numaralı şikayet için vatandaş itirazı: çözüm yeterli bulunmadı.",
+        "notif.objection_filed",
+        {"ref": complaint.reference},
         complaint_id=complaint.id,
     )
     await db.commit()

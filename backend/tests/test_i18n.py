@@ -3,7 +3,13 @@ validation messages; Turkish stays the default."""
 
 from app.core.i18n import DEFAULT_LOCALE, resolve_locale, t
 
-from .conftest import next_tckn
+from .conftest import (
+    create_complaint,
+    login,
+    make_staff,
+    next_tckn,
+    register_citizen,
+)
 
 
 def test_resolve_locale_parsing():
@@ -82,3 +88,25 @@ def test_registered_conflict_localized(client):
     )
     assert second.status_code == 409
     assert second.json()["detail"] == "This email address is already registered."
+
+
+def test_notification_renders_in_reader_locale(client):
+    """A notification stored while the UI was Turkish still reads in English
+    for an English reader — it is rendered from a key + params at read time."""
+    register_citizen(client)
+    cid = create_complaint(client)["id"]
+    make_staff(client)
+    client.patch(f"/api/v1/staff/complaints/{cid}/status", json={"status": "islemde"})
+    client.patch(f"/api/v1/staff/complaints/{cid}/status", json={"status": "cozuldu"})
+    login(client, "vatandas@test.tr")
+
+    # Turkish reader (default)
+    tr_body = client.get("/api/v1/notifications").json()["items"][0]["body"]
+    assert "çözüldü" in tr_body
+
+    # English reader — same stored rows, rendered in English
+    en_body = client.get(
+        "/api/v1/notifications", headers={"Accept-Language": "en"}
+    ).json()["items"][0]["body"]
+    assert "has been resolved" in en_body
+    assert "object within 7 days" in en_body

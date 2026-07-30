@@ -181,8 +181,8 @@ async def run_analysis(complaint_id: int) -> None:
             db,
             complaint.user_id,
             notification.NOTIF_ANALYSIS_DONE,
-            f"{complaint.reference} numaralı şikayetiniz değerlendirildi ve "
-            f"ilgili müdürlüğe yönlendirildi.",
+            "notif.analysis_done",
+            {"ref": complaint.reference},
             complaint_id=complaint.id,
         )
         await db.commit()

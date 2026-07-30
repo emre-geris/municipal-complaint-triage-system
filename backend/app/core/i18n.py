@@ -20,6 +20,35 @@ _locale_ctx: ContextVar[str] = ContextVar("request_locale", default=DEFAULT_LOCA
 
 # key -> {locale: template}. Templates use str.format named fields.
 MESSAGES: dict[str, dict[str, str]] = {
+    # notifications (rendered in the reader's locale at read time)
+    "notif.status.resolved": {
+        "tr": "{ref} numaralı şikayetiniz çözüldü. Çözümü yeterli bulmazsanız {days} gün içinde itiraz edebilirsiniz.",
+        "en": "Your complaint {ref} has been resolved. If the resolution is insufficient, you can object within {days} days.",
+    },
+    "notif.status.rejected": {
+        "tr": "{ref} numaralı şikayetiniz reddedildi. Gerekçe: {reason}",
+        "en": "Your complaint {ref} was rejected. Reason: {reason}",
+    },
+    "notif.status.closed": {
+        "tr": "{ref} numaralı şikayetiniz kapatıldı.",
+        "en": "Your complaint {ref} has been closed.",
+    },
+    "notif.status.updated": {
+        "tr": "{ref} numaralı şikayetinizin durumu güncellendi: {status}.",
+        "en": "The status of your complaint {ref} was updated: {status}.",
+    },
+    "notif.analysis_done": {
+        "tr": "{ref} numaralı şikayetiniz değerlendirildi ve ilgili müdürlüğe yönlendirildi.",
+        "en": "Your complaint {ref} was assessed and routed to the relevant department.",
+    },
+    "notif.objection_expired": {
+        "tr": "{ref} numaralı şikayetinizin itiraz süresi doldu ve kaydınız kapatıldı.",
+        "en": "The objection window for your complaint {ref} has closed and it has been closed.",
+    },
+    "notif.objection_filed": {
+        "tr": "{ref} numaralı şikayet için vatandaş itirazı: çözüm yeterli bulunmadı.",
+        "en": "Citizen objection on complaint {ref}: the resolution was found insufficient.",
+    },
     # generic / system
     "system.internal_error": {
         "tr": "Sunucuda beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",

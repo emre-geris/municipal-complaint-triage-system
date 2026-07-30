@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.i18n import t
 from app.core.settings import settings
-from app.core.taxonomy import status_label, status_slugs
+from app.core.taxonomy import status_slugs
 from app.core.timeutil import utc_now
 from app.models import Complaint, ComplaintEvent, DuplicateGroup, User
 from app.models.complaint import (
@@ -21,18 +21,22 @@ from app.models.event import EVENT_STATUS_CHANGE
 from app.services import notification
 
 
-def _citizen_message(complaint: Complaint, target: str, reason: str | None) -> str:
+def _citizen_message(
+    complaint: Complaint, target: str, reason: str | None
+) -> tuple[str, dict]:
+    """Notification (message_key, params) for a citizen-facing status change —
+    rendered in the reader's locale at read time."""
     ref = complaint.reference
     if target == STATUS_COZULDU:
-        return (
-            f"{ref} numaralı şikayetiniz çözüldü. Çözümü yeterli bulmazsanız "
-            f"{settings.objection_window_days} gün içinde itiraz edebilirsiniz."
-        )
+        return "notif.status.resolved", {
+            "ref": ref,
+            "days": settings.objection_window_days,
+        }
     if target == STATUS_REDDEDILDI:
-        return f"{ref} numaralı şikayetiniz reddedildi. Gerekçe: {reason}"
+        return "notif.status.rejected", {"ref": ref, "reason": reason}
     if target == STATUS_KAPATILDI:
-        return f"{ref} numaralı şikayetiniz kapatıldı."
-    return f"{ref} numaralı şikayetinizin durumu güncellendi: {status_label(target)}."
+        return "notif.status.closed", {"ref": ref}
+    return "notif.status.updated", {"ref": ref, "status_slug": target}
 
 
 def _apply_status(complaint: Complaint, target: str, reason: str | None) -> None:
@@ -112,11 +116,13 @@ async def update_status(
                 payload={"from": previous, "to": target, "note": note},
             )
         )
+        message_key, params = _citizen_message(member, target, rejection_reason)
         await notification.notify_user(
             db,
             member.user_id,
             notification.NOTIF_STATUS_CHANGE,
-            _citizen_message(member, target, rejection_reason),
+            message_key,
+            params,
             complaint_id=member.id,
         )
 

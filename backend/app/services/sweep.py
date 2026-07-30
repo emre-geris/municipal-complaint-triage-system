@@ -81,8 +81,8 @@ async def _auto_close_expired(db) -> int:
             db,
             complaint.user_id,
             notification.NOTIF_STATUS_CHANGE,
-            f"{complaint.reference} numaralı şikayetinizin itiraz süresi doldu "
-            "ve kaydınız kapatıldı.",
+            "notif.objection_expired",
+            {"ref": complaint.reference},
             complaint_id=complaint.id,
         )
     return len(expired)
