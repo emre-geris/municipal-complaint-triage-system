@@ -453,7 +453,7 @@ export function OverviewTab() {
                       }
                     />
                   </div>
-                  <span className={styles.unitPct}>%{unit.rate_pct}</span>
+                  <span className={styles.unitPct}>{t('common.pct', { n: unit.rate_pct })}</span>
                 </div>
               ))}
               {departmentRates.length === 0 && (
