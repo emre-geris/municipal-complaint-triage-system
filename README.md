@@ -1,12 +1,13 @@
 # Şehir Masası
 
-AI-powered municipal complaint platform (production-quality MVP). Citizens register and submit free-text complaints with optional photos; a **local LLM served by Ollama** classifies each complaint (category, priority, responsible department, reasoning, confidence), analyzes photos, masks PII, flags abusive content, and groups duplicate reports. Municipal staff triage, override, and resolve complaints in a command-center console with live KPIs, a real-coordinate density map and reports. The entire UI is in Turkish.
+AI-powered municipal complaint platform (production-quality MVP). Citizens register and submit free-text complaints with optional photos; a **local LLM served by Ollama** classifies each complaint (category, priority, responsible department, reasoning, confidence), analyzes photos, masks PII, flags abusive content, and groups duplicate reports. Municipal staff triage, override, and resolve complaints in a command-center console with live KPIs, a real-coordinate density map and reports. The UI is **bilingual (Turkish/English, Turkish default)** with a live language switch.
 
 ## Features
 
 - **Citizen:** registration with TCKN checksum validation, complaint form with live AI preview (debounced LLM call), photo upload, Leaflet location picker, complaint tracking by reference number (PII-masked public surface), objection window on resolved complaints, 1–5 star ratings, in-app notifications.
 - **AI (Ollama only, no heuristics):** structured-output classification via Pydantic JSON schema (constrained decoding), vision analysis of uploaded photos, PII span masking, abuse flagging (human decides — AI never auto-rejects), embedding-based duplicate grouping with staff confirm/split, background analysis with retry sweep.
 - **Staff console:** Komuta Merkezi overview (live KPIs, duration histogram, department rates, density mini-map), triage queue with filters and deep links, category override, 5-status lifecycle with rejection reasons, KVKK-audited contact reveal, full-screen map with urgency filter, reports tab fed by real statistics.
+- **Bilingual (TR/EN):** live language switch; the whole UI, API messages, validation and notifications render in the selected language via hand-written dictionaries + a backend message catalog (Turkish default). Free-text content that can't be pre-translated (complaint bodies, AI reasoning) gets an on-demand, server-cached LLM "Çevir/Translate" button.
 
 ## Stack
 
@@ -113,6 +114,15 @@ The defaults ship for local development. Before a real deployment, in `backend/.
 
 The backend logs a startup warning while the dev `SECRET_KEY` or `COOKIE_SECURE=false` are still in use.
 
+## Internationalization (TR/EN)
+
+Turkish is the default and source-of-truth language; English is a full parallel translation, chosen with a header switch (persisted in `localStorage`).
+
+- **Static UI** — frontend `tr`/`en` dictionaries (`frontend/src/i18n/`) with **TypeScript-enforced key parity**: a missing or extra English key fails `npm run typecheck`. Taxonomy labels, numbers and dates are locale-aware.
+- **API messages** — a backend catalog (`backend/app/core/i18n.py`); a pure-ASGI middleware resolves the request locale from `Accept-Language` (sent by the frontend from the stored choice), so every `HTTPException` detail and validation message is returned in the reader's language.
+- **Notifications** — stored as a message key + params and rendered in the reader's language at read time, so a notification created in one language reads correctly in the other.
+- **Free text** — complaint bodies and AI reasoning can't be pre-translated, so a per-item "Çevir/Translate" button calls `POST /ai/translate` (Ollama), cached per `(text, language)` in the `translations` table.
+
 ## Repository layout
 
 ```
@@ -125,4 +135,4 @@ frontend/     React SPA (citizen pages + staff console)
 
 ## Türkçe Özet
 
-Şehir Masası, vatandaşların serbest metinle (isteğe bağlı fotoğraflı) şikayet ilettiği, yerel bir LLM'in (Ollama) her şikayeti sınıflandırdığı, kişisel verileri maskelediği, uygunsuz içeriği işaretlediği ve mükerrer bildirimleri gruplandırdığı; belediye personelinin ise canlı harita ve raporlarla donatılmış bir komuta merkezinden şikayetleri yönettiği yapay zekâ destekli bir belediye şikayet platformudur. Kurulum: `backend/` içinde sanal ortam kurup bağımlılıkları yükleyin, `backend/.env` dosyasında Ollama modellerini tanımlayın, `scripts\seed.py` ile demo veriyi oluşturun; ardından backend'i (`uvicorn app.main:app --port 8000`) ve frontend'i (`npm run dev`) başlatın. Demo hesap parolası: `SehirMasasi1!`.
+Şehir Masası, vatandaşların serbest metinle (isteğe bağlı fotoğraflı) şikayet ilettiği, yerel bir LLM'in (Ollama) her şikayeti sınıflandırdığı, kişisel verileri maskelediği, uygunsuz içeriği işaretlediği ve mükerrer bildirimleri gruplandırdığı; belediye personelinin ise canlı harita ve raporlarla donatılmış bir komuta merkezinden şikayetleri yönettiği yapay zekâ destekli bir belediye şikayet platformudur. Arayüz **çift dillidir (Türkçe/İngilizce, varsayılan Türkçe)**; üstteki dil anahtarıyla tüm arayüz, API mesajları ve bildirimler seçilen dilde görünür, serbest metinler ise istek üzerine LLM ile çevrilir. Kurulum: `backend/` içinde sanal ortam kurup bağımlılıkları yükleyin, `backend/.env` dosyasında Ollama modellerini tanımlayın, `scripts\seed.py` ile demo veriyi oluşturun; ardından backend'i (`uvicorn app.main:app --port 8000`) ve frontend'i (`npm run dev`) başlatın. Demo hesap parolası: `SehirMasasi1!`.
