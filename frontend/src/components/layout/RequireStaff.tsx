@@ -2,16 +2,18 @@ import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
 
 import { useMe } from '../../api/auth'
+import { useT } from '../../i18n/LocaleContext'
 
 /** Gates the staff console: non-staff sessions land on the staff login. */
 export function RequireStaff({ children }: { children: ReactNode }) {
   const { data: user, isLoading } = useMe()
+  const t = useT()
 
   if (isLoading) {
     return (
       <div
         role="status"
-        aria-label="Yükleniyor"
+        aria-label={t('common.loading')}
         style={{
           minHeight: '100vh',
           display: 'grid',
@@ -21,7 +23,7 @@ export function RequireStaff({ children }: { children: ReactNode }) {
           font: "500 14px 'Hanken Grotesk', sans-serif",
         }}
       >
-        Yükleniyor…
+        {t('common.loading')}
       </div>
     )
   }

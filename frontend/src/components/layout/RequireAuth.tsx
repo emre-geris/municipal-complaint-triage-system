@@ -2,17 +2,19 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 
 import { useMe } from '../../api/auth'
+import { useT } from '../../i18n/LocaleContext'
 
 /** Gates citizen pages: unauthenticated users land on the login page. */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { data: user, isLoading } = useMe()
   const location = useLocation()
+  const t = useT()
 
   if (isLoading) {
     return (
       <div
         role="status"
-        aria-label="Yükleniyor"
+        aria-label={t('common.loading')}
         style={{
           minHeight: '100vh',
           display: 'grid',
@@ -22,7 +24,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
           font: "500 14px 'Hanken Grotesk', sans-serif",
         }}
       >
-        Yükleniyor…
+        {t('common.loading')}
       </div>
     )
   }
