@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.core.timeutil import utc_now
-from app.models import AIAnalysis, Complaint
+from app.models import AIAnalysis, Complaint, User
 from app.services import sweep
 from tests.conftest import create_complaint, make_staff, register_citizen, run_async
 
@@ -166,6 +166,36 @@ def test_same_user_duplicate_warning_and_force(client, ai_ready):
         },
     )
     assert response.status_code == 201
+
+
+def test_same_user_duplicate_caught_before_embedding(client, ai_ready):
+    """Rapid resubmit: the warning fires even when the earlier complaint has no
+    stored embedding yet — the outer join finds it and embeds it on the fly."""
+    register_citizen(client)
+
+    async def insert_unembedded():
+        async with SessionLocal() as session:
+            user = await session.scalar(
+                select(User).where(User.email == "vatandas@test.tr")
+            )
+            session.add(
+                Complaint(
+                    reference="ŞKT-2026-9001",
+                    user_id=user.id,
+                    text="Ana su borusu patladi, yol su altinda kaldi.",
+                )
+            )
+            await session.commit()
+
+    run_async(insert_unembedded())
+
+    # No ComplaintEmbedding row exists for the inserted complaint
+    response = client.post(
+        "/api/v1/complaints",
+        json={"text": "Su borusu patladi diye tekrar yaziyorum, yol hala su icinde."},
+    )
+    assert response.status_code == 409
+    assert "zaten ilettiniz" in response.json()["detail"]
 
 
 def test_duplicate_grouping_across_users(client, ai_ready):

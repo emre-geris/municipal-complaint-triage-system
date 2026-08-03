@@ -148,12 +148,20 @@ async def group_complaint(complaint_id: int) -> None:
 async def find_same_user_duplicate(
     db: AsyncSession, user_id: int, text: str
 ) -> Complaint | None:
-    """Near-duplicate check at submit time for the same citizen."""
+    """Near-duplicate check at submit time for the same citizen.
+
+    Uses an OUTER join so a very recent complaint whose embedding hasn't been
+    computed yet (background analysis still running) is still considered — its
+    embedding is computed on the fly here. Otherwise rapid-fire resubmits would
+    slip past the warning until the first one's embedding lands.
+    """
     window_start = utc_now() - timedelta(hours=settings.dedup_time_window_hours)
     rows = (
         await db.execute(
             select(Complaint, ComplaintEmbedding)
-            .join(ComplaintEmbedding, ComplaintEmbedding.complaint_id == Complaint.id)
+            .outerjoin(
+                ComplaintEmbedding, ComplaintEmbedding.complaint_id == Complaint.id
+            )
             .where(
                 Complaint.user_id == user_id,
                 Complaint.status != STATUS_REDDEDILDI,
@@ -165,8 +173,19 @@ async def find_same_user_duplicate(
         return None
     provider = get_provider()
     vector = (await provider.embed([text]))[0]
+    # Embed candidates that don't have a stored embedding yet, in one batch.
+    pending = [candidate for candidate, embedding in rows if embedding is None]
+    pending_vectors: dict[int, list[float]] = {}
+    if pending:
+        vectors = await provider.embed([candidate.text for candidate in pending])
+        pending_vectors = {c.id: v for c, v in zip(pending, vectors)}
     for candidate, embedding in rows:
-        if cosine_similarity(vector, embedding.vector) >= (
+        candidate_vector = (
+            embedding.vector if embedding is not None else pending_vectors.get(candidate.id)
+        )
+        if candidate_vector is None:
+            continue
+        if cosine_similarity(vector, candidate_vector) >= (
             settings.dedup_same_user_threshold
         ):
             return candidate
