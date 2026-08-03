@@ -63,6 +63,12 @@ class PhotoFinding(BaseModel):
     description: str
     observations: list[str]
     matches_text: bool
+    # Image-level moderation: obscene, violent, hateful or otherwise
+    # inappropriate imagery. Required (no default) so the schema forces the
+    # vision model to assess it rather than silently omitting it. An
+    # off-topic-but-harmless photo is matches_text=False, NOT inappropriate.
+    inappropriate: bool
+    flag_reason: str | None = None
 
 
 class AIProvider(Protocol):

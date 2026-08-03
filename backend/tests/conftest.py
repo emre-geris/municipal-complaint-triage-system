@@ -55,6 +55,8 @@ class FakeProvider:
         self.verify_calls = 0
         self.translate_calls = 0
         self.detected_language = "tr"
+        self.photo_matches_text = True
+        self.photo_inappropriate = False
 
     async def analyze_complaint(self, text, photo_notes=None):
         if self.fail:
@@ -96,7 +98,9 @@ class FakeProvider:
         return PhotoFinding(
             description="Test fotoğraf bulgusu.",
             observations=["gözlem"],
-            matches_text=True,
+            matches_text=self.photo_matches_text,
+            inappropriate=self.photo_inappropriate,
+            flag_reason="Uygunsuz görsel." if self.photo_inappropriate else None,
         )
 
     async def translate(self, text, target_lang):

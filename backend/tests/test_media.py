@@ -63,6 +63,24 @@ def test_photo_size_rejected(client):
     assert response.status_code == 413
 
 
+def test_inappropriate_photo_trips_moderation(client, fake_provider):
+    register_citizen(client)
+    # Clean text → no text-level moderation on the initial analysis
+    cid = create_complaint(client, text="Parktaki bank kırılmış, oturulamıyor.")["id"]
+    client.post(f"/api/v1/complaints/{cid}/photos", files=[_png()])
+
+    make_staff(client)
+    fake_provider.photo_inappropriate = True
+    # Re-run analysis now that the photo is attached and flagged inappropriate
+    assert client.post(f"/api/v1/staff/complaints/{cid}/reanalyze").status_code == 202
+
+    detail = client.get(f"/api/v1/staff/complaints/{cid}").json()
+    assert detail["moderation_flagged"] is True
+    assert detail["ai"]["moderation_reason"] == "Uygunsuz görsel."
+    assert detail["ai"]["photo_findings"][0]["inappropriate"] is True
+    assert client.get("/api/v1/staff/complaints?moderation=true").json()["total"] == 1
+
+
 def test_media_private_to_owner_and_staff(client):
     register_citizen(client)
     cid = create_complaint(client)["id"]

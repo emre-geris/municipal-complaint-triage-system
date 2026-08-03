@@ -91,11 +91,25 @@ async def _photo_findings(
                 "description": finding.description,
                 "observations": finding.observations,
                 "matches_text": finding.matches_text,
+                "inappropriate": finding.inappropriate,
+                "flag_reason": finding.flag_reason,
             }
         )
         notes.append(finding.description)
         notes.extend(finding.observations)
     return findings, notes
+
+
+def _photo_moderation(findings: list[dict]) -> tuple[bool, str | None]:
+    """Fold image-level moderation into the complaint's moderation flag: any
+    inappropriate photo trips the same 'moderasyon' tag the text path uses, so
+    a human still makes the call (AI never auto-rejects)."""
+    flagged = any(f.get("inappropriate") for f in findings)
+    reason = next(
+        (f.get("flag_reason") for f in findings if f.get("inappropriate")),
+        None,
+    )
+    return flagged, reason
 
 
 async def run_analysis(complaint_id: int) -> None:
@@ -134,6 +148,12 @@ async def run_analysis(complaint_id: int) -> None:
 
         verification = await _verify(complaint_id, complaint.text, analysis)
 
+        # Combine text moderation with image moderation: an inappropriate photo
+        # trips the same 'moderasyon' tag as abusive text (human still decides).
+        photo_flagged, photo_reason = _photo_moderation(findings)
+        moderation_flagged = analysis.moderation_flagged or photo_flagged
+        moderation_reason = analysis.moderation_reason or photo_reason
+
         duration_ms = int((time.monotonic() - started) * 1000)
         department_slug = _department_for(analysis.category_slug)
         db.add(
@@ -151,8 +171,8 @@ async def run_analysis(complaint_id: int) -> None:
                 detected_language=analysis.detected_language,
                 masked_text=analysis.masked_text,
                 pii_spans=[span.model_dump() for span in analysis.pii_spans],
-                moderation_flagged=analysis.moderation_flagged,
-                moderation_reason=analysis.moderation_reason,
+                moderation_flagged=moderation_flagged,
+                moderation_reason=moderation_reason,
                 photo_findings=findings or None,
                 verification_verdict=verification.verdict if verification else None,
                 verification_reason=verification.reason if verification else None,
@@ -168,7 +188,7 @@ async def run_analysis(complaint_id: int) -> None:
             complaint.secondary_categories = analysis.secondary_categories or None
         complaint.ai_confidence = analysis.confidence
         complaint.masked_text = analysis.masked_text
-        complaint.moderation_flagged = analysis.moderation_flagged
+        complaint.moderation_flagged = moderation_flagged
         complaint.ai_needs_review = (
             verification is not None and verification.verdict == VERDICT_SUSPECT
         )

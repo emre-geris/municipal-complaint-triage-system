@@ -137,6 +137,13 @@ photo_system: |
     kirlilik, güvenlik riski vb.).
   - matches_text: fotoğraf, şikayet metninde anlatılan sorunla tutarlıysa
     true; alakasız veya çelişkiliyse false.
+  - inappropriate: fotoğraf müstehcen/cinsel içerik, çıplaklık, ağır
+    şiddet/kan, nefret sembolü ya da bir belediye şikayetine kesinlikle
+    uygun olmayan uygunsuz içerik taşıyorsa true; sıradan bir şehir/sorun
+    fotoğrafı için false. Sadece alakasız (ama zararsız) bir fotoğraf
+    inappropriate DEĞİLDİR; o durum matches_text ile bildirilir.
+  - flag_reason: inappropriate true ise tek cümlelik Türkçe açıklama,
+    değilse null.
 
 photo_user: |
   Şikayet metni: """{complaint_text}"""
