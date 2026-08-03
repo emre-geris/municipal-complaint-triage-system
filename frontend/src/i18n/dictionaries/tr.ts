@@ -313,7 +313,7 @@ export const tr = {
   'ov.kpi.resolved': 'Bu Ay Çözülen',
   'ov.kpi.critical': 'Kritik Bekleyen',
   'ov.kpi.criticalDelta': '— anlık takipte',
-  'ov.card.density': 'Şikayet Yoğunluğu',
+  'ov.card.locations': 'Şikayet Konumları',
   'ov.fullscreen': 'Tam ekran',
   'ov.card.durationDist': 'Çözüm Süresi Dağılımı',
   'ov.seeReports': 'Raporlarda gör →',

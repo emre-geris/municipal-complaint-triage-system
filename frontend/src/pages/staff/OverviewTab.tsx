@@ -249,7 +249,7 @@ export function OverviewTab() {
         <div className={styles.column}>
           <div className={`${styles.card} ${styles.mapCard}`}>
             <div className={styles.cardHead}>
-              <div className={styles.cardTitle}>{t('ov.card.density')}</div>
+              <div className={styles.cardTitle}>{t('ov.card.locations')}</div>
               <button
                 className={styles.fullscreenBtn}
                 onClick={() => navigate('/personel/harita')}

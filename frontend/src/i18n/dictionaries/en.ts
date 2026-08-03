@@ -314,7 +314,7 @@ export const en: Record<TranslationKey, string> = {
   'ov.kpi.resolved': 'Resolved This Month',
   'ov.kpi.critical': 'Critical Pending',
   'ov.kpi.criticalDelta': '— live tracking',
-  'ov.card.density': 'Complaint Density',
+  'ov.card.locations': 'Complaint Locations',
   'ov.fullscreen': 'Full screen',
   'ov.card.durationDist': 'Resolution Time Distribution',
   'ov.seeReports': 'See in Reports →',
