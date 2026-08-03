@@ -275,6 +275,15 @@ export function TriageDetail({
                 {detail.ai.photo_findings.map((finding, index) => (
                   <p key={index} className={styles.aiPhotoLine}>
                     {finding.description}
+                    {finding.inappropriate ? (
+                      <span className={styles.photoFlag}>
+                        {t('tri.ai.photoFlagged')}
+                      </span>
+                    ) : finding.matches_text === false ? (
+                      <span className={styles.photoUnrelated}>
+                        {t('tri.ai.photoUnrelated')}
+                      </span>
+                    ) : null}
                   </p>
                 ))}
               </>

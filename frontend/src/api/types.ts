@@ -161,6 +161,9 @@ export interface PhotoFinding {
   description?: string
   observations?: string[]
   matches_text?: boolean
+  /** Image-level moderation: obscene/violent/hateful imagery (human decides) */
+  inappropriate?: boolean
+  flag_reason?: string | null
 }
 
 export interface StaffAI {

@@ -470,6 +470,8 @@ export const tr = {
   'tri.ai.verifySuspect': 'İkinci değerlendirme: incelenmeli',
   'tri.ai.verifyConfirmed': 'İkinci değerlendirme: onaylandı',
   'tri.ai.photoFindings': 'Fotoğraf Bulguları',
+  'tri.ai.photoFlagged': 'uygunsuz görsel',
+  'tri.ai.photoUnrelated': 'ilgisiz görsel',
   'tri.ai.failed': 'AI analizi başarısız oldu. Periyodik tarama yeniden deneyecek.',
   'tri.ai.running': 'AI analizi sürüyor…',
   'tri.ai.reanalyze': 'Yeniden Analiz Et',

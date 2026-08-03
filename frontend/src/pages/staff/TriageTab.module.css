@@ -601,6 +601,29 @@
   color: #3c4c57;
 }
 
+/* Per-photo signal chips: inappropriate imagery (red, needs a decision) and
+   off-topic imagery (muted, informational) */
+.photoFlag,
+.photoUnrelated {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font: 700 10px var(--font-body);
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+}
+.photoFlag {
+  background: var(--alert-error-bg);
+  border: 1px solid var(--alert-error-border);
+  color: var(--alert-error-ink);
+}
+.photoUnrelated {
+  background: #eef1f4;
+  border: 1px solid #dbe1e7;
+  color: #6b7885;
+}
+
 .aiPendingNote {
   margin: 11px 0 0;
   font: 500 13px var(--font-body);

@@ -471,6 +471,8 @@ export const en: Record<TranslationKey, string> = {
   'tri.ai.verifySuspect': 'Second assessment: needs review',
   'tri.ai.verifyConfirmed': 'Second assessment: confirmed',
   'tri.ai.photoFindings': 'Photo Findings',
+  'tri.ai.photoFlagged': 'inappropriate image',
+  'tri.ai.photoUnrelated': 'unrelated image',
   'tri.ai.failed': 'AI analysis failed. The periodic sweep will retry.',
   'tri.ai.running': 'AI analysis in progress…',
   'tri.ai.reanalyze': 'Re-analyze',
